@@ -1,44 +1,181 @@
-<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0E1012"/>
-      <stop offset="55%" stop-color="#131917"/>
-      <stop offset="100%" stop-color="#173826"/>
-    </linearGradient>
-    <linearGradient id="steel" x1="18" y1="14" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+    <linearGradient id="silverV" x1="256" y1="56" x2="256" y2="454" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="28%" stop-color="#C4CBD3"/>
-      <stop offset="52%" stop-color="#F1F4F7"/>
-      <stop offset="78%" stop-color="#767E88"/>
-      <stop offset="100%" stop-color="#D7DCE2"/>
+      <stop offset="22%" stop-color="#CFD6DC"/>
+      <stop offset="48%" stop-color="#F7F9FA"/>
+      <stop offset="72%" stop-color="#8A949D"/>
+      <stop offset="100%" stop-color="#DCE2E7"/>
     </linearGradient>
-    <linearGradient id="steelDark" x1="20" y1="14" x2="108" y2="114" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9BA3AE"/>
-      <stop offset="50%" stop-color="#485059"/>
-      <stop offset="100%" stop-color="#B9C1CA"/>
+    <linearGradient id="silverDiag" x1="70" y1="110" x2="442" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="30%" stop-color="#BCC4CC"/>
+      <stop offset="55%" stop-color="#EEF2F5"/>
+      <stop offset="80%" stop-color="#747E87"/>
+      <stop offset="100%" stop-color="#D4DCE2"/>
     </linearGradient>
-    <linearGradient id="turf" x1="74" y1="24" x2="108" y2="60" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4CE095"/>
-      <stop offset="100%" stop-color="#1B8250"/>
+    <linearGradient id="silverLetters" x1="256" y1="190" x2="256" y2="318" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="28%" stop-color="#E4E9EE"/>
+      <stop offset="49%" stop-color="#96A0A9"/>
+      <stop offset="53%" stop-color="#F4F7F9"/>
+      <stop offset="85%" stop-color="#A6B0B8"/>
+      <stop offset="100%" stop-color="#E8EDF1"/>
     </linearGradient>
+    <linearGradient id="darkGreenShield" x1="256" y1="85" x2="256" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#143223"/>
+      <stop offset="45%" stop-color="#0C2217"/>
+      <stop offset="100%" stop-color="#0A1B12"/>
+    </linearGradient>
+    <linearGradient id="pitchGlow" x1="256" y1="190" x2="256" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E4B32"/>
+      <stop offset="60%" stop-color="#387B46"/>
+      <stop offset="100%" stop-color="#173824"/>
+    </linearGradient>
+    <linearGradient id="goldTrim" x1="120" y1="120" x2="392" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6C97A"/>
+      <stop offset="50%" stop-color="#B69445"/>
+      <stop offset="100%" stop-color="#F0D890"/>
+    </linearGradient>
+    <linearGradient id="turfGreen" x1="260" y1="100" x2="330" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3FB06A"/>
+      <stop offset="100%" stop-color="#175231"/>
+    </linearGradient>
+    <linearGradient id="swooshSilver" x1="170" y1="245" x2="305" y2="135" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#768480"/>
+      <stop offset="45%" stop-color="#EBF2EE"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <!-- Mathematically centered arch paths -->
+    <path id="topArchPath" d="M 114 136 Q 256 78 398 136"/>
+    <path id="bottomRibbonPath" d="M 124 368 Q 256 346 388 368"/>
+    <path id="subArchPath" d="M 148 393 Q 256 375 364 393"/>
+    <clipPath id="innerShieldClip">
+      <path d="M 134 156 Q 256 106 378 156 L 372 325 Q 350 385 256 420 Q 162 385 140 325 Z"/>
+    </clipPath>
   </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <rect x="2.5" y="2.5" width="123" height="123" rx="25.5" stroke="url(#steelDark)" stroke-opacity="0.55" stroke-width="2"/>
-  <path d="M64 11L111 29V73C111 95.5 89.5 111 64 119C38.5 111 17 95.5 17 73V29L64 11Z" fill="#0B0E0D" stroke="url(#steel)" stroke-width="3.5" stroke-linejoin="round"/>
-  <path d="M64 16.5L105.5 32.5V72.5C105.5 91.5 86.5 105.5 64 113C41.5 105.5 22.5 91.5 22.5 72.5V32.5L64 16.5Z" fill="#111614" stroke="#2BB673" stroke-opacity="0.3" stroke-width="1.2"/>
-  <line x1="64" y1="20" x2="64" y2="108" stroke="#EDEDEE" stroke-opacity="0.08" stroke-width="1.5"/>
-  <circle cx="64" cy="64" r="18" stroke="#EDEDEE" stroke-opacity="0.07" stroke-width="1.5"/>
-  <path d="M30 33H43.5V88H30V33Z" fill="url(#steel)" stroke="#090B0C" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M32 35H35.5V86H32V35Z" fill="#FFFFFF" fill-opacity="0.45"/>
-  <path d="M49.5 33H63V75H95V88H49.5V33Z" fill="url(#steel)" stroke="#090B0C" stroke-width="2.2" stroke-linejoin="round"/>
-  <path d="M51.5 35H55V77H93V80.5H51.5V35Z" fill="#FFFFFF" fill-opacity="0.4"/>
-  <path d="M48 84C63 78 76 68 86 55L80.5 51.5C71.5 62.5 60.5 71 45.5 78.5L48 84Z" fill="url(#steel)" stroke="#090B0C" stroke-width="1.4"/>
-  <path d="M56 87C71 81 84 71 94 58.5L89.5 55.5C80.5 66.5 69.5 75 54 81.5L56 87Z" fill="url(#turf)"/>
-  <circle cx="91" cy="43" r="19" fill="url(#steel)" stroke="#090B0C" stroke-width="2.6"/>
-  <path d="M91 34.5L98.5 39.8L95.6 48.5H86.4L83.5 39.8L91 34.5Z" fill="url(#turf)" stroke="#111A15" stroke-width="1.2"/>
-  <path d="M91 24.5V34.5M98.5 39.8L108.5 36.5M95.6 48.5L101.5 58M86.4 48.5L80.5 58M83.5 39.8L73.5 36.5" stroke="#16201B" stroke-width="1.8" stroke-linecap="round"/>
-  <path d="M85.5 25.5L91 24.2L96.5 25.5L94.3 29.8H87.7L85.5 25.5Z" fill="url(#turf)"/>
-  <path d="M107.8 41.5L109.5 47L105 51.5L101.2 48.5L103.5 43L107.8 41.5Z" fill="url(#turf)"/>
-  <path d="M74.2 41.5L72.5 47L77 51.5L80.8 48.5L78.5 43L74.2 41.5Z" fill="url(#turf)"/>
-  <circle cx="85" cy="34" r="3" fill="#FFFFFF" fill-opacity="0.35"/>
+
+  <!-- Left & Right Wing Accents -->
+  <path d="M 122 152 L 66 126 L 96 296 L 136 312 Z" fill="#174D2E" stroke="url(#silverDiag)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 115 162 L 79 144 L 100 264 L 126 276 Z" fill="#2A7443" fill-opacity="0.55"/>
+
+  <path d="M 390 152 L 446 126 L 416 296 L 376 312 Z" fill="#174D2E" stroke="url(#silverDiag)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M 397 162 L 433 144 L 412 264 L 386 276 Z" fill="#2A7443" fill-opacity="0.55"/>
+
+  <!-- Main Shield Outer Metallic Frame -->
+  <path d="M 116 144 Q 256 84 396 144 L 388 334 Q 362 414 256 462 Q 150 414 124 334 Z"
+        fill="url(#darkGreenShield)" stroke="url(#silverV)" stroke-width="9" stroke-linejoin="round"/>
+
+  <!-- Gold Inner Pinstripe Shield -->
+  <path d="M 132 154 Q 256 102 380 154 L 373 328 Q 350 398 256 442 Q 162 398 139 328 Z"
+        fill="none" stroke="url(#goldTrim)" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Stadium Scene Inside Shield -->
+  <g clip-path="url(#innerShieldClip)">
+    <rect x="125" y="105" width="262" height="140" fill="#11241B"/>
+    <rect x="125" y="220" width="262" height="120" fill="url(#pitchGlow)"/>
+    <line x1="145" y1="240" x2="367" y2="240" stroke="#9EE6B2" stroke-opacity="0.35" stroke-width="1.5"/>
+    <line x1="256" y1="228" x2="256" y2="310" stroke="#9EE6B2" stroke-opacity="0.28" stroke-width="1.5"/>
+    <ellipse cx="256" cy="256" rx="44" ry="12" stroke="#9EE6B2" stroke-opacity="0.3" stroke-width="1.5" fill="none"/>
+
+    <!-- Twin Stadium Floodlights -->
+    <g opacity="0.92">
+      <polygon points="164,160 198,176 232,226 148,215" fill="#D4F5E0" fill-opacity="0.12"/>
+      <rect x="155" y="152" width="24" height="12" rx="2" transform="rotate(14 155 152)" fill="#E9FBF0"/>
+    </g>
+    <g opacity="0.92">
+      <polygon points="348,160 314,176 280,226 364,215" fill="#D4F5E0" fill-opacity="0.12"/>
+      <rect x="333" y="158" width="24" height="12" rx="2" transform="rotate(-14 333 158)" fill="#E9FBF0"/>
+    </g>
+  </g>
+
+  <!-- Top Curved Banner: IMA LAIREMBI SPORT ARENA -->
+  <path d="M 98 110 Q 256 44 414 110 L 398 148 Q 256 88 114 148 Z"
+        fill="#132A1F" stroke="url(#silverDiag)" stroke-width="5" stroke-linejoin="round"/>
+  <text fill="#EDF2EE" font-family="Impact, 'Arial Narrow', 'Inter', sans-serif" font-size="23" font-weight="700" letter-spacing="1.1">
+    <textPath href="#topArchPath" startOffset="50%" text-anchor="middle">IMA LAIREMBI SPORT ARENA</textPath>
+  </text>
+
+  <!-- Sweeping Dynamic Swoosh Arc Behind Soccer Ball -->
+  <path d="M 218 260 C 166 244 176 174 268 128 L 284 152 C 216 176 196 226 226 254 Z"
+        fill="url(#swooshSilver)" stroke="#133822" stroke-width="2"/>
+  <path d="M 224 256 C 186 240 194 186 272 146 L 280 158 C 216 184 202 224 228 250 Z"
+        fill="url(#turfGreen)"/>
+
+  <!-- Soccer Ball (Top Center-Right) -->
+  <g transform="translate(290, 152)">
+    <circle cx="0" cy="0" r="40" fill="url(#silverV)" stroke="#11311E" stroke-width="3.5"/>
+    <polygon points="0,-16 15,-5 9,12 -9,12 -15,-5" fill="url(#turfGreen)" stroke="#152A1E" stroke-width="1.6"/>
+    <path d="M 0,-16 L 0,-38 M 15,-5 L 36,-11 M 9,12 L 22,32 M -9,12 L -22,32 M -15,-5 L -36,-11"
+          stroke="#1A2C21" stroke-width="2" stroke-linecap="round"/>
+    <polygon points="-12,-36 0,-39 12,-36 8,-27 -8,-27" fill="url(#turfGreen)"/>
+    <polygon points="34,-17 39,-4 35,8 26,3 28,-10" fill="url(#turfGreen)"/>
+    <polygon points="-34,-17 -39,-4 -35,8 -26,3 -28,-10" fill="url(#turfGreen)"/>
+    <polygon points="10,36 22,31 28,22 18,20 11,27" fill="url(#turfGreen)"/>
+    <polygon points="-10,36 -22,31 -28,22 -18,20 -11,27" fill="url(#turfGreen)"/>
+    <ellipse cx="-12" cy="-16" rx="10" ry="6" transform="rotate(-25 -12 -16)" fill="#FFFFFF" fill-opacity="0.45"/>
+  </g>
+
+  <!-- Wrap-around Silver Ribbon Swooshes -->
+  <path d="M 102 238 C 46 254 48 296 98 308 C 68 290 70 264 106 252 Z"
+        fill="url(#silverV)" stroke="#123220" stroke-width="2.5"/>
+  <path d="M 412 204 C 466 218 462 270 364 292 C 428 266 438 232 406 218 Z"
+        fill="url(#silverV)" stroke="#123220" stroke-width="2.5"/>
+
+  <!-- Bold Athletic Metallic "ILSA" Letters with Chiseled Bevel Ridges -->
+  <g stroke-linejoin="round">
+    <!-- I -->
+    <path d="M 96 196 H 152 L 136 212 H 129 L 116 298 H 126 L 114 316 H 76 L 88 298 H 95 L 108 212 H 96 Z"
+          fill="url(#silverLetters)" stroke="#144A2B" stroke-width="11"/>
+    <path d="M 96 196 H 152 L 136 212 H 129 L 116 298 H 126 L 114 316 H 76 L 88 298 H 95 L 108 212 H 96 Z"
+          fill="url(#silverLetters)" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>
+    <line x1="118" y1="205" x2="105" y2="306" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2"/>
+
+    <!-- L -->
+    <path d="M 146 196 H 192 L 176 292 H 218 L 210 316 H 134 L 154 212 H 146 Z"
+          fill="url(#silverLetters)" stroke="#144A2B" stroke-width="11"/>
+    <path d="M 146 196 H 192 L 176 292 H 218 L 210 316 H 134 L 154 212 H 146 Z"
+          fill="url(#silverLetters)" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>
+    <path d="M 168 205 L 153 304 H 208" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2" fill="none"/>
+
+    <!-- S -->
+    <path d="M 244 196 H 302 L 316 210 V 230 H 286 V 218 H 256 V 242 H 298 L 314 256 V 298 L 298 316 H 236 L 222 300 V 278 H 252 V 292 H 284 V 264 H 242 L 226 250 V 212 Z"
+          fill="url(#silverLetters)" stroke="#144A2B" stroke-width="11"/>
+    <path d="M 244 196 H 302 L 316 210 V 230 H 286 V 218 H 256 V 242 H 298 L 314 256 V 298 L 298 316 H 236 L 222 300 V 278 H 252 V 292 H 284 V 264 H 242 L 226 250 V 212 Z"
+          fill="url(#silverLetters)" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>
+
+    <!-- A -->
+    <path d="M 342 196 H 390 L 424 316 H 386 L 379 292 H 345 L 336 316 H 304 L 342 196 Z M 354 268 H 374 L 365 232 Z"
+          fill="url(#silverLetters)" fill-rule="evenodd" stroke="#144A2B" stroke-width="11"/>
+    <path d="M 342 196 H 390 L 424 316 H 386 L 379 292 H 345 L 336 316 H 304 L 342 196 Z M 354 268 H 374 L 365 232 Z"
+          fill="url(#silverLetters)" fill-rule="evenodd" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>
+  </g>
+
+  <!-- Swallowtail Ribbon Ends (Silver + Gold Trim) -->
+  <path d="M 122 350 L 82 356 L 98 380 L 78 408 L 136 394 Z"
+        fill="url(#silverV)" stroke="#123120" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 118 357 L 91 361 L 104 380 L 88 400 L 128 390 Z"
+        fill="none" stroke="url(#goldTrim)" stroke-width="2"/>
+
+  <path d="M 390 350 L 430 356 L 414 380 L 434 408 L 376 394 Z"
+        fill="url(#silverV)" stroke="#123120" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 394 357 L 421 361 L 408 380 L 424 400 L 384 390 Z"
+        fill="none" stroke="url(#goldTrim)" stroke-width="2"/>
+
+  <!-- Bottom Curved Banner: FOOTBALL TURF -->
+  <path d="M 116 334 Q 256 312 396 334 L 392 380 Q 256 358 120 380 Z"
+        fill="#133322" stroke="url(#silverDiag)" stroke-width="4.5" stroke-linejoin="round"/>
+  <text fill="#F2F6F4" font-family="Impact, 'Arial Narrow', 'Inter', sans-serif" font-size="33" font-weight="700" letter-spacing="2.4">
+    <textPath href="#bottomRibbonPath" startOffset="50%" text-anchor="middle">FOOTBALL TURF</textPath>
+  </text>
+
+  <!-- Curved Sub-Ribbon Plate behind PROFESSIONAL ARENA & ACADEMY -->
+  <path d="M 138 378 Q 256 358 374 378 L 368 400 Q 256 382 144 400 Z"
+        fill="#0E2519" stroke="#2D5A40" stroke-width="1.2"/>
+  <text fill="#E3ECE7" font-family="'Arial Narrow', 'Inter', Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.4">
+    <textPath href="#subArchPath" startOffset="50%" text-anchor="middle">PROFESSIONAL ARENA &amp; ACADEMY</textPath>
+  </text>
+  <text x="256" y="416" text-anchor="middle" fill="#E6C97A" font-family="'Arial Narrow', 'Inter', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.1">
+    ESTD 2026
+  </text>
 </svg>
