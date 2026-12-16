@@ -87,6 +87,9 @@ jobs:
         run: |
           mkdir -p artifacts
           (cd admin/dist && zip -r ../../artifacts/admin-bundle.zip .)
+          BUNDLE_SHA256="$(sha256sum artifacts/admin-bundle.zip | awk '{print $1}')"
+          echo "BUNDLE_SHA256=$BUNDLE_SHA256" >> "$GITHUB_ENV"
+          echo "Bundle SHA-256: $BUNDLE_SHA256"
           ls -lh artifacts/admin-bundle.zip
 
       - name: Sync Capacitor Android assets & stamp version
@@ -148,6 +151,7 @@ jobs:
 
           Latest change: ${COMMIT_MSG}
           Commit: ${{ github.sha }}
+          Bundle-SHA256: ${BUNDLE_SHA256}
 
           - Existing Android installs update silently over-the-air via admin-bundle.zip
           - Fresh installs can download ilsa-admin.apk directly"

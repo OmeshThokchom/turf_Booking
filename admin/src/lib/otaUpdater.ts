@@ -9,6 +9,7 @@ export const FALLBACK_APK_URL = `https://github.com/${GITHUB_REPO}/releases/down
 export interface ReleaseInfo {
   version: string;
   bundleUrl: string | null;
+  bundleChecksum: string | null;
   apkUrl: string;
   notes: string;
   publishedAt: string;
@@ -17,6 +18,7 @@ export interface ReleaseInfo {
 interface GitHubReleaseAsset {
   name: string;
   browser_download_url: string;
+  digest?: string | null;
 }
 
 interface GitHubReleaseResponse {
@@ -25,6 +27,22 @@ interface GitHubReleaseResponse {
   body?: string;
   published_at?: string;
   assets?: GitHubReleaseAsset[];
+}
+
+function extractSha256Checksum(digest?: string | null, releaseBody?: string): string | null {
+  if (typeof digest === 'string') {
+    const cleaned = digest.trim().replace(/^sha256:/i, '').toLowerCase();
+    if (/^[0-9a-f]{64}$/.test(cleaned)) {
+      return cleaned;
+    }
+  }
+  if (typeof releaseBody === 'string') {
+    const match = releaseBody.match(/Bundle-SHA256:\s*([0-9a-fA-F]{64})/);
+    if (match) {
+      return match[1].toLowerCase();
+    }
+  }
+  return null;
 }
 
 export function getBuiltInAppVersion(): string {
@@ -103,29 +121,75 @@ export async function fetchLatestGitHubRelease(): Promise<ReleaseInfo | null> {
     assets.find((a) => a.name.endsWith('.apk'));
 
   const versionSource = data.name || data.tag_name || getBuiltInAppVersion();
+  const bodyText = (data.body || '').trim();
   return {
     version: cleanVersion(versionSource),
     bundleUrl: bundleAsset?.browser_download_url ?? null,
+    bundleChecksum: extractSha256Checksum(bundleAsset?.digest, bodyText),
     apkUrl: apkAsset?.browser_download_url ?? FALLBACK_APK_URL,
-    notes: (data.body || '').trim(),
+    notes: bodyText,
     publishedAt: data.published_at || '',
   };
 }
 
 /**
- * Downloads the OTA bundle silently in the background and stages it to activate
- * seamlessly on the next app launch (without interrupting the current session).
+ * Checks if a bundle for `version` was already downloaded and is ready to activate.
+ */
+export async function findDownloadedBundle(version: string): Promise<string | null> {
+  if (!Capacitor.isNativePlatform()) return null;
+  try {
+    const { bundles } = await CapacitorUpdater.list();
+    const match = bundles.find(
+      (b) =>
+        cleanVersion(b.version) === cleanVersion(version) &&
+        (b.status === 'pending' || b.status === 'success')
+    );
+    return match?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Downloads the OTA bundle silently in the background (with required SHA-256 checksum
+ * verification for @capgo/capacitor-updater v7+) and stages it for next launch.
  */
 export async function downloadAndStageOtaBundle(
   bundleUrl: string,
-  version: string
+  version: string,
+  checksum: string
 ): Promise<{ bundleId: string }> {
+  if (!checksum) {
+    throw new Error('Release bundle SHA-256 checksum is missing');
+  }
   const bundle = await CapacitorUpdater.download({
     url: bundleUrl,
     version,
+    checksum,
   });
   await CapacitorUpdater.next({ id: bundle.id });
   return { bundleId: bundle.id };
+}
+
+/**
+ * Subscribes to native download progress events (0-100).
+ */
+export async function subscribeOtaDownloadProgress(
+  onProgress: (percent: number) => void
+): Promise<() => void> {
+  if (!Capacitor.isNativePlatform()) return () => {};
+  try {
+    const handle = await CapacitorUpdater.addListener('download', (info) => {
+      if (typeof info?.percent === 'number') {
+        onProgress(Math.max(0, Math.min(100, Math.round(info.percent))));
+      }
+    });
+    return () => {
+      handle.remove().catch(() => {});
+    };
+  } catch {
+    return () => {};
+  }
 }
 
 /**

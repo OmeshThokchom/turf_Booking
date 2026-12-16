@@ -12,7 +12,10 @@ export function AppUpdateCard({ ota }: AppUpdateCardProps) {
   let statusLine = 'Checks GitHub Releases silently on startup';
   if (ota.status === 'checking') statusLine = 'Checking GitHub Releases...';
   else if (ota.status === 'downloading')
-    statusLine = `Downloading v${ota.latestVersion} silently in background...`;
+    statusLine =
+      ota.downloadPercent != null && ota.downloadPercent > 0
+        ? `Downloading v${ota.latestVersion} silently... ${ota.downloadPercent}%`
+        : `Downloading v${ota.latestVersion} silently in background...`;
   else if (ota.status === 'ready')
     statusLine = `v${ota.latestVersion} downloaded — applies automatically on next launch`;
   else if (ota.status === 'up_to_date')

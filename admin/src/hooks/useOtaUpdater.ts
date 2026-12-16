@@ -7,9 +7,11 @@ import {
   downloadAndStageOtaBundle,
   FALLBACK_APK_URL,
   fetchLatestGitHubRelease,
+  findDownloadedBundle,
   getActiveBundleVersion,
   getBuiltInAppVersion,
   notifyOtaAppReady,
+  subscribeOtaDownloadProgress,
 } from '../lib/otaUpdater';
 
 export type OtaStatus =
@@ -27,6 +29,7 @@ export interface OtaUpdateState {
   isNative: boolean;
   currentVersion: string;
   latestVersion: string | null;
+  downloadPercent: number | null;
   releaseNotes: string;
   apkUrl: string;
   readyBundleId: string | null;
@@ -42,6 +45,7 @@ export function useOtaUpdater(): OtaUpdateState {
   const [status, setStatus] = useState<OtaStatus>('idle');
   const [currentVersion, setCurrentVersion] = useState<string>(getBuiltInAppVersion());
   const [latestVersion, setLatestVersion] = useState<string | null>(null);
+  const [downloadPercent, setDownloadPercent] = useState<number | null>(null);
   const [releaseNotes, setReleaseNotes] = useState<string>('');
   const [apkUrl, setApkUrl] = useState<string>(FALLBACK_APK_URL);
   const [readyBundleId, setReadyBundleId] = useState<string | null>(null);
@@ -58,7 +62,10 @@ export function useOtaUpdater(): OtaUpdateState {
       inFlightRef.current = true;
       lastCheckAtRef.current = Date.now();
       setErrorMessage('');
+      setDownloadPercent(null);
       if (manual) setStatus('checking');
+
+      let startedDownload = false;
 
       try {
         const activeVer = await getActiveBundleVersion();
@@ -81,17 +88,40 @@ export function useOtaUpdater(): OtaUpdateState {
 
         // Newer version available!
         if (isNative && release.bundleUrl) {
+          const existingId = await findDownloadedBundle(release.version);
+          if (existingId) {
+            setReadyBundleId(existingId);
+            setStatus('ready');
+            return;
+          }
+
+          if (!release.bundleChecksum) {
+            setErrorMessage('Update checksum missing — please download the latest APK.');
+            setStatus('error');
+            return;
+          }
+
+          startedDownload = true;
+          setDownloadPercent(0);
           setStatus('downloading');
-          const { bundleId } = await downloadAndStageOtaBundle(release.bundleUrl, release.version);
+          const { bundleId } = await downloadAndStageOtaBundle(
+            release.bundleUrl,
+            release.version,
+            release.bundleChecksum
+          );
+          setDownloadPercent(100);
           setReadyBundleId(bundleId);
           setStatus('ready');
         } else {
           setStatus('update_available_web');
         }
       } catch (err) {
-        if (manual) {
-          setErrorMessage(err instanceof Error ? err.message : 'Could not check for updates');
+        const message = err instanceof Error ? err.message : 'Could not check for updates';
+        if (manual || startedDownload) {
+          setErrorMessage(message);
           setStatus('error');
+        } else {
+          setStatus('idle');
         }
       } finally {
         inFlightRef.current = false;
@@ -109,7 +139,9 @@ export function useOtaUpdater(): OtaUpdateState {
       runCheck(false);
     }, 2500);
 
-    let removeListener: (() => void) | undefined;
+    let removeAppListener: (() => void) | undefined;
+    let removeProgressListener: (() => void) | undefined;
+
     if (isNative) {
       CapApp.addListener('appStateChange', ({ isActive }) => {
         if (isActive) {
@@ -117,14 +149,21 @@ export function useOtaUpdater(): OtaUpdateState {
         }
       })
         .then((handle) => {
-          removeListener = () => handle.remove();
+          removeAppListener = () => handle.remove();
         })
         .catch(() => {});
+
+      subscribeOtaDownloadProgress((percent) => {
+        setDownloadPercent(percent);
+      }).then((unsub) => {
+        removeProgressListener = unsub;
+      });
     }
 
     return () => {
       window.clearTimeout(startupTimer);
-      if (removeListener) removeListener();
+      if (removeAppListener) removeAppListener();
+      if (removeProgressListener) removeProgressListener();
     };
   }, [isNative, runCheck]);
 
@@ -134,7 +173,12 @@ export function useOtaUpdater(): OtaUpdateState {
 
   const applyNow = useCallback(async () => {
     if (!readyBundleId) return;
-    await applyStagedOtaBundle(readyBundleId);
+    try {
+      await applyStagedOtaBundle(readyBundleId);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to apply downloaded update');
+      setStatus('error');
+    }
   }, [readyBundleId]);
 
   return {
@@ -142,6 +186,7 @@ export function useOtaUpdater(): OtaUpdateState {
     isNative,
     currentVersion,
     latestVersion,
+    downloadPercent,
     releaseNotes,
     apkUrl,
     readyBundleId,
