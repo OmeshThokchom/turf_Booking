@@ -111,8 +111,8 @@ export function Footer({ venue, onNavigate, onOpenBooking, onOpenTrack }: Footer
                 </div>
               </div>
               <div className="pt-1 text-[#7c7f87] space-y-1">
-                <p>Direct UPI and {venue.allow_cash_booking ? 'cash at turf' : 'advance transfer'}</p>
-                <p>Zero gateway or convenience fee</p>
+                <p>Pay at the turf counter before kickoff</p>
+                <p>Zero online booking or gateway fee</p>
               </div>
             </div>
           </div>

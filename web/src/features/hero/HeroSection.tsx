@@ -137,7 +137,7 @@ export function HeroSection({
           </h1>
 
           <p className="mt-4 text-sm sm:text-lg text-[#a1a3a8] leading-relaxed max-w-lg">
-            Book flexible 30-minute kickoff slots for 1 to 6 hours, register your team, and lock the pitch with direct UPI or cash at the turf.
+            Book flexible 30-minute kickoff slots for 1 to 6 hours, register your team, and pay at the turf with zero online fees.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">

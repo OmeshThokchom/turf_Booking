@@ -135,7 +135,7 @@ export function BookingItineraryCard({
           </span>
         </div>
         <p className="text-[11px] text-[#7c7f87] mt-1">
-          No gateway surcharge · Pay direct UPI or cash at turf
+          Zero online fee · Pay at the turf on arrival
         </p>
       </div>
 

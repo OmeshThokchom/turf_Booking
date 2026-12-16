@@ -105,7 +105,7 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-12 items-start">
-        <div className="lg:col-span-6 space-y-3">
+        <div className={receipt.data.payment_method !== 'cash' ? 'lg:col-span-6 space-y-3' : 'lg:col-span-12 space-y-3'}>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-lg bg-[#141518] border border-white/[0.08] p-3.5">
               <p className="text-xs text-[#7c7f87]">

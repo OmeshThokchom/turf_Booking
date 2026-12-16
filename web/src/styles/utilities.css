@@ -47,6 +47,62 @@
   animation: fade-rise 360ms var(--ease-out-expo) both;
 }
 
+@keyframes boot-crest-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes boot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes boot-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes boot-glide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.boot-crest {
+  animation: boot-crest-in 520ms var(--ease-out-expo) both;
+}
+
+.boot-float {
+  animation: boot-float 2.4s ease-in-out infinite;
+}
+
+.boot-orbit {
+  transform-origin: center;
+  animation: boot-orbit 2.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.boot-bar {
+  animation: boot-glide 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

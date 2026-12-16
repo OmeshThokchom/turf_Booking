@@ -162,8 +162,8 @@ export function BookingLauncherSection({
             },
             {
               step: '03',
-              title: 'Pay UPI or cash & play',
-              desc: 'Lock instantly with UPI QR or cash at the turf, then share on WhatsApp.',
+              title: 'Confirm & pay at turf',
+              desc: 'Lock your slot with zero online fees, share on WhatsApp, and pay at the counter.',
             },
           ].map((item) => (
             <div

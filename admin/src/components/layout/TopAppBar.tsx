@@ -15,11 +15,11 @@ export function TopAppBar({ venue, pendingCount, loading, onRefresh, onLogout }:
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0f0f10]/95 backdrop-blur-md safe-top">
       <div className="mx-auto flex h-12 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
-        <div className="flex items-center gap-2 min-w-0">
-          <IlsaLogo variant="mark" className="h-7 w-7 shrink-0" />
-          <h1 className="text-[13px] font-medium text-[#ededed] truncate">
-            {venue?.short_name || 'ILSA'} Admin
-          </h1>
+        <div
+          className="flex items-center gap-2 min-w-0"
+          aria-label={`${venue?.name || 'ILSA'} Admin`}
+        >
+          <IlsaLogo variant="mark" className="h-8 w-8 shrink-0" />
           {pendingCount > 0 && (
             <span className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#19191b] px-1.5 py-0.5 font-mono-num text-[11px] text-[#d99b38] shrink-0">
               <span className="h-1.5 w-1.5 rounded-full bg-[#d99b38]" />

@@ -9,10 +9,10 @@ interface BookingStepperProps {
 }
 
 const STEPS: Array<{ step: BookingStep; label: string; shortLabel: string }> = [
-  { step: 1, label: 'Slot & duration', shortLabel: 'Slot' },
-  { step: 2, label: 'Team & contact', shortLabel: 'Team' },
-  { step: 3, label: 'Payment', shortLabel: 'Pay' },
-  { step: 4, label: 'Confirmed', shortLabel: 'Ticket' },
+  { step: 1, label: 'Date & duration', shortLabel: 'Date' },
+  { step: 2, label: 'Pitch & slot', shortLabel: 'Slot' },
+  { step: 3, label: 'Team details', shortLabel: 'Team' },
+  { step: 4, label: 'Confirm', shortLabel: 'Confirm' },
 ];
 
 export function BookingStepper({

@@ -16,7 +16,7 @@ export function TrustStrip({ venue, pitches }: TrustStripProps) {
     { label: 'Rates', value: `From ${formatINR(minPrice)} / hr` },
     {
       label: 'Payment',
-      value: venue.allow_cash_booking ? 'Direct UPI or Cash' : 'Direct UPI',
+      value: 'Pay at Turf',
     },
   ];
 

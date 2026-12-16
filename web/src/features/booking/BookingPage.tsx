@@ -1,13 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Banknote,
+  CalendarDays,
+  Clock,
+  Loader2,
+  MapPin,
+  Minus,
+  Plus,
+  Users,
+} from 'lucide-react';
 import {
   addDaysToDateStr,
   calculateMinuteRangeTotal,
-  calculateSuggestedAdvance,
   formatDisplayDate,
   formatDurationLabel,
   formatINR,
-  formatMinuteOfDay,
   formatMinuteRange,
   getIstNow,
   type PaymentMethod,
@@ -17,14 +27,32 @@ import {
 } from '@shared';
 import { useSlotAvailability } from '../../hooks/useSlotAvailability';
 import { createPublicBooking, mapBookingError } from '../../services/bookingService';
-import { UpiQrCard } from '../../components/ui/UpiQrCard';
 import { PitchSelector } from './PitchSelector';
 import { DateStrip } from './DateStrip';
-import { SlotGrid } from './SlotGrid';
-import { MatchSplitBar } from './MatchSplitBar';
+import { getSessionMeta, SlotGrid, type SessionFilter } from './SlotGrid';
 import { BookingReceiptCard, type ReceiptViewState } from './BookingReceiptCard';
-import { BookingStepper, type BookingStep } from './BookingStepper';
-import { BookingItineraryCard } from './BookingItineraryCard';
+import type { MatchFormatKey, PitchLightingMode } from './Pitch3DFormation';
+
+type BookingStep = 1 | 2 | 3;
+
+const Pitch3DFormation = lazy(() =>
+  import('./Pitch3DFormation').then((m) => ({ default: m.Pitch3DFormation }))
+);
+
+const STEP1_DURATIONS = [
+  { minutes: 60, label: '1 hr', sub: '1 match' },
+  { minutes: 90, label: '1.5 hrs', sub: '2 quick matches' },
+  { minutes: 120, label: '2 hrs', sub: '2 full matches' },
+  { minutes: 150, label: '2.5 hrs', sub: 'Extended' },
+  { minutes: 180, label: '3 hrs', sub: '3 matches' },
+  { minutes: 240, label: '4 hrs', sub: 'Tournament' },
+] as const;
+
+const SQUAD_PLAYERS: Record<MatchFormatKey, number> = {
+  '5v5': 10,
+  '6v6': 12,
+  '7v7': 14,
+};
 
 export interface BookingPreset {
   dateStr?: string;
@@ -56,7 +84,6 @@ export function BookingPage({
   }, [istNow.dateStr, venue.booking_window_days]);
 
   const [step, setStep] = useState<BookingStep>(1);
-  const [maxCompletedStep, setMaxCompletedStep] = useState<number>(0);
 
   const [selectedPitchId, setSelectedPitchId] = useState<string>(
     preset?.pitchId || pitches[0]?.id || ''
@@ -65,31 +92,34 @@ export function BookingPage({
   const [startMinute, setStartMinute] = useState<number | null>(
     typeof preset?.startMinute === 'number' ? preset.startMinute : null
   );
-  const [durationMinutes, setDurationMinutes] = useState<number>(preset?.durationMinutes || 60);
+  const [durationMinutes, setDurationMinutes] = useState<number>(preset?.durationMinutes || 90);
+  const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
+  const [squadFormat, setSquadFormat] = useState<MatchFormatKey>('7v7');
 
   const [teamName, setTeamName] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
-    venue.allow_cash_booking ? 'upi_cash' : 'upi'
-  );
-  const [upiUtr, setUpiUtr] = useState('');
+  const paymentMethod: PaymentMethod = 'cash';
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [receipt, setReceipt] = useState<ReceiptViewState | null>(null);
+  const [celebrateNonce, setCelebrateNonce] = useState(0);
 
   useEffect(() => {
     if (!selectedPitchId && pitches.length > 0) setSelectedPitchId(pitches[0].id);
   }, [pitches, selectedPitchId]);
 
-  // Apply fresh launcher/hero preset when navigating into /book
   useEffect(() => {
     if (!preset) return;
     if (preset.pitchId) setSelectedPitchId(preset.pitchId);
     if (preset.dateStr) setSelectedDate(preset.dateStr);
-    if (typeof preset.startMinute === 'number') setStartMinute(preset.startMinute);
     if (typeof preset.durationMinutes === 'number') setDurationMinutes(preset.durationMinutes);
+    if (typeof preset.startMinute === 'number') {
+      setStartMinute(preset.startMinute);
+    } else {
+      setStartMinute(null);
+    }
     setStep(1);
     setReceipt(null);
     setErrorMsg('');
@@ -103,6 +133,18 @@ export function BookingPage({
 
   const openMinute = venue.open_hour * 60;
   const closeMinute = venue.close_hour * 60;
+  const floodlightMinute = venue.floodlight_start_hour * 60;
+
+  // Live 3D stadium atmosphere reacts instantaneously to selected slot or lighting filter
+  const activeLightingMode: PitchLightingMode = useMemo(() => {
+    if (startMinute !== null) {
+      return getSessionMeta(startMinute, floodlightMinute).key;
+    }
+    if (sessionFilter !== 'all') {
+      return sessionFilter;
+    }
+    return 'night';
+  }, [startMinute, sessionFilter, floodlightMinute]);
 
   const slotMinutes = useMemo(() => {
     const list: number[] = [];
@@ -192,23 +234,20 @@ export function BookingPage({
   };
 
   const totalAmount = useMemo(() => {
-    if (!activePitch || startMinute === null || durationMinutes < 60) return 0;
-    return calculateMinuteRangeTotal(
-      activePitch,
-      selectedDate,
-      startMinute,
-      durationMinutes,
-      venue.floodlight_start_hour
-    );
+    if (!activePitch) return 0;
+    if (startMinute !== null && durationMinutes >= 60) {
+      return calculateMinuteRangeTotal(
+        activePitch,
+        selectedDate,
+        startMinute,
+        durationMinutes,
+        venue.floodlight_start_hour
+      );
+    }
+    return Math.round((activePitch.day_price * durationMinutes) / 60);
   }, [activePitch, selectedDate, startMinute, durationMinutes, venue.floodlight_start_hour]);
 
-  const suggestedAdvance = useMemo(
-    () => calculateSuggestedAdvance(totalAmount, venue),
-    [totalAmount, venue]
-  );
-
-  const upiAmountToShow =
-    paymentMethod === 'upi_cash' && suggestedAdvance > 0 ? suggestedAdvance : totalAmount;
+  const perPlayerSplit = Math.ceil(totalAmount / SQUAD_PLAYERS[squadFormat]);
 
   const goToStep = (next: BookingStep) => {
     setErrorMsg('');
@@ -216,41 +255,40 @@ export function BookingPage({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleContinueFromStep1 = () => {
-    if (startMinute === null || durationMinutes < 60) {
-      setErrorMsg('Tap an open kickoff time on the schedule to continue');
-      return;
-    }
-    setMaxCompletedStep((prev) => Math.max(prev, 1));
-    goToStep(2);
-  };
-
-  const handleContinueFromStep2 = () => {
+  const handleContinueFromStep1 = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     const cleanPhone = customerPhone.replace(/\D/g, '');
     if (customerName.trim().length < 2) {
       setErrorMsg('Enter captain or contact name');
       return;
     }
     if (cleanPhone.length < 10) {
-      setErrorMsg('Enter a valid 10-digit WhatsApp contact number');
+      setErrorMsg('Enter a valid 10-digit WhatsApp number');
       return;
     }
-    setMaxCompletedStep((prev) => Math.max(prev, 2));
+    goToStep(2);
+  };
+
+  const handleContinueFromStep2 = () => {
+    if (startMinute === null || durationMinutes < 60) {
+      setErrorMsg('Select an open kickoff time to continue');
+      return;
+    }
     goToStep(3);
   };
 
   const handleConfirmBooking = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!activePitch || startMinute === null || durationMinutes < 60) {
-      setErrorMsg('Please select a valid kickoff time first');
-      goToStep(1);
+      setErrorMsg('Select a kickoff slot first');
+      goToStep(2);
       return;
     }
 
     const cleanPhone = customerPhone.replace(/\D/g, '');
     if (customerName.trim().length < 2 || cleanPhone.length < 10) {
       setErrorMsg('Check your captain name and 10-digit WhatsApp number');
-      goToStep(2);
+      goToStep(1);
       return;
     }
 
@@ -266,7 +304,7 @@ export function BookingPage({
         customerName,
         customerPhone: cleanPhone,
         paymentMethod,
-        upiUtr,
+        upiUtr: '',
         customerNotes,
       });
 
@@ -275,14 +313,11 @@ export function BookingPage({
         teamName: teamName.trim(),
         customerName: customerName.trim(),
         customerPhone: cleanPhone,
-        upiUtr: upiUtr.trim(),
+        upiUtr: '',
       });
-      setStartMinute(null);
-      setUpiUtr('');
-      setCustomerNotes('');
-      setMaxCompletedStep(4);
+      setCelebrateNonce(Date.now());
       onBookingCreated(created, cleanPhone);
-      goToStep(4);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       setErrorMsg(mapBookingError(err));
     } finally {
@@ -290,10 +325,10 @@ export function BookingPage({
     }
   };
 
-  const handleStartAnother = () => {
+  const handleBookAnother = () => {
     setReceipt(null);
     setStartMinute(null);
-    setMaxCompletedStep(0);
+    setCustomerNotes('');
     goToStep(1);
   };
 
@@ -301,127 +336,292 @@ export function BookingPage({
     return (
       <div className="mx-auto max-w-4xl px-4 sm:px-6 py-16">
         <div className="rounded-xl border border-white/[0.08] bg-[#17181b] p-8 text-center text-sm text-[#a1a3a8]">
-          No active turf pitches available right now. Contact the arena on WhatsApp.
+          No active turf pitches available right now.
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 pt-5 pb-32 md:pb-16">
-      {/* Top Booking Bar + Flight-Style Stepper */}
-      <div className="mb-6 rounded-2xl border border-white/[0.08] bg-[#17181b] p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto w-full max-w-6xl px-3 sm:px-6 pt-3 pb-24 lg:pb-12 space-y-3 lg:space-y-4">
+      {/* Minimal Single-Line Back Bar (no stepper clutter) */}
+      <div className="flex items-center justify-between gap-2 px-1">
+        <button
+          type="button"
+          onClick={() => {
+            if (step === 1 || receipt) onBackToArena();
+            else goToStep((step - 1) as BookingStep);
+          }}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a1a3a8] hover:text-[#ededee] transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+          <span>{step === 1 || receipt ? venue.short_name : 'Back'}</span>
+        </button>
+
+        {step >= 2 && (
           <button
             type="button"
-            onClick={() => {
-              if (step === 1 || step === 4) onBackToArena();
-              else goToStep((step - 1) as BookingStep);
-            }}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#a1a3a8] hover:text-[#ededee] transition-colors cursor-pointer"
+            disabled={Boolean(receipt)}
+            onClick={() => goToStep(1)}
+            className="font-mono-num text-[11px] text-[#a1a3a8] hover:text-[#ededee] transition-colors cursor-pointer disabled:cursor-default truncate"
           >
-            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>
-              {step === 1 || step === 4
-                ? `Back to ${venue.short_name}`
-                : step === 2
-                  ? 'Back to slot selection'
-                  : 'Back to team details'}
-            </span>
+            {teamName.trim() ? `${teamName.trim()} · ` : ''}
+            {formatDisplayDate(selectedDate)} · {formatDurationLabel(durationMinutes)}
           </button>
-
-          <span className="font-mono-num text-xs text-[#7c7f87]">
-            Step {step} of 4
-          </span>
-        </div>
-
-        <BookingStepper
-          currentStep={step}
-          maxCompletedStep={maxCompletedStep}
-          onJumpToStep={goToStep}
-        />
+        )}
       </div>
 
-      {/* STEP 4: Confirmed Boarding Pass Ticket */}
-      {step === 4 && receipt ? (
-        <div className="max-w-4xl mx-auto enter-rise space-y-4">
-          <div className="mb-2">
-            <h1 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#ededee]">
-              Your pitch slot is locked
-            </h1>
-            <p className="mt-1 text-sm text-[#a1a3a8]">
-              Send your booking pass on WhatsApp to confirm with {venue.short_name} instantly.
-            </p>
-          </div>
-
-          <BookingReceiptCard
-            venue={venue}
-            receipt={receipt}
-            onBookAnother={handleStartAnother}
+      {/* ===================================================================== */}
+      {/* STEP 1: Date + Duration + Team & Contact Form                         */}
+      {/* ===================================================================== */}
+      {step === 1 && (
+        <form
+          onSubmit={handleContinueFromStep1}
+          className="mx-auto max-w-2xl space-y-4 enter-rise"
+        >
+          <PitchSelector
+            pitches={pitches}
+            activePitchId={activePitch.id}
+            onSelect={(id) => {
+              setSelectedPitchId(id);
+              setStartMinute(null);
+            }}
           />
 
-          <div className="flex justify-center">
-            <button
-              type="button"
-              onClick={onBackToArena}
-              className="h-10 rounded-lg border border-white/[0.1] bg-[#17181b] hover:bg-[#202226] px-5 text-xs font-medium text-[#ededee] transition-colors cursor-pointer"
-            >
-              Return to {venue.name} home
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
-          {/* Main Step Workspace */}
-          <div className="lg:col-span-8 min-w-0 enter-rise" key={step}>
-            {/* STEP 1: Pitch, Date, Duration & Kickoff */}
-            {step === 1 && (
-              <div className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-                  <div>
-                    <h1 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[#ededee]">
-                      Select kickoff & duration
-                    </h1>
-                    <p className="mt-1 text-xs sm:text-sm text-[#a1a3a8]">
-                      Choose your match date, pick 1 to 6 hours in 30-min steps, and tap kickoff.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3.5 text-xs text-[#a1a3a8] shrink-0">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#2bb673]" />
-                      Open
+          <div className="rounded-2xl border border-white/[0.08] bg-[#17181b] p-4 sm:p-6 space-y-5">
+            {/* Date */}
+            <div>
+              <p className="text-xs font-medium text-[#a1a3a8] mb-2.5">Match date</p>
+              <DateStrip
+                dateOptions={dateOptions}
+                selectedDate={selectedDate}
+                onSelectDate={(d) => {
+                  setSelectedDate(d);
+                  setStartMinute(null);
+                }}
+              />
+            </div>
+
+            {/* Duration */}
+            <div className="pt-4 border-t border-white/[0.08] space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-medium text-[#a1a3a8]">Duration</p>
+                <div className="inline-flex items-center rounded-lg border border-white/[0.1] bg-[#111214]">
+                  <button
+                    type="button"
+                    disabled={durationMinutes <= 60}
+                    onClick={() => handleChangeDuration(durationMinutes - 30)}
+                    aria-label="Decrease duration"
+                    className="h-8 w-8 inline-flex items-center justify-center text-[#a1a3a8] hover:text-[#ededee] disabled:text-[#3e4047] cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <Minus className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
+                  <span className="px-2.5 font-mono-num text-xs font-medium text-[#ededee] min-w-[60px] text-center">
+                    {formatDurationLabel(durationMinutes)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={durationMinutes >= 360}
+                    onClick={() => handleChangeDuration(durationMinutes + 30)}
+                    aria-label="Increase duration"
+                    className="h-8 w-8 inline-flex items-center justify-center text-[#a1a3a8] hover:text-[#ededee] disabled:text-[#3e4047] cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {STEP1_DURATIONS.map((preset) => {
+                  const active = durationMinutes === preset.minutes;
+                  const est = Math.round((activePitch.day_price * preset.minutes) / 60);
+                  return (
+                    <button
+                      key={preset.minutes}
+                      type="button"
+                      onClick={() => handleChangeDuration(preset.minutes)}
+                      className={`rounded-xl border px-3 py-2.5 text-left transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+                        active
+                          ? 'border-[#2bb673] bg-[#2bb673]/12 text-[#ededee]'
+                          : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8] hover:border-white/[0.18]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`font-mono-num text-sm font-medium ${
+                            active ? 'text-[#2bb673]' : 'text-[#ededee]'
+                          }`}
+                        >
+                          {preset.label}
+                        </span>
+                        <span className="font-mono-num text-[11px] text-[#7c7f87]">
+                          {formatINR(est)}+
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#7c7f87] mt-0.5">{preset.sub}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Team & Contact Details right on Step 1 */}
+            <div className="pt-4 border-t border-white/[0.08] space-y-3.5">
+              <p className="text-xs font-medium text-[#a1a3a8]">Team & contact</p>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="sm:col-span-2">
+                  <label htmlFor="step1-team-name" className="block text-xs text-[#7c7f87] mb-1">
+                    Team or club name
+                  </label>
+                  <input
+                    id="step1-team-name"
+                    type="text"
+                    placeholder="Mayang Imphal FC (optional)"
+                    value={teamName}
+                    onChange={(e) => setTeamName(e.target.value)}
+                    className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3.5 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="step1-captain-name" className="block text-xs text-[#7c7f87] mb-1">
+                    Captain / contact name
+                  </label>
+                  <input
+                    id="step1-captain-name"
+                    type="text"
+                    required
+                    placeholder="Sanatomba Singh"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3.5 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="step1-whatsapp" className="block text-xs text-[#7c7f87] mb-1">
+                    WhatsApp number
+                  </label>
+                  <div className="flex">
+                    <span className="inline-flex h-10 items-center rounded-l-lg border border-r-0 border-white/[0.1] bg-[#202226] px-3 font-mono-num text-xs text-[#a1a3a8]">
+                      +91
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#d99b38]" />
-                      Held
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#555860]" />
-                      Booked
-                    </span>
+                    <input
+                      id="step1-whatsapp"
+                      type="tel"
+                      required
+                      inputMode="numeric"
+                      placeholder="9876543210"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      className="w-full h-10 rounded-r-lg border border-white/[0.1] bg-[#111214] px-3.5 font-mono-num text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
+                    />
                   </div>
                 </div>
 
-                <PitchSelector
-                  pitches={pitches}
-                  activePitchId={activePitch.id}
-                  onSelect={(id) => {
-                    setSelectedPitchId(id);
-                    setStartMinute(null);
-                    setErrorMsg('');
-                  }}
-                />
+                <div className="sm:col-span-2">
+                  <label htmlFor="step1-notes" className="block text-xs text-[#7c7f87] mb-1">
+                    Notes (optional)
+                  </label>
+                  <input
+                    id="step1-notes"
+                    type="text"
+                    placeholder="Extra bibs, match ball"
+                    value={customerNotes}
+                    onChange={(e) => setCustomerNotes(e.target.value)}
+                    className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3.5 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
 
-                <DateStrip
-                  dateOptions={dateOptions}
-                  selectedDate={selectedDate}
-                  onSelectDate={(d) => {
-                    setSelectedDate(d);
-                    setStartMinute(null);
-                    setErrorMsg('');
-                  }}
-                />
+            {errorMsg && (
+              <div className="flex items-start gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 p-3 text-xs text-[#f3a6a8]">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#e5484d]" strokeWidth={1.5} />
+                <span>{errorMsg}</span>
+              </div>
+            )}
 
+            <button
+              type="submit"
+              className="flex w-full h-12 items-center justify-center gap-2 rounded-xl bg-[#2bb673] hover:bg-[#34c780] px-5 text-sm font-medium text-[#111214] transition-colors cursor-pointer active:scale-[0.98]"
+            >
+              <span>Choose kickoff slot</span>
+              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* ===================================================================== */}
+      {/* PERSISTENT LIVE 3D STADIUM STAGE (Steps 2 & 3 + Confirmed Ticket)     */}
+      {/* Mobile: pinned sticky on top over scrollable slots                    */}
+      {/* Desktop (lg+): balanced 2-column split (tall 3D left, panel right)    */}
+      {/* ===================================================================== */}
+      {step >= 2 && (
+        <div className="grid gap-3 lg:grid-cols-12 lg:gap-6 lg:items-start">
+          {/* Live 3D Stadium Column */}
+          <div className="sticky top-[52px] z-20 lg:top-[68px] lg:col-span-6 min-w-0">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#17181b]/95 backdrop-blur-md p-2.5 sm:p-3.5 lg:p-4 space-y-2.5 lg:space-y-3 shadow-[0_12px_28px_rgba(0,0,0,0.45)] lg:shadow-none">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-mono-num text-xs font-medium text-[#ededee] truncate">
+                    {startMinute !== null
+                      ? formatMinuteRange(startMinute, durationMinutes)
+                      : activePitch.name}
+                  </span>
+                  {startMinute !== null && (
+                    <span className="font-mono-num text-xs text-[#2bb673] shrink-0">
+                      · {formatINR(totalAmount)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Squad size switcher — triggers live 3D sprint + crowd wave! */}
+                <div className="inline-flex rounded-lg border border-white/[0.08] bg-[#111214] p-0.5 gap-0.5 shrink-0">
+                  {(['5v5', '6v6', '7v7'] as const).map((fmt) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      disabled={Boolean(receipt)}
+                      onClick={() => setSquadFormat(fmt)}
+                      className={`h-7 px-2.5 rounded-md font-mono-num text-[11px] font-medium transition-colors cursor-pointer disabled:cursor-default ${
+                        squadFormat === fmt
+                          ? 'bg-[#2bb673] text-[#111214]'
+                          : 'text-[#a1a3a8] hover:text-[#ededee]'
+                      }`}
+                    >
+                      {fmt}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <Suspense
+                fallback={
+                  <div className="flex h-[195px] sm:h-[235px] lg:h-[460px] items-center justify-center rounded-xl border border-white/[0.08] bg-[#111214] text-xs text-[#7c7f87]">
+                    Loading 3D stadium...
+                  </div>
+                }
+              >
+                <Pitch3DFormation
+                  formatKey={squadFormat}
+                  lightingMode={activeLightingMode}
+                  heightClass="h-[195px] sm:h-[235px] lg:h-[460px]"
+                  celebrateNonce={celebrateNonce}
+                />
+              </Suspense>
+            </div>
+          </div>
+
+          {/* Right Interactive Booking Workspace Column */}
+          <div className="lg:col-span-6 min-w-0 space-y-4">
+            {/* --------------------------------------------------------------- */}
+            {/* STEP 2: Interactive Photo Timeslot Picker                       */}
+            {/* --------------------------------------------------------------- */}
+            {step === 2 && (
+              <div className="space-y-4 enter-rise">
                 <SlotGrid
                   venue={venue}
                   pitch={activePitch}
@@ -435,6 +635,8 @@ export function BookingPage({
                   canStartAt={canStartAt}
                   canExtendTo={canExtendTo}
                   loading={loadingSlots}
+                  sessionFilter={sessionFilter}
+                  onSessionFilterChange={setSessionFilter}
                   onSelectSlot={handleSelectSlot}
                   onChangeDuration={handleChangeDuration}
                   onClearSelection={() => setStartMinute(null)}
@@ -446,348 +648,196 @@ export function BookingPage({
                     <span>{errorMsg}</span>
                   </div>
                 )}
-              </div>
-            )}
 
-            {/* STEP 2: Team Name & Captain Contact */}
-            {step === 2 && (
-              <div className="space-y-5">
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[#ededee]">
-                    Team & captain details
-                  </h1>
-                  <p className="mt-1 text-xs sm:text-sm text-[#a1a3a8]">
-                    Tell us which squad is playing and where we should send your WhatsApp pass.
-                  </p>
-                </div>
-
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleContinueFromStep2();
-                  }}
-                  className="rounded-2xl border border-white/[0.08] bg-[#17181b] p-5 sm:p-6 space-y-4"
-                >
-                  <div>
-                    <label
-                      htmlFor="step-team-name"
-                      className="block text-xs text-[#a1a3a8] mb-1.5"
-                    >
-                      Team or club name
-                    </label>
-                    <input
-                      id="step-team-name"
-                      type="text"
-                      placeholder="Mayang Imphal FC (optional)"
-                      value={teamName}
-                      onChange={(e) => setTeamName(e.target.value)}
-                      className="w-full h-11 rounded-lg border border-white/[0.1] bg-[#111214] px-3.5 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
+                {/* Desktop Continue Bar */}
+                <div className="hidden sm:flex items-center justify-between gap-4 rounded-2xl border border-white/[0.08] bg-[#17181b] px-5 py-3.5">
+                  <div className="flex items-center gap-4">
                     <div>
-                      <label
-                        htmlFor="step-captain-name"
-                        className="block text-xs text-[#a1a3a8] mb-1.5"
-                      >
-                        Captain / contact name
-                      </label>
-                      <input
-                        id="step-captain-name"
-                        type="text"
-                        required
-                        placeholder="Sanatomba Singh"
-                        value={customerName}
-                        onChange={(e) => setCustomerName(e.target.value)}
-                        className="w-full h-11 rounded-lg border border-white/[0.1] bg-[#111214] px-3.5 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
-                      />
+                      <p className="text-[11px] text-[#7c7f87]">Total</p>
+                      <p className="font-mono-num text-base font-medium text-[#ededee]">
+                        {startMinute !== null ? formatINR(totalAmount) : '—'}
+                      </p>
                     </div>
-
-                    <div>
-                      <label
-                        htmlFor="step-whatsapp"
-                        className="block text-xs text-[#a1a3a8] mb-1.5"
-                      >
-                        WhatsApp contact number
-                      </label>
-                      <div className="flex">
-                        <span className="inline-flex h-11 items-center rounded-l-lg border border-r-0 border-white/[0.1] bg-[#202226] px-3 font-mono-num text-xs text-[#a1a3a8]">
-                          +91
-                        </span>
-                        <input
-                          id="step-whatsapp"
-                          type="tel"
-                          required
-                          inputMode="numeric"
-                          placeholder="9876543210"
-                          value={customerPhone}
-                          onChange={(e) => setCustomerPhone(e.target.value)}
-                          className="w-full h-11 rounded-r-lg border border-white/[0.1] bg-[#111214] px-3.5 font-mono-num text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="step-notes" className="block text-xs text-[#a1a3a8] mb-1.5">
-                      Match notes (optional)
-                    </label>
-                    <input
-                      id="step-notes"
-                      type="text"
-                      placeholder="2 matches, 7v7, extra bibs or match ball"
-                      value={customerNotes}
-                      onChange={(e) => setCustomerNotes(e.target.value)}
-                      className="w-full h-11 rounded-lg border border-white/[0.1] bg-[#111214] px-3.5 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
-                    />
-                  </div>
-
-                  {errorMsg && (
-                    <div className="flex items-start gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 p-3 text-xs text-[#f3a6a8]">
-                      <AlertCircle
-                        className="w-4 h-4 shrink-0 mt-0.5 text-[#e5484d]"
-                        strokeWidth={1.5}
-                      />
-                      <span>{errorMsg}</span>
-                    </div>
-                  )}
-
-                  <div className="hidden lg:flex items-center justify-between pt-2">
-                    <button
-                      type="button"
-                      onClick={() => goToStep(1)}
-                      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#141518] hover:bg-[#202226] px-4 text-xs font-medium text-[#a1a3a8] hover:text-[#ededee] transition-colors cursor-pointer"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      <span>Change slot</span>
-                    </button>
-                    <button
-                      type="submit"
-                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2bb673] hover:bg-[#34c780] px-5 text-xs font-medium text-[#111214] transition-colors cursor-pointer"
-                    >
-                      <span>Continue to payment</span>
-                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-                    </button>
-                  </div>
-                </form>
-
-                {/* Helpful Squad Split Preview for selected slot */}
-                <MatchSplitBar
-                  totalAmount={totalAmount}
-                  fallbackHourlyRate={activePitch.night_price}
-                />
-              </div>
-            )}
-
-            {/* STEP 3: Review Itinerary & Manual UPI / Cash Payment */}
-            {step === 3 && startMinute !== null && (
-              <form onSubmit={handleConfirmBooking} className="space-y-5">
-                <div>
-                  <h1 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[#ededee]">
-                    Review & payment
-                  </h1>
-                  <p className="mt-1 text-xs sm:text-sm text-[#a1a3a8]">
-                    Double-check your match window and select direct UPI or cash at the turf.
-                  </p>
-                </div>
-
-                {/* Compact Mobile Itinerary Strip */}
-                <div className="lg:hidden rounded-2xl border border-white/[0.08] bg-[#17181b] p-4 space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-medium text-[#ededee]">{activePitch.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => goToStep(1)}
-                      className="text-[#2bb673] font-medium cursor-pointer"
-                    >
-                      Edit slot
-                    </button>
-                  </div>
-                  <p className="font-mono-num text-[#a1a3a8]">
-                    {formatDisplayDate(selectedDate)} ·{' '}
-                    {formatMinuteRange(startMinute, durationMinutes)} (
-                    {formatDurationLabel(durationMinutes)})
-                  </p>
-                  <div className="flex items-center justify-between pt-2 border-t border-white/[0.06]">
-                    <span className="text-[#ededee] truncate">
-                      {teamName.trim() ? `${teamName.trim()} · ${customerName}` : customerName}
-                    </span>
-                    <span className="font-mono-num text-sm font-medium text-[#2bb673]">
-                      {formatINR(totalAmount)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Payment Method Selector */}
-                <div className="rounded-2xl border border-white/[0.08] bg-[#17181b] p-5 sm:p-6 space-y-5">
-                  <div>
-                    <p className="text-sm font-medium text-[#ededee]">Choose payment method</p>
-                    <p className="text-xs text-[#7c7f87] mt-0.5">
-                      Zero online convenience fee — pay directly to {venue.short_name}.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    {venue.allow_cash_booking && venue.advance_percent > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMethod('upi_cash')}
-                        className={`rounded-xl border px-3.5 py-3 text-left transition-colors duration-150 cursor-pointer ${
-                          paymentMethod === 'upi_cash'
-                            ? 'border-[#2bb673] bg-[#2bb673]/10 text-[#ededee]'
-                            : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8] hover:border-white/[0.16]'
-                        }`}
-                      >
-                        <p className="text-xs font-medium">UPI advance</p>
-                        <p className="text-[11px] text-[#7c7f87] mt-0.5">
-                          {venue.advance_percent}% now + cash at turf
+                    {startMinute !== null && (
+                      <div className="border-l border-white/[0.08] pl-4">
+                        <p className="text-[11px] text-[#7c7f87]">
+                          Split ({SQUAD_PLAYERS[squadFormat]} players)
                         </p>
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => setPaymentMethod('upi')}
-                      className={`rounded-xl border px-3.5 py-3 text-left transition-colors duration-150 cursor-pointer ${
-                        paymentMethod === 'upi'
-                          ? 'border-[#2bb673] bg-[#2bb673]/10 text-[#ededee]'
-                          : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8] hover:border-white/[0.16]'
-                      }`}
-                    >
-                      <p className="text-xs font-medium">Full UPI</p>
-                      <p className="text-[11px] text-[#7c7f87] mt-0.5">Pay full fee via UPI</p>
-                    </button>
-
-                    {venue.allow_cash_booking && (
-                      <button
-                        type="button"
-                        onClick={() => setPaymentMethod('cash')}
-                        className={`rounded-xl border px-3.5 py-3 text-left transition-colors duration-150 cursor-pointer ${
-                          paymentMethod === 'cash'
-                            ? 'border-[#2bb673] bg-[#2bb673]/10 text-[#ededee]'
-                            : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8] hover:border-white/[0.16]'
-                        }`}
-                      >
-                        <p className="text-xs font-medium">Cash at turf</p>
-                        <p className="text-[11px] text-[#7c7f87] mt-0.5">Pay on arrival</p>
-                      </button>
+                        <p className="font-mono-num text-sm font-medium text-[#2bb673]">
+                          {formatINR(perPlayerSplit)} / player
+                        </p>
+                      </div>
                     )}
                   </div>
 
-                  {paymentMethod !== 'cash' && totalAmount > 0 && (
-                    <div className="space-y-3.5">
-                      <UpiQrCard
-                        upiId={venue.upi_id}
-                        payeeName={venue.upi_payee_name}
-                        amount={upiAmountToShow}
-                        note={`ILSA ${selectedDate} ${formatMinuteOfDay(startMinute)}`}
-                        label={
-                          paymentMethod === 'upi_cash'
-                            ? `UPI advance (${venue.advance_percent}%) · Balance in cash`
-                            : 'Full UPI payment'
-                        }
-                      />
+                  <button
+                    type="button"
+                    disabled={startMinute === null}
+                    onClick={handleContinueFromStep2}
+                    className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#2bb673] hover:bg-[#34c780] disabled:bg-[#202226] disabled:text-[#6a6d75] px-6 text-sm font-medium text-[#111214] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                  >
+                    <span>Review & confirm</span>
+                    <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                  </button>
+                </div>
+              </div>
+            )}
 
-                      <div>
-                        <label
-                          htmlFor="step-upi-utr"
-                          className="block text-xs text-[#a1a3a8] mb-1.5"
-                        >
-                          UPI UTR reference (optional — or share screenshot on WhatsApp next)
-                        </label>
-                        <input
-                          id="step-upi-utr"
-                          type="text"
-                          placeholder="12-digit UTR number"
-                          value={upiUtr}
-                          onChange={(e) => setUpiUtr(e.target.value)}
-                          className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3.5 font-mono-num text-xs text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
-                        />
-                      </div>
+            {/* --------------------------------------------------------------- */}
+            {/* STEP 3: Full Match Details + Confirm -> Confirmed Ticket        */}
+            {/* --------------------------------------------------------------- */}
+            {step === 3 && !receipt && startMinute !== null && (
+              <form
+                onSubmit={handleConfirmBooking}
+                className="rounded-2xl border border-white/[0.08] bg-[#17181b] p-4 sm:p-6 space-y-5 enter-rise"
+              >
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+                  <h2 className="text-base font-medium text-[#ededee]">Confirm booking</h2>
+                  <span className="font-mono-num text-base font-medium text-[#2bb673]">
+                    {formatINR(totalAmount)}
+                  </span>
+                </div>
+
+                {/* Clean Full Details Grid */}
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-xl border border-white/[0.06] bg-[#141518] p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1 text-[#7c7f87]">
+                        <CalendarDays className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        Date
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => goToStep(1)}
+                        className="text-[#2bb673] text-[11px] cursor-pointer"
+                      >
+                        Edit
+                      </button>
                     </div>
-                  )}
+                    <p className="font-medium text-[#ededee] mt-1.5">
+                      {formatDisplayDate(selectedDate)}
+                    </p>
+                  </div>
 
-                  {errorMsg && (
-                    <div className="flex items-start gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 p-3 text-xs text-[#f3a6a8]">
-                      <AlertCircle
-                        className="w-4 h-4 shrink-0 mt-0.5 text-[#e5484d]"
-                        strokeWidth={1.5}
-                      />
-                      <span>{errorMsg}</span>
+                  <div className="rounded-xl border border-white/[0.06] bg-[#141518] p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1 text-[#7c7f87]">
+                        <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        Kickoff
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => goToStep(2)}
+                        className="text-[#2bb673] text-[11px] cursor-pointer"
+                      >
+                        Edit
+                      </button>
                     </div>
-                  )}
+                    <p className="font-mono-num font-medium text-[#ededee] mt-1.5">
+                      {formatMinuteRange(startMinute, durationMinutes)}
+                    </p>
+                    <p className="font-mono-num text-[11px] text-[#7c7f87] mt-0.5">
+                      {formatDurationLabel(durationMinutes)}
+                    </p>
+                  </div>
 
-                  <div className="pt-2 space-y-3">
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="flex w-full h-12 items-center justify-center gap-2 rounded-xl bg-[#2bb673] hover:bg-[#34c780] disabled:bg-[#202226] disabled:text-[#6a6d75] px-5 text-sm font-medium text-[#111214] transition-colors duration-150 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
-                    >
-                      {submitting ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
-                          <span>Locking your pitch slot</span>
-                        </>
-                      ) : (
-                        <span className="font-mono-num">
-                          Confirm booking · {formatINR(totalAmount)}
-                        </span>
-                      )}
-                    </button>
+                  <div className="rounded-xl border border-white/[0.06] bg-[#141518] p-3">
+                    <span className="inline-flex items-center gap-1 text-[#7c7f87]">
+                      <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      Pitch & squad
+                    </span>
+                    <p className="font-medium text-[#ededee] mt-1.5 truncate">{activePitch.name}</p>
+                    <p className="font-mono-num text-[11px] text-[#7c7f87] mt-0.5">
+                      {squadFormat} · {formatINR(perPlayerSplit)}/player
+                    </p>
+                  </div>
 
-                    <p className="text-xs text-[#7c7f87] leading-relaxed">
-                      {venue.cancellation_policy}
+                  <div className="rounded-xl border border-white/[0.06] bg-[#141518] p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1 text-[#7c7f87]">
+                        <Users className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        Team
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => goToStep(1)}
+                        className="text-[#2bb673] text-[11px] cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                    </div>
+                    <p className="font-medium text-[#ededee] mt-1.5 truncate">
+                      {teamName.trim() || customerName.trim()}
+                    </p>
+                    <p className="font-mono-num text-[11px] text-[#7c7f87] mt-0.5 truncate">
+                      {teamName.trim() ? `${customerName.trim()} · ` : ''}
+                      {customerPhone.trim()}
                     </p>
                   </div>
                 </div>
+
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-[#2bb673]/25 bg-[#2bb673]/8 px-4 py-3 text-xs">
+                  <div className="flex items-center gap-2.5">
+                    <Banknote className="w-4 h-4 text-[#2bb673] shrink-0" strokeWidth={1.6} />
+                    <span className="text-[#ededee]">
+                      Pay <span className="font-mono-num font-medium">{formatINR(totalAmount)}</span> at
+                      the turf counter on arrival · ₹0 online fee
+                    </span>
+                  </div>
+                </div>
+
+                {errorMsg && (
+                  <div className="flex items-start gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 p-3 text-xs text-[#f3a6a8]">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#e5484d]" strokeWidth={1.5} />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex w-full h-12 items-center justify-center gap-2 rounded-xl bg-[#2bb673] hover:bg-[#34c780] disabled:bg-[#202226] disabled:text-[#6a6d75] px-5 text-sm font-medium text-[#111214] transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98]"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />
+                      <span>Locking slot</span>
+                    </>
+                  ) : (
+                    <span className="font-mono-num">
+                      Confirm booking · {formatINR(totalAmount)}
+                    </span>
+                  )}
+                </button>
               </form>
             )}
-          </div>
 
-          {/* Persistent Desktop Flight-Ticket Summary Sidebar (Steps 1–3) */}
-          <div className="hidden lg:block lg:col-span-4 min-w-0 lg:sticky lg:top-16">
-            <BookingItineraryCard
-              pitch={activePitch}
-              selectedDate={selectedDate}
-              startMinute={startMinute}
-              durationMinutes={durationMinutes}
-              totalAmount={totalAmount}
-              teamName={teamName}
-              customerName={customerName}
-              customerPhone={customerPhone}
-              currentStep={step}
-              onEditStep={goToStep}
-              primaryCtaLabel={
-                step === 1
-                  ? 'Continue to team details'
-                  : step === 2
-                    ? 'Continue to payment'
-                    : undefined
-              }
-              primaryCtaDisabled={
-                step === 1
-                  ? startMinute === null
-                  : step === 2
-                    ? customerName.trim().length < 2 ||
-                      customerPhone.replace(/\D/g, '').length < 10
-                    : false
-              }
-              onPrimaryCta={
-                step === 1
-                  ? handleContinueFromStep1
-                  : step === 2
-                    ? handleContinueFromStep2
-                    : undefined
-              }
-            />
+            {/* Confirmed Boarding Pass right under/beside the celebrating 3D Stadium! */}
+            {receipt && (
+              <div className="space-y-4 enter-rise">
+                <BookingReceiptCard
+                  venue={venue}
+                  receipt={receipt}
+                  onBookAnother={handleBookAnother}
+                />
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={onBackToArena}
+                    className="h-10 rounded-lg border border-white/[0.1] bg-[#17181b] hover:bg-[#202226] px-5 text-xs font-medium text-[#ededee] transition-colors cursor-pointer"
+                  >
+                    Back to {venue.name}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
 
-      {/* Mobile Sticky Bottom Step Action Bar (Steps 1 & 2, sits cleanly above floating pill dock) */}
-      {(step === 1 || step === 2) && (
-        <div className="lg:hidden fixed bottom-[80px] inset-x-3 z-30">
+      {/* Mobile Sticky Bottom Continue Bar (Step 2) */}
+      {step === 2 && !receipt && (
+        <div className="sm:hidden fixed bottom-3 inset-x-3 z-30 safe-bottom">
           <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.14] bg-[#17181b]/95 backdrop-blur-md px-4 py-3 shadow-lg">
             <div className="min-w-0">
               {startMinute !== null ? (
@@ -800,20 +850,17 @@ export function BookingPage({
                   </p>
                 </>
               ) : (
-                <>
-                  <p className="text-xs font-medium text-[#ededee]">Pick a kickoff slot</p>
-                  <p className="text-[11px] text-[#7c7f87]">Select time above to continue</p>
-                </>
+                <p className="text-xs text-[#a1a3a8]">Tap a kickoff slot above</p>
               )}
             </div>
 
             <button
               type="button"
-              disabled={step === 1 && startMinute === null}
-              onClick={step === 1 ? handleContinueFromStep1 : handleContinueFromStep2}
+              disabled={startMinute === null}
+              onClick={handleContinueFromStep2}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#2bb673] hover:bg-[#34c780] disabled:bg-[#202226] disabled:text-[#6a6d75] px-4 text-xs font-medium text-[#111214] transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
-              <span>{step === 1 ? 'Next: Team' : 'Next: Pay'}</span>
+              <span>Review</span>
               <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
             </button>
           </div>
