@@ -1,13 +1,16 @@
 import { ArrowUpRight, Clock, MapPin, Phone } from 'lucide-react';
 import { buildWhatsAppUrl, formatHour, type VenueSettings } from '@shared';
+import type { AppRoute } from '../../hooks/useRoute';
 import { IlsaLogo } from '../ui/IlsaLogo';
 
 interface FooterProps {
   venue: VenueSettings;
+  onNavigate: (route: AppRoute, sectionHash?: string) => void;
+  onOpenBooking: () => void;
   onOpenTrack: () => void;
 }
 
-export function Footer({ venue, onOpenTrack }: FooterProps) {
+export function Footer({ venue, onNavigate, onOpenBooking, onOpenTrack }: FooterProps) {
   const whatsappUrl = buildWhatsAppUrl(
     venue.whatsapp_number,
     `Hello ${venue.name}, I would like to enquire about turf bookings.`
@@ -33,17 +36,38 @@ export function Footer({ venue, onOpenTrack }: FooterProps) {
             <p className="text-xs font-medium text-[#ededee]">Navigation</p>
             <ul className="space-y-2 text-xs text-[#a1a3a8]">
               <li>
-                <a href="#book" className="hover:text-[#ededee] transition-colors duration-150">
+                <a
+                  href="/book"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenBooking();
+                  }}
+                  className="hover:text-[#ededee] transition-colors duration-150"
+                >
                   Book a slot
                 </a>
               </li>
               <li>
-                <a href="#arena" className="hover:text-[#ededee] transition-colors duration-150">
+                <a
+                  href="/#arena"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/', 'arena');
+                  }}
+                  className="hover:text-[#ededee] transition-colors duration-150"
+                >
                   Inside {venue.short_name}
                 </a>
               </li>
               <li>
-                <a href="#programs" className="hover:text-[#ededee] transition-colors duration-150">
+                <a
+                  href="/#programs"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/', 'programs');
+                  }}
+                  className="hover:text-[#ededee] transition-colors duration-150"
+                >
                   Training and fitness
                 </a>
               </li>
@@ -57,7 +81,14 @@ export function Footer({ venue, onOpenTrack }: FooterProps) {
                 </button>
               </li>
               <li>
-                <a href="#location" className="hover:text-[#ededee] transition-colors duration-150">
+                <a
+                  href="/#location"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/', 'location');
+                  }}
+                  className="hover:text-[#ededee] transition-colors duration-150"
+                >
                   Location and map
                 </a>
               </li>

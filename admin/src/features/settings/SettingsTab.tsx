@@ -1,19 +1,22 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import type { Pitch, TrainingProgram, VenueSettings } from '@shared';
+import type { OtaUpdateState } from '../../hooks/useOtaUpdater';
 import { VenueSettingsForm } from './VenueSettingsForm';
 import { PitchPricingManager } from './PitchPricingManager';
 import { ProgramsManager } from './ProgramsManager';
 import { AccountSecurityCard } from './AccountSecurityCard';
+import { AppUpdateCard } from './AppUpdateCard';
 
 interface SettingsTabProps {
   venue: VenueSettings;
   pitches: Pitch[];
   programs: TrainingProgram[];
+  ota: OtaUpdateState;
   onRefresh: () => Promise<void>;
 }
 
-export function SettingsTab({ venue, pitches, programs, onRefresh }: SettingsTabProps) {
+export function SettingsTab({ venue, pitches, programs, ota, onRefresh }: SettingsTabProps) {
   const [savedToast, setSavedToast] = useState('');
 
   const handleSaved = async (msg: string) => {
@@ -35,6 +38,7 @@ export function SettingsTab({ venue, pitches, programs, onRefresh }: SettingsTab
       <PitchPricingManager initialPitches={pitches} onSaved={handleSaved} />
       <ProgramsManager initialPrograms={programs} onSaved={handleSaved} />
       <AccountSecurityCard onSaved={handleSaved} />
+      <AppUpdateCard ota={ota} />
     </div>
   );
 }

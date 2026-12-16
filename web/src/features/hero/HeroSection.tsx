@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import {
   addDaysToDateStr,
   formatHour,
@@ -15,6 +15,7 @@ import { fetchSlotReservations } from '../../services/bookingService';
 interface HeroSectionProps {
   venue: VenueSettings;
   pitches: Pitch[];
+  onOpenBooking: () => void;
   onQuickSelectSlot: (dateStr: string, startMinute: number) => void;
 }
 
@@ -24,7 +25,12 @@ const HERO_SCENES = [
   { key: 'morning', label: 'Morning pitch', src: '/images/ilsa-training-session.jpg' },
 ] as const;
 
-export function HeroSection({ venue, pitches, onQuickSelectSlot }: HeroSectionProps) {
+export function HeroSection({
+  venue,
+  pitches,
+  onOpenBooking,
+  onQuickSelectSlot,
+}: HeroSectionProps) {
   const [sceneIdx, setSceneIdx] = useState(0);
   const [nextOpen, setNextOpen] = useState<{
     dateStr: string;
@@ -136,11 +142,15 @@ export function HeroSection({ venue, pitches, onQuickSelectSlot }: HeroSectionPr
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
-              href="#book"
+              href="/book"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenBooking();
+              }}
               className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#ededee] hover:bg-white px-5 text-sm font-medium text-[#111214] transition-colors duration-150 active:scale-[0.98]"
             >
               <span>Book a slot</span>
-              <ArrowDown className="w-4 h-4" strokeWidth={1.5} />
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </a>
             <a
               href={venue.maps_url}

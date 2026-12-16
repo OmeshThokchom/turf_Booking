@@ -1,4 +1,4 @@
-name: Build ILSA Admin Android APK
+name: Build & Publish ILSA Admin OTA + APK
 
 on:
   push:
@@ -20,9 +20,12 @@ on:
           - debug
           - release
 
+permissions:
+  contents: write
+
 jobs:
-  build-apk:
-    name: Build Android APK
+  build-apk-and-ota:
+    name: Build Admin OTA Bundle & Android APK
     runs-on: ubuntu-latest
     environment: android-admin
 
@@ -53,8 +56,7 @@ jobs:
             "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           fi
 
-      - name: Resolve Supabase environment (Secrets > Variables > Publishable default)
-        id: supabase_env
+      - name: Compute release version & Supabase environment
         env:
           SECRET_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VAR_URL: ${{ vars.VITE_SUPABASE_URL }}
@@ -63,23 +65,36 @@ jobs:
           SECRET_EMAIL: ${{ secrets.VITE_ADMIN_OFFICIAL_EMAIL }}
           VAR_EMAIL: ${{ vars.VITE_ADMIN_OFFICIAL_EMAIL }}
         run: |
+          BASE_MM="$(node -p "require('./admin/package.json').version.split('.').slice(0,2).join('.')")"
+          APP_VERSION="${BASE_MM}.${{ github.run_number }}"
           URL="${SECRET_URL:-${VAR_URL:-https://tznjygchxuxphomlndnc.supabase.co}}"
           KEY="${SECRET_KEY:-${VAR_KEY:-sb_publishable_U_SsuX9qkbKGpENbXXBd-A_D-v2BBZJ}}"
           EMAIL="${SECRET_EMAIL:-${VAR_EMAIL:-admin@ilsa.in}}"
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          echo "VITE_APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
           echo "VITE_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
           echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
           echo "VITE_ADMIN_OFFICIAL_EMAIL=$EMAIL" >> "$GITHUB_ENV"
-          echo "Configured Supabase target: $URL (admin email: $EMAIL)"
+          echo "Building Admin v$APP_VERSION for $URL"
 
       - name: Install workspace dependencies
         run: npm ci
 
-      - name: Build Admin web bundle (with Supabase env)
+      - name: Build Admin web bundle (for OTA + Capacitor)
         run: npm run build:admin
 
-      - name: Sync Capacitor Android assets
+      - name: Package Silent OTA zip (admin-bundle.zip)
+        run: |
+          mkdir -p artifacts
+          (cd admin/dist && zip -r ../../artifacts/admin-bundle.zip .)
+          ls -lh artifacts/admin-bundle.zip
+
+      - name: Sync Capacitor Android assets & stamp version
         working-directory: admin
-        run: npx cap sync android
+        run: |
+          npx cap sync android
+          sed -i "s/versionCode [0-9]\+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"${APP_VERSION}\"/" android/app/build.gradle
 
       - name: Cache Gradle packages
         uses: actions/cache@v4
@@ -100,25 +115,55 @@ jobs:
         working-directory: admin/android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Build Release APK (Unsigned or Signed if keystore secrets set)
+      - name: Build Release APK
         if: ${{ github.event.inputs.build_type == 'release' }}
         working-directory: admin/android
         run: ./gradlew assembleRelease --no-daemon
 
-      - name: Prepare APK artifact
+      - name: Prepare APK artifacts
         run: |
-          mkdir -p artifacts
           BUILD_TYPE="${{ github.event.inputs.build_type || 'debug' }}"
           if [ "$BUILD_TYPE" = "release" ]; then
-            cp admin/android/app/build/outputs/apk/release/*.apk "artifacts/ILSA-Turf-Admin-release-b${{ github.run_number }}.apk"
+            APK_SRC="$(ls admin/android/app/build/outputs/apk/release/*.apk | head -n 1)"
           else
-            cp admin/android/app/build/outputs/apk/debug/app-debug.apk "artifacts/ILSA-Turf-Admin-debug-b${{ github.run_number }}.apk"
+            APK_SRC="admin/android/app/build/outputs/apk/debug/app-debug.apk"
           fi
+          cp "$APK_SRC" "artifacts/ilsa-admin.apk"
+          cp "$APK_SRC" "artifacts/ILSA-Turf-Admin-v${APP_VERSION}-${BUILD_TYPE}.apk"
           ls -lh artifacts/
 
-      - name: Upload APK Artifact
+      - name: Upload workflow artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ILSA-Turf-Admin-APK-b${{ github.run_number }}
-          path: artifacts/*.apk
+          name: ILSA-Turf-Admin-v${{ env.APP_VERSION }}
+          path: artifacts/*
           retention-days: 30
+
+      - name: Publish Silent OTA & APK to GitHub Release (admin-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COMMIT_MSG="$(git log -1 --pretty=%s)"
+          RELEASE_NOTES="ILSA Turf Admin v${APP_VERSION}
+
+          Latest change: ${COMMIT_MSG}
+          Commit: ${{ github.sha }}
+
+          - Existing Android installs update silently over-the-air via admin-bundle.zip
+          - Fresh installs can download ilsa-admin.apk directly"
+
+          if gh release view admin-latest >/dev/null 2>&1; then
+            gh release edit admin-latest \
+              --title "v${APP_VERSION}" \
+              --notes "${RELEASE_NOTES}"
+            gh release upload admin-latest \
+              artifacts/admin-bundle.zip \
+              artifacts/ilsa-admin.apk \
+              --clobber
+          else
+            gh release create admin-latest \
+              artifacts/admin-bundle.zip \
+              artifacts/ilsa-admin.apk \
+              --title "v${APP_VERSION}" \
+              --notes "${RELEASE_NOTES}"
+          fi
