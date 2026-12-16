@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, KeyRound, Loader2 } from 'lucide-react';
 import { checkHasAnyAdmin, signInAdmin, signUpInitialOwner } from '../../services/authService';
+import { IlsaLogo } from '../../components/ui/IlsaLogo';
 
 const OFFICIAL_EMAIL =
   (import.meta.env.VITE_ADMIN_OFFICIAL_EMAIL as string | undefined)?.trim() || '';
@@ -72,19 +73,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
     <div className="min-h-screen flex items-center justify-center bg-[#141415] px-4 py-10">
       <div className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-[#19191b] p-6">
         <div className="mb-6">
-          <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] bg-[#232325] text-[#ededed]"
-            >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                <rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" strokeWidth="1.25" />
-                <line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" strokeWidth="1.25" />
-                <circle cx="7" cy="7" r="2" stroke="#2bb673" strokeWidth="1.25" />
-              </svg>
-            </span>
-            <span className="text-sm font-medium text-[#ededed]">ILSA Turf Admin</span>
-          </div>
+          <IlsaLogo variant="lockup" className="h-9 w-auto" />
 
           <h1 className="mt-5 text-xl font-medium tracking-[-0.02em] text-[#ededed]">
             {mode === 'signup' ? 'Owner setup' : 'Sign in'}

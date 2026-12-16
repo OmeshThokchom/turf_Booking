@@ -1,4 +1,5 @@
 import { buildWhatsAppUrl, type VenueSettings } from '@shared';
+import { IlsaLogo } from '../ui/IlsaLogo';
 
 interface NavbarProps {
   venue: VenueSettings;
@@ -15,17 +16,7 @@ export function Navbar({ venue, onOpenTrack }: NavbarProps) {
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#111214]/90 backdrop-blur-md safe-top">
       <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
         <a href="#top" className="flex items-center gap-2.5 min-w-0">
-          {/* Flat pitch-touchline geometric mark in solid off-white */}
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.14] bg-[#17181b] text-[#ededee]"
-          >
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" strokeWidth="1.25" />
-              <line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" strokeWidth="1.25" />
-              <circle cx="7" cy="7" r="2" stroke="#2bb673" strokeWidth="1.25" />
-            </svg>
-          </span>
+          <IlsaLogo variant="mark" className="h-8 w-8 shrink-0" />
           <span className="text-sm sm:text-[15px] font-medium tracking-[-0.01em] text-[#ededee] truncate">
             {venue.name}
           </span>
