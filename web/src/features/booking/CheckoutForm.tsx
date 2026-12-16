@@ -55,7 +55,7 @@ export function CheckoutForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-[#17181b] p-5 sm:p-6 space-y-5 lg:sticky lg:top-20"
+      className="rounded-2xl border border-white/[0.08] bg-[#17181b] p-4 sm:p-6 space-y-5"
     >
       <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
         <div>

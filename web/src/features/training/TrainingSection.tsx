@@ -16,7 +16,7 @@ export function TrainingSection({ venue, programs }: TrainingSectionProps) {
 
   return (
     <section id="programs" className="border-t border-white/[0.08]">
-      <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-20">
         <div className="mb-10 max-w-xl">
           <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#ededee]">
             Training and fitness at {venue.short_name}

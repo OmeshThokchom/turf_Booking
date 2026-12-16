@@ -6,9 +6,9 @@ export function LocationSection({ venue }: { venue: VenueSettings }) {
 
   return (
     <section id="location" className="border-t border-white/[0.08]">
-      <div className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-20">
         <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#17181b] p-6 space-y-6">
+          <div className="lg:col-span-5 min-w-0 flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#17181b] p-5 sm:p-6 space-y-6">
             <div className="space-y-5">
               <div>
                 <h2 className="text-2xl font-medium tracking-[-0.02em] text-[#ededee]">

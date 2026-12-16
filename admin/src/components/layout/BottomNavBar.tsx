@@ -1,7 +1,7 @@
-import { BarChart3, CalendarClock, ClipboardList, Settings } from 'lucide-react';
+import { BarChart3, CalendarClock, ClipboardList, Home, Settings } from 'lucide-react';
 import { hapticTap } from '../../lib/native';
 
-export type AdminTabKey = 'bookings' | 'slots' | 'revenue' | 'settings';
+export type AdminTabKey = 'home' | 'bookings' | 'slots' | 'revenue' | 'settings';
 
 interface BottomNavBarProps {
   activeTab: AdminTabKey;
@@ -11,6 +11,7 @@ interface BottomNavBarProps {
 
 export function BottomNavBar({ activeTab, pendingCount, onSelectTab }: BottomNavBarProps) {
   const items = [
+    { key: 'home' as const, label: 'Home', Icon: Home, badge: 0 },
     { key: 'bookings' as const, label: 'Bookings', Icon: ClipboardList, badge: pendingCount },
     { key: 'slots' as const, label: 'Slots', Icon: CalendarClock, badge: 0 },
     { key: 'revenue' as const, label: 'Revenue', Icon: BarChart3, badge: 0 },
@@ -19,7 +20,7 @@ export function BottomNavBar({ activeTab, pendingCount, onSelectTab }: BottomNav
 
   return (
     <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-white/[0.08] bg-[#0f0f10]/95 backdrop-blur-md safe-bottom">
-      <div className="mx-auto grid max-w-4xl grid-cols-4 px-2 pt-2 pb-1">
+      <div className="mx-auto grid max-w-4xl grid-cols-5 px-1 pt-2 pb-1">
         {items.map(({ key, label, Icon, badge }) => {
           const active = activeTab === key;
           return (

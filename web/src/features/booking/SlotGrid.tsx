@@ -33,7 +33,7 @@ export function SlotGrid({
   onToggleHour,
 }: SlotGridProps) {
   return (
-    <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#17181b] p-5 sm:p-6">
+    <div className="rounded-2xl border border-white/[0.08] bg-[#17181b] p-4 sm:p-6">
       <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
         <div>
           <h3 className="text-base font-medium text-[#ededee]">{pitch.name}</h3>

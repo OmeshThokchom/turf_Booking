@@ -6,6 +6,7 @@ import { useAdminData } from './hooks/useAdminData';
 import { TopAppBar } from './components/layout/TopAppBar';
 import { BottomNavBar, type AdminTabKey } from './components/layout/BottomNavBar';
 import { AuthGate } from './features/auth/AuthGate';
+import { DashboardTab } from './features/dashboard/DashboardTab';
 import { BookingsTab } from './features/bookings/BookingsTab';
 import { SlotsTab } from './features/slots/SlotsTab';
 import { RevenueTab } from './features/revenue/RevenueTab';
@@ -14,7 +15,7 @@ import { SettingsTab } from './features/settings/SettingsTab';
 export default function App() {
   const { checked, authenticated, markAuthenticated, logout } = useAdminAuth();
   const { venue, pitches, programs, bookings, loading, refresh } = useAdminData(authenticated);
-  const [tab, setTab] = useState<AdminTabKey>('bookings');
+  const [tab, setTab] = useState<AdminTabKey>('home');
 
   useEffect(() => {
     initNativeChrome();
@@ -54,13 +55,22 @@ export default function App() {
         onLogout={logout}
       />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6 pt-5 pb-24">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6 pt-5 pb-24 min-w-0">
         {!venue ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-5 h-5 animate-spin text-[#85858b]" strokeWidth={1.5} />
           </div>
         ) : (
           <>
+            {tab === 'home' && (
+              <DashboardTab
+                venue={venue}
+                pitches={pitches}
+                bookings={bookings}
+                onNavigate={setTab}
+                onRefresh={refresh}
+              />
+            )}
             {tab === 'bookings' && (
               <BookingsTab
                 venue={venue}

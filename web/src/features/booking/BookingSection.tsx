@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ArrowDown } from 'lucide-react';
 import {
   addDaysToDateStr,
   calculateRangeTotal,
   calculateSuggestedAdvance,
+  formatINR,
+  formatSlotRange,
   getIstNow,
   type PaymentMethod,
   type Pitch,
@@ -16,14 +19,21 @@ import { DateStrip } from './DateStrip';
 import { SlotGrid } from './SlotGrid';
 import { CheckoutForm } from './CheckoutForm';
 import { BookingReceiptCard, type ReceiptViewState } from './BookingReceiptCard';
+import { MatchSplitBar } from './MatchSplitBar';
 
 interface BookingSectionProps {
   venue: VenueSettings;
   pitches: Pitch[];
+  quickSelect: { dateStr: string; hour: number; nonce: number } | null;
   onBookingCreated: (receipt: PublicBookingReceipt, phone: string) => void;
 }
 
-export function BookingSection({ venue, pitches, onBookingCreated }: BookingSectionProps) {
+export function BookingSection({
+  venue,
+  pitches,
+  quickSelect,
+  onBookingCreated,
+}: BookingSectionProps) {
   const istNow = useMemo(() => getIstNow(), []);
   const dateOptions = useMemo(() => {
     const count = Math.min(Math.max(venue.booking_window_days, 7), 21);
@@ -55,10 +65,25 @@ export function BookingSection({ venue, pitches, onBookingCreated }: BookingSect
     selectedDate
   );
 
+  // Support 1-tap quick slot jump from Hero
   useEffect(() => {
+    if (!quickSelect) return;
+    setSelectedDate(quickSelect.dateStr);
+    setSelectedHours([quickSelect.hour]);
+    setErrorMsg('');
+  }, [quickSelect]);
+
+  const handleDateChange = (dateStr: string) => {
+    setSelectedDate(dateStr);
     setSelectedHours([]);
     setErrorMsg('');
-  }, [activePitch?.id, selectedDate]);
+  };
+
+  const handlePitchChange = (pitchId: string) => {
+    setSelectedPitchId(pitchId);
+    setSelectedHours([]);
+    setErrorMsg('');
+  };
 
   const hours = useMemo(() => {
     const list: number[] = [];
@@ -167,7 +192,7 @@ export function BookingSection({ venue, pitches, onBookingCreated }: BookingSect
 
   if (!activePitch) {
     return (
-      <section id="book" className="mx-auto max-w-6xl px-6 py-16">
+      <section id="book" className="mx-auto max-w-6xl px-4 sm:px-6 py-16">
         <div className="rounded-xl border border-white/[0.08] bg-[#17181b] p-8 text-center text-sm text-[#a1a3a8]">
           No active turf pitches available right now. Contact the arena on WhatsApp.
         </div>
@@ -176,7 +201,7 @@ export function BookingSection({ venue, pitches, onBookingCreated }: BookingSect
   }
 
   return (
-    <section id="book" className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
+    <section id="book" className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-16 sm:py-20">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#ededee]">
@@ -211,53 +236,82 @@ export function BookingSection({ venue, pitches, onBookingCreated }: BookingSect
         />
       )}
 
+      <MatchSplitBar totalAmount={totalAmount} fallbackHourlyRate={activePitch.night_price} />
+
       <PitchSelector
         pitches={pitches}
         activePitchId={activePitch.id}
-        onSelect={setSelectedPitchId}
+        onSelect={handlePitchChange}
       />
 
       <DateStrip
         dateOptions={dateOptions}
         selectedDate={selectedDate}
-        onSelectDate={setSelectedDate}
+        onSelectDate={handleDateChange}
       />
 
       <div className="grid gap-6 lg:grid-cols-12 items-start">
-        <SlotGrid
-          venue={venue}
-          pitch={activePitch}
-          selectedDate={selectedDate}
-          hours={hours}
-          selectedHours={selectedHours}
-          reservationByHour={reservationByHour}
-          isSlotPast={isSlotPast}
-          loading={loadingSlots}
-          onToggleHour={handleToggleHour}
-        />
+        <div className="lg:col-span-7 min-w-0">
+          <SlotGrid
+            venue={venue}
+            pitch={activePitch}
+            selectedDate={selectedDate}
+            hours={hours}
+            selectedHours={selectedHours}
+            reservationByHour={reservationByHour}
+            isSlotPast={isSlotPast}
+            loading={loadingSlots}
+            onToggleHour={handleToggleHour}
+          />
+        </div>
 
-        <CheckoutForm
-          venue={venue}
-          selectedDate={selectedDate}
-          startHour={startHour}
-          durationHours={durationHours}
-          totalAmount={totalAmount}
-          upiAmountToShow={upiAmountToShow}
-          customerName={customerName}
-          customerPhone={customerPhone}
-          customerNotes={customerNotes}
-          paymentMethod={paymentMethod}
-          upiUtr={upiUtr}
-          submitting={submitting}
-          errorMsg={errorMsg}
-          onNameChange={setCustomerName}
-          onPhoneChange={setCustomerPhone}
-          onNotesChange={setCustomerNotes}
-          onPaymentMethodChange={setPaymentMethod}
-          onUtrChange={setUpiUtr}
-          onSubmit={handleSubmit}
-        />
+        <div id="checkout-panel" className="lg:col-span-5 min-w-0 lg:sticky lg:top-20">
+          <CheckoutForm
+            venue={venue}
+            selectedDate={selectedDate}
+            startHour={startHour}
+            durationHours={durationHours}
+            totalAmount={totalAmount}
+            upiAmountToShow={upiAmountToShow}
+            customerName={customerName}
+            customerPhone={customerPhone}
+            customerNotes={customerNotes}
+            paymentMethod={paymentMethod}
+            upiUtr={upiUtr}
+            submitting={submitting}
+            errorMsg={errorMsg}
+            onNameChange={setCustomerName}
+            onPhoneChange={setCustomerPhone}
+            onNotesChange={setCustomerNotes}
+            onPaymentMethodChange={setPaymentMethod}
+            onUtrChange={setUpiUtr}
+            onSubmit={handleSubmit}
+          />
+        </div>
       </div>
+
+      {/* Mobile Sticky Quick Checkout Jump Bar when slot(s) selected */}
+      {startHour !== null && !receipt && (
+        <div className="lg:hidden fixed bottom-[64px] inset-x-3 z-30">
+          <a
+            href="#checkout-panel"
+            className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.14] bg-[#17181b]/95 backdrop-blur-md px-4 py-3 shadow-lg"
+          >
+            <div className="min-w-0">
+              <p className="font-mono-num text-xs font-medium text-[#ededee] truncate">
+                {formatSlotRange(startHour, durationHours)}
+              </p>
+              <p className="font-mono-num text-xs text-[#2bb673]">
+                {formatINR(totalAmount)} · {durationHours} {durationHours === 1 ? 'hr' : 'hrs'}
+              </p>
+            </div>
+            <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#2bb673] px-3 text-xs font-medium text-[#111214]">
+              <span>Checkout</span>
+              <ArrowDown className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </span>
+          </a>
+        </div>
+      )}
     </section>
   );
 }
