@@ -41,7 +41,7 @@ export function ArenaShowcase({ venue }: { venue: VenueSettings }) {
     },
   ];
 
-  const [activeId, setActiveId] = useState(slides[1].id);
+  const [activeId, setActiveId] = useState(slides[0].id);
   const current = slides.find((s) => s.id === activeId) ?? slides[0];
 
   return (
