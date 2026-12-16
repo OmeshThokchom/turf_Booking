@@ -1,0 +1,111 @@
+name: Build ILSA Admin Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'admin/**'
+      - 'shared/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'APK build variant'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+
+jobs:
+  build-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    environment: android-admin
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Validate Supabase environment secrets
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in GitHub Environment 'android-admin' (or Repository Secrets)."
+            exit 1
+          fi
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Build Admin web bundle (with Supabase env)
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build:admin
+
+      - name: Sync Capacitor Android assets
+        working-directory: admin
+        run: npx cap sync android
+
+      - name: Cache Gradle packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('admin/android/**/*.gradle*', 'admin/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Make gradlew executable
+        working-directory: admin/android
+        run: chmod +x ./gradlew
+
+      - name: Build Debug APK
+        if: ${{ (github.event.inputs.build_type || 'debug') == 'debug' }}
+        working-directory: admin/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Build Release APK (Unsigned or Signed if keystore secrets set)
+        if: ${{ github.event.inputs.build_type == 'release' }}
+        working-directory: admin/android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p artifacts
+          BUILD_TYPE="${{ github.event.inputs.build_type || 'debug' }}"
+          if [ "$BUILD_TYPE" = "release" ]; then
+            cp admin/android/app/build/outputs/apk/release/*.apk "artifacts/ILSA-Turf-Admin-release-b${{ github.run_number }}.apk"
+          else
+            cp admin/android/app/build/outputs/apk/debug/app-debug.apk "artifacts/ILSA-Turf-Admin-debug-b${{ github.run_number }}.apk"
+          fi
+          ls -lh artifacts/
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ILSA-Turf-Admin-APK-b${{ github.run_number }}
+          path: artifacts/*.apk
+          retention-days: 30

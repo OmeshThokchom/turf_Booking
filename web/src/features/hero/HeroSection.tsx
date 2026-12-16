@@ -62,7 +62,6 @@ export function HeroSection({ venue, pitches }: HeroSectionProps) {
 
           <div className="lg:col-span-5">
             <div className="relative rounded-3xl border border-emerald-500/20 bg-gradient-to-b from-emerald-950/50 to-zinc-950/90 p-6 shadow-2xl shadow-black/60 backdrop-blur">
-              {/* Stylized Football Pitch Graphic */}
               <div className="relative mb-5 overflow-hidden rounded-2xl border border-emerald-400/25 bg-gradient-to-br from-emerald-800/70 via-emerald-900/80 to-emerald-950 p-5">
                 <div className="absolute inset-3 rounded-xl border border-white/20 pointer-events-none" />
                 <div className="absolute left-1/2 top-3 bottom-3 w-px bg-white/20 pointer-events-none" />

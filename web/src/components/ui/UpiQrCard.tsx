@@ -22,10 +22,7 @@ export function UpiQrCard({ upiId, payeeName, amount, note, label }: UpiQrCardPr
     QRCode.toDataURL(upiUrl, {
       width: 240,
       margin: 2,
-      color: {
-        dark: '#052e16',
-        light: '#ffffff',
-      },
+      color: { dark: '#052e16', light: '#ffffff' },
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -44,7 +41,7 @@ export function UpiQrCard({ upiId, payeeName, amount, note, label }: UpiQrCardPr
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Fallback ignored
+      // Ignore clipboard failures
     }
   };
 
@@ -85,7 +82,7 @@ export function UpiQrCard({ upiId, payeeName, amount, note, label }: UpiQrCardPr
               <button
                 type="button"
                 onClick={handleCopy}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-200 transition"
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-200 transition cursor-pointer"
                 title="Copy UPI ID"
               >
                 {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
@@ -101,7 +98,7 @@ export function UpiQrCard({ upiId, payeeName, amount, note, label }: UpiQrCardPr
             <ExternalLink className="w-4 h-4" />
           </a>
           <p className="text-[11px] text-zinc-400 leading-relaxed">
-            Scan QR or tap above on mobile. After paying, enter the UTR below or share your screenshot on WhatsApp.
+            Scan QR or tap above on mobile. Enter the UTR below or share your screenshot on WhatsApp.
           </p>
         </div>
       </div>

@@ -27,7 +27,7 @@ export function RevenueTab({ bookings }: RevenueTabProps) {
       return active.filter((b) => b.booking_date >= start && b.booking_date <= today);
     }
     if (range === 'month') {
-      const monthPrefix = today.slice(0, 7); // YYYY-MM
+      const monthPrefix = today.slice(0, 7);
       return active.filter((b) => b.booking_date.startsWith(monthPrefix));
     }
     return active;
@@ -44,11 +44,8 @@ export function RevenueTab({ bookings }: RevenueTabProps) {
       totalBooked += b.total_amount;
       totalCollected += b.paid_amount;
       totalHours += b.duration_hours;
-      if (b.payment_method === 'cash') {
-        cashCollected += b.paid_amount;
-      } else {
-        upiCollected += b.paid_amount;
-      }
+      if (b.payment_method === 'cash') cashCollected += b.paid_amount;
+      else upiCollected += b.paid_amount;
     }
 
     return {
@@ -93,7 +90,6 @@ export function RevenueTab({ bookings }: RevenueTabProps) {
         ))}
       </div>
 
-      {/* KPI Grid */}
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-3xl border border-emerald-500/25 bg-emerald-950/30 p-4">
           <div className="flex items-center gap-1.5 text-emerald-400 text-xs font-semibold">
@@ -145,14 +141,15 @@ export function RevenueTab({ bookings }: RevenueTabProps) {
       <div className="rounded-2xl border border-white/10 bg-zinc-950/80 px-4 py-3 flex items-center justify-between text-xs">
         <span className="inline-flex items-center gap-2 text-zinc-300">
           <CalendarCheck2 className="w-4 h-4 text-emerald-400" />
-          <span>Active Bookings: <strong>{metrics.count}</strong></span>
+          <span>
+            Active Bookings: <strong>{metrics.count}</strong>
+          </span>
         </span>
         <span className="text-zinc-400">
           Total Turf Hours: <strong className="text-white">{metrics.totalHours} hrs</strong>
         </span>
       </div>
 
-      {/* Pending Balances List */}
       <div className="space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
           Pending Collections

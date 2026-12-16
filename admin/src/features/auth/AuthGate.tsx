@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { checkHasAnyAdmin, signInAdmin, signUpInitialOwner } from '../../services/authService';
 
 interface AuthGateProps {
   onAuthenticated: () => void;
@@ -19,19 +19,13 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   const [info, setInfo] = useState('');
 
   useEffect(() => {
-    const check = async () => {
-      try {
-        const { data } = await supabase.rpc('has_any_admin');
-        const hasAdmin = Boolean(data);
+    checkHasAnyAdmin()
+      .then((hasAdmin) => {
         setNeedsInitialSetup(!hasAdmin);
         setMode(hasAdmin ? 'login' : 'signup');
-      } catch {
-        setNeedsInitialSetup(false);
-      } finally {
-        setCheckingSetup(false);
-      }
-    };
-    check();
+      })
+      .catch(() => setNeedsInitialSetup(false))
+      .finally(() => setCheckingSetup(false));
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -42,49 +36,17 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
 
     try {
       if (mode === 'signup') {
-        const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-        });
-        if (signUpErr) throw signUpErr;
-
-        if (!signUpData.session) {
+        const res = await signUpInitialOwner(email, password, fullName);
+        if (res.needsEmailConfirm) {
           setInfo(
-            'Account created! Please check your email inbox to confirm your email, then sign in below to activate Owner access.'
+            'Account created! Check your email inbox to confirm your address, then sign in below to activate Owner access.'
           );
           setMode('login');
           return;
         }
-
-        const { data: claimed, error: claimErr } = await supabase.rpc('claim_initial_admin', {
-          p_full_name: fullName.trim() || 'ILSA Owner',
-        });
-        if (claimErr) throw claimErr;
-        if (!claimed) {
-          throw new Error('An admin account already exists. Ask the owner to add you as staff.');
-        }
         onAuthenticated();
       } else {
-        const { error: signInErr } = await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
-        if (signInErr) throw signInErr;
-
-        // If first-time owner confirmed email and signed in, auto-claim initial admin
-        if (needsInitialSetup) {
-          await supabase.rpc('claim_initial_admin', {
-            p_full_name: fullName.trim() || 'ILSA Owner',
-          });
-        }
-
-        const { data: isAdmin, error: adminErr } = await supabase.rpc('is_admin');
-        if (adminErr) throw adminErr;
-        if (!isAdmin) {
-          await supabase.auth.signOut();
-          throw new Error('This account does not have ILSA Admin privileges.');
-        }
-
+        await signInAdmin(email, password, needsInitialSetup, fullName);
         onAuthenticated();
       }
     } catch (err) {

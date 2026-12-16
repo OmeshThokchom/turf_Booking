@@ -7,28 +7,14 @@ import {
   formatSlotRange,
   type LookupBookingResult,
 } from '@shared';
-import { supabase } from '../lib/supabase';
-
-export interface SavedRecentBooking {
-  booking_code: string;
-  phone_last4: string;
-  booking_date: string;
-  slot_label: string;
-}
+import { lookupPublicBooking, type SavedRecentBooking } from '../../services/bookingService';
+import { StatusBadge } from '../../components/ui/StatusBadge';
 
 interface TrackBookingModalProps {
   open: boolean;
   onClose: () => void;
   recentBookings: SavedRecentBooking[];
 }
-
-const STATUS_BADGE: Record<string, string> = {
-  pending: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
-  confirmed: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
-  completed: 'bg-sky-500/20 text-sky-300 border-sky-400/30',
-  cancelled: 'bg-rose-500/20 text-rose-300 border-rose-400/30',
-  no_show: 'bg-zinc-700 text-zinc-300 border-zinc-600',
-};
 
 export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookingModalProps) {
   const [code, setCode] = useState('');
@@ -44,15 +30,11 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
     setError('');
     setResult(null);
     try {
-      const { data, error: rpcErr } = await supabase.rpc('lookup_booking', {
-        p_booking_code: bookingCode.trim(),
-        p_phone_last4: phoneLast4.trim(),
-      });
-      if (rpcErr) throw rpcErr;
+      const data = await lookupPublicBooking(bookingCode, phoneLast4);
       if (!data) {
         setError('No booking found matching that Booking ID and last 4 phone digits.');
       } else {
-        setResult(data as LookupBookingResult);
+        setResult(data);
       }
     } catch {
       setError('Could not look up booking right now. Please try again.');
@@ -157,13 +139,7 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
           <div className="mt-4 rounded-2xl border border-white/10 bg-black/40 p-4 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
               <span className="font-display font-bold text-white">{result.booking_code}</span>
-              <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase ${
-                  STATUS_BADGE[result.status] || 'bg-zinc-800 text-zinc-200'
-                }`}
-              >
-                {result.status}
-              </span>
+              <StatusBadge status={result.status} />
             </div>
             <p className="text-xs text-zinc-300">
               {result.pitch_name} · {formatDisplayDate(result.booking_date)} ·{' '}

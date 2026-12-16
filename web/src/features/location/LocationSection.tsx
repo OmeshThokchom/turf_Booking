@@ -1,11 +1,7 @@
 import { Clock, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
 import { buildWhatsAppUrl, formatHour, type VenueSettings } from '@shared';
 
-interface LocationSectionProps {
-  venue: VenueSettings;
-}
-
-export function LocationSection({ venue }: LocationSectionProps) {
+export function LocationSection({ venue }: { venue: VenueSettings }) {
   const embedSrc = `https://maps.google.com/maps?q=${venue.latitude},${venue.longitude}&z=16&output=embed`;
 
   return (

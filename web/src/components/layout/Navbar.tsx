@@ -1,4 +1,4 @@
-import { MessageCircle, Search, ShieldCheck } from 'lucide-react';
+import { MessageCircle, Search } from 'lucide-react';
 import { buildWhatsAppUrl, type VenueSettings } from '@shared';
 
 interface NavbarProps {
@@ -13,7 +13,7 @@ export function Navbar({ venue, onOpenTrack }: NavbarProps) {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#060d09]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/10 glass-panel">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="#top" className="flex items-center gap-2.5 group">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-zinc-950 font-display font-bold text-sm shadow-lg shadow-emerald-500/25">
@@ -61,20 +61,5 @@ export function Navbar({ venue, onOpenTrack }: NavbarProps) {
         </div>
       </div>
     </header>
-  );
-}
-
-export function TrustStrip() {
-  return (
-    <div className="border-y border-white/5 bg-white/[0.02]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2 px-4 py-2.5 text-xs text-zinc-400 sm:px-6">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          Live Real-Time Slot Lock (Zero Double Booking)
-        </span>
-        <span>0% Gateway Fee · Direct UPI & Cash at Turf</span>
-        <span>Instant WhatsApp Confirmation</span>
-      </div>
-    </div>
   );
 }
