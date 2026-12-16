@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { AlertCircle, KeyRound, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { checkHasAnyAdmin, signInAdmin, signUpInitialOwner } from '../../services/authService';
+
+const OFFICIAL_EMAIL = (import.meta.env.VITE_ADMIN_OFFICIAL_EMAIL as string | undefined)?.trim() || '';
+const DEMO_PASSWORD = (import.meta.env.VITE_ADMIN_DEMO_PASSWORD as string | undefined) || '';
 
 interface AuthGateProps {
   onAuthenticated: () => void;
@@ -12,7 +15,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
   const [mode, setMode] = useState<'login' | 'signup'>('login');
 
   const [fullName, setFullName] = useState('ILSA Owner');
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(OFFICIAL_EMAIL);
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -108,7 +111,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="owner@ilsa-arena.com"
+                placeholder={OFFICIAL_EMAIL || 'admin@ilsa.in'}
                 className="w-full rounded-xl border border-white/15 bg-black/50 pl-10 pr-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
               />
             </div>
@@ -152,6 +155,20 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>{mode === 'signup' ? 'Create Owner Account' : 'Sign In to Admin'}</span>
           </button>
+
+          {mode === 'login' && OFFICIAL_EMAIL && DEMO_PASSWORD && (
+            <button
+              type="button"
+              onClick={() => {
+                setEmail(OFFICIAL_EMAIL);
+                setPassword(DEMO_PASSWORD);
+              }}
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 py-2.5 text-xs font-semibold text-emerald-300 transition cursor-pointer"
+            >
+              <KeyRound className="w-3.5 h-3.5" />
+              <span>Fill Official Admin ({OFFICIAL_EMAIL})</span>
+            </button>
+          )}
         </form>
 
         {needsInitialSetup && (

@@ -4,6 +4,7 @@ import type { Pitch, TrainingProgram, VenueSettings } from '@shared';
 import { VenueSettingsForm } from './VenueSettingsForm';
 import { PitchPricingManager } from './PitchPricingManager';
 import { ProgramsManager } from './ProgramsManager';
+import { AccountSecurityCard } from './AccountSecurityCard';
 
 interface SettingsTabProps {
   venue: VenueSettings;
@@ -33,6 +34,7 @@ export function SettingsTab({ venue, pitches, programs, onRefresh }: SettingsTab
       <VenueSettingsForm venue={venue} onSaved={handleSaved} />
       <PitchPricingManager initialPitches={pitches} onSaved={handleSaved} />
       <ProgramsManager initialPrograms={programs} onSaved={handleSaved} />
+      <AccountSecurityCard onSaved={handleSaved} />
     </div>
   );
 }
