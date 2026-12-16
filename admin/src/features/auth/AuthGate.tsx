@@ -73,7 +73,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
     <div className="min-h-screen flex items-center justify-center bg-[#141415] px-4 py-10">
       <div className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-[#19191b] p-6">
         <div className="mb-6">
-          <IlsaLogo variant="lockup" className="h-9 w-auto" />
+          <IlsaLogo variant="lockup" className="h-10 w-10 shrink-0" />
 
           <h1 className="mt-5 text-xl font-medium tracking-[-0.02em] text-[#ededed]">
             {mode === 'signup' ? 'Owner setup' : 'Sign in'}

@@ -4,30 +4,68 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Centered 64x64 ILSA geometric monogram inside the 108dp Android adaptive safe zone -->
+    <!-- Metallic ILSA Football Crest scaled cleanly into the 68dp adaptive safe zone -->
     <group
-        android:translateX="22"
-        android:translateY="22">
-        <!-- Subtle halfway pitch line -->
+        android:translateX="20"
+        android:translateY="20"
+        android:scaleX="0.53125"
+        android:scaleY="0.53125">
+        <!-- Outer Metallic Shield -->
         <path
-            android:fillColor="#24EDEDEE"
-            android:pathData="M31,9h2v46h-2z" />
-        <!-- Bold geometric I -->
+            android:fillColor="#0B0E0D"
+            android:strokeColor="#D7DCE2"
+            android:strokeWidth="3.8"
+            android:strokeLineJoin="round"
+            android:pathData="M64,11L111,29V73C111,95.5 89.5,111 64,119C38.5,111 17,95.5 17,73V29L64,11Z" />
+        <!-- Inner Emerald Rim -->
         <path
-            android:fillColor="#EDEDEE"
-            android:pathData="M15,15h4a1.5,1.5 0,0 1,1.5 1.5v31a1.5,1.5 0,0 1,-1.5 1.5h-4a1.5,1.5 0,0 1,-1.5 -1.5v-31a1.5,1.5 0,0 1,1.5 -1.5z" />
-        <!-- Bold geometric L -->
+            android:fillColor="#121A16"
+            android:strokeColor="#552BB673"
+            android:strokeWidth="1.5"
+            android:pathData="M64,16.5L105.5,32.5V72.5C105.5,91.5 86.5,105.5 64,113C41.5,105.5 22.5,91.5 22.5,72.5V32.5L64,16.5Z" />
+        <!-- Bold Brushed-Silver I -->
         <path
-            android:fillColor="#EDEDEE"
-            android:pathData="M26.5,15H33.5V42H50.5V49H26.5V15Z" />
-        <!-- Pitch-turf center circle ring (even-odd filled) -->
+            android:fillColor="#E3E7EC"
+            android:strokeColor="#090B0C"
+            android:strokeWidth="2.2"
+            android:pathData="M30,33H43.5V88H30V33Z" />
+        <!-- Bold Brushed-Silver L -->
+        <path
+            android:fillColor="#DCE1E7"
+            android:strokeColor="#090B0C"
+            android:strokeWidth="2.2"
+            android:pathData="M49.5,33H63V75H95V88H49.5V33Z" />
+        <!-- Speed Swooshes -->
+        <path
+            android:fillColor="#F1F4F7"
+            android:strokeColor="#090B0C"
+            android:strokeWidth="1.4"
+            android:pathData="M48,84C63,78 76,68 86,55L80.5,51.5C71.5,62.5 60.5,71 45.5,78.5L48,84Z" />
         <path
             android:fillColor="#2BB673"
-            android:fillType="evenOdd"
-            android:pathData="M43.5,15A9.5,9.5 0,1 0,43.5 34A9.5,9.5 0,1 0,43.5 15ZM43.5,18.3A6.2,6.2 0,1 1,43.5 30.7A6.2,6.2 0,1 1,43.5 18.3Z" />
-        <!-- Kickoff center spot -->
+            android:pathData="M56,87C71,81 84,71 94,58.5L89.5,55.5C80.5,66.5 69.5,75 54,81.5L56,87Z" />
+        <!-- Hexagonal Football -->
+        <path
+            android:fillColor="#E9EDF2"
+            android:strokeColor="#090B0C"
+            android:strokeWidth="2.6"
+            android:pathData="M91,24A19,19 0,1 0,91 62A19,19 0,1 0,91 24Z" />
         <path
             android:fillColor="#2BB673"
-            android:pathData="M43.5,22.2A2.3,2.3 0,1 0,43.5 26.8A2.3,2.3 0,1 0,43.5 22.2Z" />
+            android:pathData="M91,34.5L98.5,39.8L95.6,48.5H86.4L83.5,39.8L91,34.5Z" />
+        <path
+            android:strokeColor="#16201B"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:pathData="M91,24.5V34.5M98.5,39.8L108.5,36.5M95.6,48.5L101.5,58M86.4,48.5L80.5,58M83.5,39.8L73.5,36.5" />
+        <path
+            android:fillColor="#2BB673"
+            android:pathData="M85.5,25.5L91,24.2L96.5,25.5L94.3,29.8H87.7L85.5,25.5Z" />
+        <path
+            android:fillColor="#2BB673"
+            android:pathData="M107.8,41.5L109.5,47L105,51.5L101.2,48.5L103.5,43L107.8,41.5Z" />
+        <path
+            android:fillColor="#2BB673"
+            android:pathData="M74.2,41.5L72.5,47L77,51.5L80.8,48.5L78.5,43L74.2,41.5Z" />
     </group>
 </vector>

@@ -53,24 +53,28 @@ jobs:
             "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "platform-tools"
           fi
 
-      - name: Validate Supabase environment secrets
+      - name: Resolve Supabase environment (Secrets > Variables > Publishable default)
+        id: supabase_env
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          SECRET_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VAR_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SECRET_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VAR_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          SECRET_EMAIL: ${{ secrets.VITE_ADMIN_OFFICIAL_EMAIL }}
+          VAR_EMAIL: ${{ vars.VITE_ADMIN_OFFICIAL_EMAIL }}
         run: |
-          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "::error::Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in GitHub Environment 'android-admin' (or Repository Secrets)."
-            exit 1
-          fi
+          URL="${SECRET_URL:-${VAR_URL:-https://tznjygchxuxphomlndnc.supabase.co}}"
+          KEY="${SECRET_KEY:-${VAR_KEY:-sb_publishable_U_SsuX9qkbKGpENbXXBd-A_D-v2BBZJ}}"
+          EMAIL="${SECRET_EMAIL:-${VAR_EMAIL:-admin@ilsa.in}}"
+          echo "VITE_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+          echo "VITE_ADMIN_OFFICIAL_EMAIL=$EMAIL" >> "$GITHUB_ENV"
+          echo "Configured Supabase target: $URL (admin email: $EMAIL)"
 
       - name: Install workspace dependencies
         run: npm ci
 
       - name: Build Admin web bundle (with Supabase env)
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_ADMIN_OFFICIAL_EMAIL: ${{ secrets.VITE_ADMIN_OFFICIAL_EMAIL }}
         run: npm run build:admin
 
       - name: Sync Capacitor Android assets

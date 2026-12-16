@@ -1,78 +1,159 @@
+import { useId } from 'react';
+
 interface IlsaLogoProps {
   variant?: 'mark' | 'lockup';
   className?: string;
 }
 
-const RING_PATH =
-  'M43.5 15A9.5 9.5 0 1 0 43.5 34A9.5 9.5 0 1 0 43.5 15ZM43.5 18.3A6.2 6.2 0 1 1 43.5 30.7A6.2 6.2 0 1 1 43.5 18.3Z';
-
 export function IlsaLogo({ variant = 'mark', className }: IlsaLogoProps) {
+  const uid = useId().replace(/:/g, '');
+  const bgId = `bg-${uid}`;
+  const steelId = `steel-${uid}`;
+  const steelDarkId = `steelDark-${uid}`;
+  const turfId = `turf-${uid}`;
+
+  const crestElements = (
+    <>
+      <rect width="128" height="128" rx="28" fill={`url(#${bgId})`} />
+      <rect
+        x="2.5"
+        y="2.5"
+        width="123"
+        height="123"
+        rx="25.5"
+        stroke={`url(#${steelDarkId})`}
+        strokeOpacity="0.55"
+        strokeWidth="2"
+      />
+      <path
+        d="M64 11L111 29V73C111 95.5 89.5 111 64 119C38.5 111 17 95.5 17 73V29L64 11Z"
+        fill="#0B0E0D"
+        stroke={`url(#${steelId})`}
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M64 16.5L105.5 32.5V72.5C105.5 91.5 86.5 105.5 64 113C41.5 105.5 22.5 91.5 22.5 72.5V32.5L64 16.5Z"
+        fill="#111614"
+        stroke="#2BB673"
+        strokeOpacity="0.3"
+        strokeWidth="1.2"
+      />
+      <line x1="64" y1="20" x2="64" y2="108" stroke="#EDEDEE" strokeOpacity="0.08" strokeWidth="1.5" />
+      <circle cx="64" cy="64" r="18" stroke="#EDEDEE" strokeOpacity="0.07" strokeWidth="1.5" />
+
+      {/* Brushed-Silver Interlocking IL */}
+      <path
+        d="M30 33H43.5V88H30V33Z"
+        fill={`url(#${steelId})`}
+        stroke="#090B0C"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path d="M32 35H35.5V86H32V35Z" fill="#FFFFFF" fillOpacity="0.45" />
+      <path
+        d="M49.5 33H63V75H95V88H49.5V33Z"
+        fill={`url(#${steelId})`}
+        stroke="#090B0C"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path d="M51.5 35H55V77H93V80.5H51.5V35Z" fill="#FFFFFF" fillOpacity="0.4" />
+
+      {/* Metallic & Emerald Speed Swooshes */}
+      <path
+        d="M48 84C63 78 76 68 86 55L80.5 51.5C71.5 62.5 60.5 71 45.5 78.5L48 84Z"
+        fill={`url(#${steelId})`}
+        stroke="#090B0C"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M56 87C71 81 84 71 94 58.5L89.5 55.5C80.5 66.5 69.5 75 54 81.5L56 87Z"
+        fill={`url(#${turfId})`}
+      />
+
+      {/* Emerald-Panel Metallic Football */}
+      <circle cx="91" cy="43" r="19" fill={`url(#${steelId})`} stroke="#090B0C" strokeWidth="2.6" />
+      <path
+        d="M91 34.5L98.5 39.8L95.6 48.5H86.4L83.5 39.8L91 34.5Z"
+        fill={`url(#${turfId})`}
+        stroke="#111A15"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M91 24.5V34.5M98.5 39.8L108.5 36.5M95.6 48.5L101.5 58M86.4 48.5L80.5 58M83.5 39.8L73.5 36.5"
+        stroke="#16201B"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path d="M85.5 25.5L91 24.2L96.5 25.5L94.3 29.8H87.7L85.5 25.5Z" fill={`url(#${turfId})`} />
+      <path d="M107.8 41.5L109.5 47L105 51.5L101.2 48.5L103.5 43L107.8 41.5Z" fill={`url(#${turfId})`} />
+      <path d="M74.2 41.5L72.5 47L77 51.5L80.8 48.5L78.5 43L74.2 41.5Z" fill={`url(#${turfId})`} />
+      <circle cx="85" cy="34" r="3" fill="#FFFFFF" fillOpacity="0.35" />
+    </>
+  );
+
+  const defs = (
+    <defs>
+      <linearGradient id={bgId} x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#0E1012" />
+        <stop offset="55%" stopColor="#131917" />
+        <stop offset="100%" stopColor="#173826" />
+      </linearGradient>
+      <linearGradient id={steelId} x1="18" y1="14" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#FFFFFF" />
+        <stop offset="28%" stopColor="#C4CBD3" />
+        <stop offset="52%" stopColor="#F1F4F7" />
+        <stop offset="78%" stopColor="#767E88" />
+        <stop offset="100%" stopColor="#D7DCE2" />
+      </linearGradient>
+      <linearGradient id={steelDarkId} x1="20" y1="14" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#9BA3AE" />
+        <stop offset="50%" stopColor="#485059" />
+        <stop offset="100%" stopColor="#B9C1CA" />
+      </linearGradient>
+      <linearGradient id={turfId} x1="74" y1="24" x2="108" y2="60" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stopColor="#4CE095" />
+        <stop offset="100%" stopColor="#1B8250" />
+      </linearGradient>
+    </defs>
+  );
+
   if (variant === 'lockup') {
     return (
-      <svg
-        viewBox="0 0 192 64"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        className={className || 'h-8 w-auto'}
-        role="img"
-        aria-label="Ima Lairembi Sports Arena (ILSA)"
-      >
-        <rect
-          x="1"
-          y="1"
-          width="62"
-          height="62"
-          rx="14"
-          fill="#17181B"
-          stroke="#EDEDEE"
-          strokeOpacity="0.14"
-          strokeWidth="1.5"
-        />
-        <rect x="31" y="9" width="2" height="46" rx="1" fill="#EDEDEE" fillOpacity="0.14" />
-        <rect x="13.5" y="15" width="7" height="34" rx="1.5" fill="#EDEDEE" />
-        <path d="M26.5 15H33.5V42H50.5V49H26.5V15Z" fill="#EDEDEE" />
-        <path fillRule="evenodd" clipRule="evenodd" d={RING_PATH} fill="#2BB673" />
-        <circle cx="43.5" cy="24.5" r="2.3" fill="#2BB673" />
-
-        <rect x="82" y="16" width="5.2" height="24" rx="0.8" fill="#EDEDEE" />
-        <path d="M95 16H100.2V35.2H113V40H95V16Z" fill="#EDEDEE" />
-        <path
-          d="M119.5 34.4H124.7C125.1 35.9 126.7 36.6 129.3 36.6C132.0 36.6 133.4 35.7 133.4 34.0C133.4 32.4 132.1 31.6 128.4 30.8L126.1 30.3C121.6 29.3 119.5 27.1 119.5 23.3C119.5 18.8 123.1 15.6 129.0 15.6C134.8 15.6 138.3 18.4 138.7 22.5H133.4C133.0 20.8 131.5 19.9 129.0 19.9C126.5 19.9 125.1 20.8 125.1 22.4C125.1 24.0 126.4 24.7 129.7 25.4L132.1 25.9C137.0 27.0 139.2 29.1 139.2 33.2C139.2 38.0 135.4 40.5 129.3 40.5C123.0 40.5 119.7 38.1 119.5 34.4Z"
-          fill="#EDEDEE"
-        />
-        <path d="M153.5 16H159.5L169 40H163.2L156.5 21.8L149.8 40H144L153.5 16Z" fill="#EDEDEE" />
-        <circle cx="156.5" cy="34.5" r="2.7" fill="#2BB673" />
-        <rect x="82" y="46.5" width="24" height="2" rx="1" fill="#2BB673" />
-        <rect x="110" y="46.5" width="59" height="2" rx="1" fill="#EDEDEE" fillOpacity="0.16" />
-      </svg>
+      <div className="inline-flex items-center gap-3">
+        <svg
+          viewBox="0 0 128 128"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className={className || 'h-9 w-9 shrink-0'}
+          role="img"
+          aria-label="ILSA Metallic Football Crest"
+        >
+          {defs}
+          {crestElements}
+        </svg>
+        <div className="leading-none">
+          <p className="text-base font-semibold tracking-[0.18em] text-[#ededee]">ILSA</p>
+          <p className="text-[10px] tracking-[0.14em] text-[#2bb673] mt-1">
+            FOOTBALL TURF · ARENA
+          </p>
+        </div>
+      </div>
     );
   }
 
   return (
     <svg
-      viewBox="0 0 64 64"
+      viewBox="0 0 128 128"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={className || 'h-8 w-8'}
+      className={className || 'h-8 w-8 shrink-0'}
       role="img"
-      aria-label="ILSA monogram"
+      aria-label="ILSA Metallic Football Crest"
     >
-      <rect
-        x="1"
-        y="1"
-        width="62"
-        height="62"
-        rx="14"
-        fill="#17181B"
-        stroke="#EDEDEE"
-        strokeOpacity="0.14"
-        strokeWidth="1.5"
-      />
-      <rect x="31" y="9" width="2" height="46" rx="1" fill="#EDEDEE" fillOpacity="0.14" />
-      <rect x="13.5" y="15" width="7" height="34" rx="1.5" fill="#EDEDEE" />
-      <path d="M26.5 15H33.5V42H50.5V49H26.5V15Z" fill="#EDEDEE" />
-      <path fillRule="evenodd" clipRule="evenodd" d={RING_PATH} fill="#2BB673" />
-      <circle cx="43.5" cy="24.5" r="2.3" fill="#2BB673" />
+      {defs}
+      {crestElements}
     </svg>
   );
 }
