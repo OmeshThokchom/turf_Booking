@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, CheckCircle2, Copy, MessageCircle } from 'lucide-react';
+import { Check, Copy, ArrowUpRight } from 'lucide-react';
 import {
   buildCustomerToTurfWhatsAppMessage,
   buildWhatsAppUrl,
@@ -12,6 +12,7 @@ import {
   type VenueSettings,
 } from '@shared';
 import { UpiQrCard } from '../../components/ui/UpiQrCard';
+import { StatusBadge } from '../../components/ui/StatusBadge';
 
 export interface ReceiptViewState {
   data: PublicBookingReceipt;
@@ -63,52 +64,51 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
       : receipt.data.total_amount;
 
   return (
-    <div className="mb-8 rounded-3xl border border-emerald-400/40 bg-gradient-to-b from-emerald-950/70 to-zinc-950 p-6 sm:p-8 shadow-2xl shadow-emerald-950/60">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
-        <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-400/30">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-              {receipt.data.status === 'confirmed'
-                ? 'Booking Confirmed'
-                : 'Slot Locked · Pending Verification'}
-            </p>
-            <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
-              Booking ID: {receipt.data.booking_code}
+    <div className="mb-8 rounded-2xl border border-white/[0.12] bg-[#17181b] p-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h3 className="font-mono-num text-lg font-medium text-[#ededee]">
+              {receipt.data.booking_code}
             </h3>
-            <p className="text-xs sm:text-sm text-zinc-300 mt-0.5">
-              {receipt.data.pitch_name} · {formatDisplayDate(receipt.data.booking_date)} ·{' '}
-              {formatSlotRange(receipt.data.start_hour, receipt.data.duration_hours)}
-            </p>
+            <StatusBadge status={receipt.data.status} />
           </div>
+          <p className="text-sm text-[#a1a3a8] mt-1">
+            {receipt.data.pitch_name} · {formatDisplayDate(receipt.data.booking_date)} ·{' '}
+            <span className="font-mono-num">
+              {formatSlotRange(receipt.data.start_hour, receipt.data.duration_hours)}
+            </span>
+          </p>
         </div>
 
         <button
           type="button"
           onClick={handleCopyCode}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition cursor-pointer"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#202226] hover:bg-[#272a2f] px-3.5 text-xs font-medium text-[#ededee] transition-colors duration-150 cursor-pointer"
         >
-          {copiedCode ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-          <span>{copiedCode ? 'Copied ID' : 'Copy Booking ID'}</span>
+          {copiedCode ? (
+            <Check className="w-4 h-4 text-[#2bb673]" strokeWidth={1.5} />
+          ) : (
+            <Copy className="w-4 h-4 text-[#a1a3a8]" strokeWidth={1.5} />
+          )}
+          <span>{copiedCode ? 'Copied' : 'Copy booking ID'}</span>
         </button>
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-12 items-start">
         <div className="lg:col-span-6 space-y-3">
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl bg-black/35 border border-white/10 p-3.5">
-              <p className="text-xs text-zinc-400">Player</p>
-              <p className="font-semibold text-white mt-0.5">{receipt.customerName}</p>
-              <p className="text-xs text-zinc-400">{receipt.customerPhone}</p>
+            <div className="rounded-lg bg-[#141518] border border-white/[0.08] p-3.5">
+              <p className="text-xs text-[#7c7f87]">Player</p>
+              <p className="font-medium text-[#ededee] mt-1">{receipt.customerName}</p>
+              <p className="font-mono-num text-xs text-[#a1a3a8] mt-0.5">{receipt.customerPhone}</p>
             </div>
-            <div className="rounded-2xl bg-black/35 border border-white/10 p-3.5">
-              <p className="text-xs text-zinc-400">Total Amount</p>
-              <p className="font-bold text-emerald-300 text-lg mt-0.5">
+            <div className="rounded-lg bg-[#141518] border border-white/[0.08] p-3.5">
+              <p className="text-xs text-[#7c7f87]">Total</p>
+              <p className="font-mono-num text-base font-medium text-[#ededee] mt-1">
                 {formatINR(receipt.data.total_amount)}
               </p>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-[#a1a3a8] mt-0.5">
                 {formatPaymentMethodLabel(receipt.data.payment_method)}
               </p>
             </div>
@@ -118,22 +118,22 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
             href={whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] hover:bg-[#22c55e] px-5 py-3.5 text-sm sm:text-base font-bold text-zinc-950 transition shadow-lg shadow-emerald-500/20"
+            className="flex w-full h-11 items-center justify-center gap-2 rounded-lg bg-[#2bb673] hover:bg-[#34c780] px-5 text-sm font-medium text-[#111214] transition-colors duration-150"
           >
-            <MessageCircle className="w-5 h-5" />
             <span>
               {receipt.data.payment_method === 'cash'
-                ? 'Confirm Booking on WhatsApp'
-                : 'Share Booking & UPI Screenshot on WhatsApp'}
+                ? 'Send booking on WhatsApp'
+                : 'Send booking and UPI screenshot on WhatsApp'}
             </span>
+            <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
           </a>
 
           <button
             type="button"
             onClick={onBookAnother}
-            className="w-full rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 py-2.5 text-xs font-medium text-zinc-300 transition cursor-pointer"
+            className="w-full h-9 rounded-lg border border-white/[0.08] bg-[#141518] hover:bg-[#202226] text-xs font-medium text-[#a1a3a8] hover:text-[#ededee] transition-colors duration-150 cursor-pointer"
           >
-            Book Another Slot
+            Book another slot
           </button>
         </div>
 
@@ -146,8 +146,8 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
               note={`ILSA ${receipt.data.booking_code}`}
               label={
                 receipt.data.payment_method === 'upi_cash'
-                  ? `Pay ${venue.advance_percent}% Advance via UPI`
-                  : 'Pay Full Amount via UPI'
+                  ? `Pay ${venue.advance_percent}% advance via UPI`
+                  : 'Pay full amount via UPI'
               }
             />
           </div>

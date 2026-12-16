@@ -32,12 +32,12 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
     try {
       const data = await lookupPublicBooking(bookingCode, phoneLast4);
       if (!data) {
-        setError('No booking found matching that Booking ID and last 4 phone digits.');
+        setError('No booking matches that ID and last 4 phone digits');
       } else {
         setResult(data);
       }
     } catch {
-      setError('Could not look up booking right now. Please try again.');
+      setError('Could not look up booking right now');
     } finally {
       setLoading(false);
     }
@@ -46,7 +46,7 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!code.trim() || last4.replace(/\D/g, '').length < 4) {
-      setError('Enter both your Booking ID and the last 4 digits of your phone number.');
+      setError('Enter both your booking ID and the last 4 digits of your phone number');
       return;
     }
     runLookup(code, last4);
@@ -54,59 +54,61 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#0b1510] p-6 shadow-2xl">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="font-display text-lg font-bold text-white">Track My Booking</h3>
+      <div className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#17181b] p-6">
+        <div className="flex items-center justify-between pb-4 border-b border-white/[0.08]">
+          <h3 className="text-base font-medium text-[#ededee]">Track booking</h3>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white transition cursor-pointer"
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[#7c7f87] hover:bg-[#202226] hover:text-[#ededee] transition-colors duration-150 cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1">Booking ID</label>
+            <label className="block text-xs text-[#a1a3a8] mb-1.5">Booking ID</label>
             <input
               type="text"
-              placeholder="e.g. ILSA-261217-A9F2"
+              placeholder="ILSA-261217-A9F2"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3 font-mono-num text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1">
-              Last 4 Digits of Phone Number
+            <label className="block text-xs text-[#a1a3a8] mb-1.5">
+              Last 4 digits of phone number
             </label>
             <input
               type="text"
               maxLength={4}
               inputMode="numeric"
-              placeholder="e.g. 4321"
+              placeholder="4321"
               value={last4}
               onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3 font-mono-num text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 py-2.5 text-sm font-bold text-zinc-950 transition cursor-pointer"
+            className="flex w-full h-10 items-center justify-center gap-2 rounded-lg bg-[#ededee] hover:bg-white text-sm font-medium text-[#111214] transition-colors duration-150 cursor-pointer"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-            <span>Check Status</span>
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+            ) : (
+              <Search className="w-4 h-4" strokeWidth={1.5} />
+            )}
+            <span>Check status</span>
           </button>
         </form>
 
         {recentBookings.length > 0 && !result && (
-          <div className="mt-4 border-t border-white/10 pt-3">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
-              Your Recent Bookings on This Device
-            </p>
+          <div className="mt-5 border-t border-white/[0.08] pt-4">
+            <p className="text-xs text-[#7c7f87] mb-2">Recent on this device</p>
             <div className="space-y-1.5">
               {recentBookings.slice(0, 3).map((b) => (
                 <button
@@ -117,10 +119,10 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
                     setLast4(b.phone_last4);
                     runLookup(b.booking_code, b.phone_last4);
                   }}
-                  className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] px-3 py-2 text-left text-xs transition cursor-pointer"
+                  className="flex w-full h-9 items-center justify-between rounded-lg border border-white/[0.08] bg-[#141518] hover:bg-[#202226] px-3 text-left text-xs transition-colors duration-150 cursor-pointer"
                 >
-                  <span className="font-semibold text-emerald-300">{b.booking_code}</span>
-                  <span className="text-zinc-400">
+                  <span className="font-mono-num font-medium text-[#ededee]">{b.booking_code}</span>
+                  <span className="font-mono-num text-[#7c7f87]">
                     {b.booking_date} · {b.slot_label}
                   </span>
                 </button>
@@ -130,31 +132,33 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
         )}
 
         {error && (
-          <p className="mt-4 rounded-xl border border-rose-500/30 bg-rose-950/40 p-3 text-xs text-rose-200">
+          <p className="mt-4 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 p-3 text-xs text-[#f3a6a8]">
             {error}
           </p>
         )}
 
         {result && (
-          <div className="mt-4 rounded-2xl border border-white/10 bg-black/40 p-4 space-y-2.5 text-sm">
+          <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#141518] p-4 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
-              <span className="font-display font-bold text-white">{result.booking_code}</span>
+              <span className="font-mono-num font-medium text-[#ededee]">{result.booking_code}</span>
               <StatusBadge status={result.status} />
             </div>
-            <p className="text-xs text-zinc-300">
+            <p className="text-xs text-[#a1a3a8]">
               {result.pitch_name} · {formatDisplayDate(result.booking_date)} ·{' '}
-              {formatSlotRange(result.start_hour, result.duration_hours)}
+              <span className="font-mono-num">
+                {formatSlotRange(result.start_hour, result.duration_hours)}
+              </span>
             </p>
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs">
+            <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-white/[0.08] text-xs">
               <div>
-                <p className="text-zinc-400">Paid / Total</p>
-                <p className="font-semibold text-white">
+                <p className="text-[#7c7f87]">Paid / Total</p>
+                <p className="font-mono-num font-medium text-[#ededee] mt-0.5">
                   {formatINR(result.paid_amount)} / {formatINR(result.total_amount)}
                 </p>
               </div>
               <div>
-                <p className="text-zinc-400">Payment Mode</p>
-                <p className="font-semibold text-white">
+                <p className="text-[#7c7f87]">Method</p>
+                <p className="font-medium text-[#ededee] mt-0.5">
                   {formatPaymentMethodLabel(result.payment_method)}
                 </p>
               </div>

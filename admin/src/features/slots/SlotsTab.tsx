@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Calendar, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   addDaysToDateStr,
   formatDisplayDate,
@@ -84,9 +84,9 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
     if (!activePitch) return;
     hapticTap(true);
     const existing = resByHour.get(hour);
-    let reason = 'Maintenance / Training Block';
+    let reason = 'Maintenance or training';
     if (!existing) {
-      const input = window.prompt('Block reason (e.g. Academy Training, Maintenance):', reason);
+      const input = window.prompt('Block reason (e.g. Academy training, Maintenance):', reason);
       if (input === null) return;
       reason = input || reason;
     }
@@ -100,13 +100,13 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
       });
       await loadDaySlots();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to update slot block.');
+      alert(err instanceof Error ? err.message : 'Failed to update slot block');
     }
   };
 
   if (!activePitch) {
     return (
-      <div className="rounded-3xl border border-white/10 p-6 text-center text-sm text-zinc-400">
+      <div className="rounded-xl border border-white/[0.08] p-6 text-center text-sm text-[#85858b]">
         Add a pitch in Settings to manage slots.
       </div>
     );
@@ -121,10 +121,10 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
               key={p.id}
               type="button"
               onClick={() => setSelectedPitchId(p.id)}
-              className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-bold cursor-pointer ${
+              className={`shrink-0 h-8 rounded-lg border px-3 text-xs font-medium cursor-pointer ${
                 p.id === activePitch.id
-                  ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                  : 'border-white/10 bg-zinc-900 text-zinc-400'
+                  ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
+                  : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6]'
               }`}
             >
               {p.name}
@@ -135,11 +135,10 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-400">
-            <Calendar className="w-3.5 h-3.5 text-emerald-400" />
-            <span>{formatDisplayDate(selectedDate)}</span>
+          <span className="text-xs font-medium text-[#a1a1a6]">
+            {formatDisplayDate(selectedDate)}
           </span>
-          {loadingSlots && <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />}
+          {loadingSlots && <Loader2 className="w-4 h-4 animate-spin text-[#85858b]" strokeWidth={1.5} />}
         </div>
         <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
           {dateStrip.map((d, i) => {
@@ -153,14 +152,18 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
                   hapticTap();
                   setSelectedDate(d);
                 }}
-                className={`flex min-w-[58px] flex-col items-center rounded-2xl border py-2 px-2 shrink-0 cursor-pointer ${
+                className={`flex min-w-[56px] flex-col items-center rounded-lg border py-2 px-2 shrink-0 transition-colors duration-150 cursor-pointer ${
                   active
-                    ? 'border-emerald-400 bg-emerald-500 text-zinc-950 font-bold'
-                    : 'border-white/10 bg-zinc-900/80 text-zinc-300'
+                    ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
+                    : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6]'
                 }`}
               >
-                <span className="text-[10px] uppercase">{i === 0 ? 'Today' : weekday}</span>
-                <span className="font-display text-lg font-bold leading-tight">{day}</span>
+                <span className={`text-[11px] ${active ? 'text-[#141415]/70' : 'text-[#85858b]'}`}>
+                  {i === 0 ? 'Today' : weekday}
+                </span>
+                <span className="font-mono-num text-base font-medium leading-tight mt-0.5">
+                  {day}
+                </span>
               </button>
             );
           })}
@@ -210,7 +213,7 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
               await onRefresh();
               await loadDaySlots();
             } catch (err) {
-              alert(err instanceof Error ? err.message : 'Could not create walk-in booking.');
+              alert(err instanceof Error ? err.message : 'Could not create walk-in booking');
             } finally {
               setSavingWalkIn(false);
             }

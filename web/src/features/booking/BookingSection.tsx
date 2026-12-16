@@ -119,17 +119,17 @@ export function BookingSection({ venue, pitches, onBookingCreated }: BookingSect
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activePitch || startHour === null || durationHours === 0) {
-      setErrorMsg('Please tap one or more consecutive time slots first.');
+      setErrorMsg('Select one or more consecutive time slots first');
       return;
     }
 
     const cleanPhone = customerPhone.replace(/\D/g, '');
     if (customerName.trim().length < 2) {
-      setErrorMsg('Please enter your full name.');
+      setErrorMsg('Enter your full name');
       return;
     }
     if (cleanPhone.length < 10) {
-      setErrorMsg('Please enter a valid 10-digit WhatsApp number.');
+      setErrorMsg('Enter a valid 10-digit WhatsApp number');
       return;
     }
 
@@ -167,44 +167,37 @@ export function BookingSection({ venue, pitches, onBookingCreated }: BookingSect
 
   if (!activePitch) {
     return (
-      <section id="book" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-8 text-center text-zinc-400">
-          No active turf pitches available right now. Please contact us on WhatsApp.
+      <section id="book" className="mx-auto max-w-6xl px-6 py-16">
+        <div className="rounded-xl border border-white/[0.08] bg-[#17181b] p-8 text-center text-sm text-[#a1a3a8]">
+          No active turf pitches available right now. Contact the arena on WhatsApp.
         </div>
       </section>
     );
   }
 
   return (
-    <section id="book" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+    <section id="book" className="mx-auto max-w-6xl px-6 py-16 sm:py-20">
       <div className="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-emerald-400">
-            Live Slot Booking
-          </span>
-          <h2 className="mt-1 font-display text-2xl sm:text-4xl font-bold text-white">
-            Pick Your Date & Kickoff Time
+          <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[#ededee]">
+            Live pitch schedule
           </h2>
-          <p className="mt-1 text-sm text-zinc-400">
-            Tap consecutive slots to book 1 to 6 hours. Real-time availability synced with the turf counter.
+          <p className="mt-1.5 text-sm text-[#a1a3a8]">
+            Select consecutive open slots for 1 to 6 hours. Availability updates in real time.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-300">
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[#a1a3a8]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-emerald-500/20 border border-emerald-400/50" />
-            Available
+            <span className="h-1.5 w-1.5 rounded-full bg-[#2bb673]" />
+            Open
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-emerald-400" />
-            Selected
+            <span className="h-1.5 w-1.5 rounded-full bg-[#d99b38]" />
+            Held
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-amber-500/25 border border-amber-400/50" />
-            On Hold
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded bg-zinc-800 border border-white/10" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#555860]" />
             Booked
           </span>
         </div>

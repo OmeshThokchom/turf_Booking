@@ -68,7 +68,7 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
       await updateBookingStatus(booking.id, nextStatus);
       await onRefresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to update booking.');
+      alert(err instanceof Error ? err.message : 'Failed to update booking');
     } finally {
       setBusyId(null);
     }
@@ -76,19 +76,22 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         <div className="relative">
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search
+            className="w-4 h-4 text-[#85858b] absolute left-3 top-1/2 -translate-y-1/2"
+            strokeWidth={1.5}
+          />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search player, phone, Booking ID or UTR..."
-            className="w-full rounded-2xl border border-white/10 bg-zinc-900/90 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
+            placeholder="Search bookings"
+            className="w-full h-10 rounded-lg border border-white/[0.08] bg-[#19191b] pl-9 pr-3 text-sm text-[#ededed] placeholder:text-[#85858b] focus:border-white/[0.24] focus:outline-none"
           />
         </div>
 
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {(
             [
               { key: 'pending', label: `Pending (${pendingCount})` },
@@ -106,10 +109,10 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
                   hapticTap();
                   setFilter(tab.key);
                 }}
-                className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                className={`shrink-0 h-8 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
                   active
-                    ? 'border-emerald-400 bg-emerald-500 text-zinc-950'
-                    : 'border-white/10 bg-zinc-900/80 text-zinc-300 hover:border-white/25'
+                    ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
+                    : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
                 }`}
               >
                 {tab.label}
@@ -120,12 +123,12 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-white/10 bg-white/[0.02] p-10 text-center">
-          <p className="text-sm font-semibold text-zinc-300">No bookings in this view</p>
-          <p className="text-xs text-zinc-500 mt-1">
+        <div className="rounded-xl border border-dashed border-white/[0.08] bg-[#19191b]/50 p-10 text-center">
+          <p className="text-sm font-medium text-[#a1a1a6]">No bookings in this view</p>
+          <p className="text-xs text-[#85858b] mt-1">
             {filter === 'pending'
-              ? 'All caught up! New website bookings appear here in real time.'
-              : 'Try switching filters or add a walk-in booking from the Slots tab.'}
+              ? 'New website bookings appear here in real time.'
+              : 'Switch filters or add a walk-in from the Slots tab.'}
           </p>
         </div>
       ) : (
@@ -184,7 +187,7 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
               setPayModalBooking(null);
               await onRefresh();
             } catch (err) {
-              alert(err instanceof Error ? err.message : 'Could not update payment.');
+              alert(err instanceof Error ? err.message : 'Could not update payment');
             } finally {
               setBusyId(null);
             }

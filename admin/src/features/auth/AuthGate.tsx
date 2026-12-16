@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, KeyRound, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { AlertCircle, KeyRound, Loader2 } from 'lucide-react';
 import { checkHasAnyAdmin, signInAdmin, signUpInitialOwner } from '../../services/authService';
 
-const OFFICIAL_EMAIL = (import.meta.env.VITE_ADMIN_OFFICIAL_EMAIL as string | undefined)?.trim() || '';
+const OFFICIAL_EMAIL =
+  (import.meta.env.VITE_ADMIN_OFFICIAL_EMAIL as string | undefined)?.trim() || '';
 const DEMO_PASSWORD = (import.meta.env.VITE_ADMIN_DEMO_PASSWORD as string | undefined) || '';
 
 interface AuthGateProps {
@@ -42,7 +43,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
         const res = await signUpInitialOwner(email, password, fullName);
         if (res.needsEmailConfirm) {
           setInfo(
-            'Account created! Check your email inbox to confirm your address, then sign in below to activate Owner access.'
+            'Account created. Confirm your email address, then sign in to activate owner access.'
           );
           setMode('login');
           return;
@@ -53,7 +54,7 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
         onAuthenticated();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed.');
+      setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
       setSubmitting(false);
     }
@@ -61,99 +62,100 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
 
   if (checkingSetup) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#07100c]">
-        <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
+      <div className="min-h-screen flex items-center justify-center bg-[#141415]">
+        <Loader2 className="w-5 h-5 animate-spin text-[#85858b]" strokeWidth={1.5} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#07100c] px-4 py-10">
-      <div className="w-full max-w-sm rounded-3xl border border-emerald-500/20 bg-zinc-950/90 p-6 shadow-2xl">
-        <div className="flex flex-col items-center text-center mb-6">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-zinc-950 font-display font-bold text-lg shadow-lg shadow-emerald-500/25">
-            ILSA
+    <div className="min-h-screen flex items-center justify-center bg-[#141415] px-4 py-10">
+      <div className="w-full max-w-sm rounded-2xl border border-white/[0.08] bg-[#19191b] p-6">
+        <div className="mb-6">
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/[0.12] bg-[#232325] text-[#ededed]"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" strokeWidth="1.25" />
+                <line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" strokeWidth="1.25" />
+                <circle cx="7" cy="7" r="2" stroke="#2bb673" strokeWidth="1.25" />
+              </svg>
+            </span>
+            <span className="text-sm font-medium text-[#ededed]">ILSA Turf Admin</span>
           </div>
-          <h1 className="mt-4 font-display text-xl font-bold text-white">
-            {mode === 'signup' ? 'First-Time Owner Setup' : 'ILSA Turf Admin'}
+
+          <h1 className="mt-5 text-xl font-medium tracking-[-0.02em] text-[#ededed]">
+            {mode === 'signup' ? 'Owner setup' : 'Sign in'}
           </h1>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#85858b]">
             {mode === 'signup'
-              ? 'Create the first Owner account for Ima Lairembi Sports Arena.'
-              : 'Sign in to manage bookings, slots, pricing & WhatsApp confirmations.'}
+              ? 'Register the initial owner account for Ima Lairembi Sports Arena'
+              : 'Manage bookings, hourly slots, rates, and WhatsApp confirmations'}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === 'signup' && (
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">Owner Name</label>
-              <div className="relative">
-                <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your name"
-                  className="w-full rounded-xl border border-white/15 bg-black/50 pl-10 pr-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-                />
-              </div>
+              <label className="block text-xs text-[#a1a1a6] mb-1.5">Owner name</label>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Full name"
+                className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-3 text-sm text-[#ededed] focus:border-white/[0.28] focus:outline-none"
+              />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1">Admin Email</label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder={OFFICIAL_EMAIL || 'admin@ilsa.in'}
-                className="w-full rounded-xl border border-white/15 bg-black/50 pl-10 pr-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
+            <label className="block text-xs text-[#a1a1a6] mb-1.5">Official email</label>
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={OFFICIAL_EMAIL || 'admin@ilsa.in'}
+              className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-3 text-sm text-[#ededed] focus:border-white/[0.28] focus:outline-none"
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1">Password</label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-white/15 bg-black/50 pl-10 pr-3.5 py-2.5 text-sm text-white focus:border-emerald-400 focus:outline-none"
-              />
-            </div>
+            <label className="block text-xs text-[#a1a1a6] mb-1.5">Password</label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
+              className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-3 text-sm text-[#ededed] focus:border-white/[0.28] focus:outline-none"
+            />
           </div>
 
           {error && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-950/40 p-3 text-xs text-rose-200">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+            <div className="flex items-start gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 p-3 text-xs text-[#f3a6a8]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#e5484d]" strokeWidth={1.5} />
               <span>{error}</span>
             </div>
           )}
 
           {info && (
-            <div className="flex items-start gap-2 rounded-xl border border-emerald-500/35 bg-emerald-950/40 p-3 text-xs text-emerald-200">
-              <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
-              <span>{info}</span>
+            <div className="rounded-lg border border-white/[0.1] bg-[#232325] p-3 text-xs text-[#ededed]">
+              {info}
             </div>
           )}
 
           <button
             type="submit"
             disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 py-3 text-sm font-bold text-zinc-950 transition shadow-lg shadow-emerald-500/20 cursor-pointer"
+            className="flex w-full h-10 items-center justify-center gap-2 rounded-lg bg-[#ededee] hover:bg-white text-sm font-medium text-[#141415] transition-colors duration-150 cursor-pointer"
           >
-            {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-            <span>{mode === 'signup' ? 'Create Owner Account' : 'Sign In to Admin'}</span>
+            {submitting && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />}
+            <span>{mode === 'signup' ? 'Create owner account' : 'Sign in'}</span>
           </button>
 
           {mode === 'login' && OFFICIAL_EMAIL && DEMO_PASSWORD && (
@@ -163,10 +165,10 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                 setEmail(OFFICIAL_EMAIL);
                 setPassword(DEMO_PASSWORD);
               }}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 py-2.5 text-xs font-semibold text-emerald-300 transition cursor-pointer"
+              className="flex w-full h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#232325] hover:bg-[#2b2b2e] text-xs font-medium text-[#a1a1a6] hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
             >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Fill Official Admin ({OFFICIAL_EMAIL})</span>
+              <KeyRound className="w-4 h-4 text-[#85858b]" strokeWidth={1.5} />
+              <span>Fill official account ({OFFICIAL_EMAIL})</span>
             </button>
           )}
         </form>
@@ -175,11 +177,9 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
           <button
             type="button"
             onClick={() => setMode(mode === 'signup' ? 'login' : 'signup')}
-            className="mt-4 w-full text-center text-xs text-emerald-400 hover:underline cursor-pointer"
+            className="mt-4 w-full text-center text-xs text-[#a1a1a6] hover:text-[#ededed] cursor-pointer"
           >
-            {mode === 'signup'
-              ? 'Already created an account? Sign in instead'
-              : 'Need to register first owner account?'}
+            {mode === 'signup' ? 'Already have an account? Sign in' : 'Create initial owner account'}
           </button>
         )}
       </div>

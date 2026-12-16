@@ -1,4 +1,4 @@
-import { Loader2, Moon, Sun } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   formatDisplayDate,
   formatHour,
@@ -33,18 +33,18 @@ export function SlotGrid({
   onToggleHour,
 }: SlotGridProps) {
   return (
-    <div className="lg:col-span-7 rounded-3xl border border-white/10 bg-white/[0.02] p-4 sm:p-6">
-      <div className="flex items-center justify-between gap-2 mb-4">
+    <div className="lg:col-span-7 rounded-2xl border border-white/[0.08] bg-[#17181b] p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
         <div>
-          <h3 className="font-display text-lg font-bold text-white">{pitch.name}</h3>
-          <p className="text-xs text-zinc-400">
+          <h3 className="text-base font-medium text-[#ededee]">{pitch.name}</h3>
+          <p className="text-xs text-[#7c7f87] mt-0.5">
             {formatDisplayDate(selectedDate)} · {pitch.size_label}
           </p>
         </div>
-        {loading && <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />}
+        {loading && <Loader2 className="w-4 h-4 animate-spin text-[#7c7f87]" strokeWidth={1.5} />}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+      <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
         {hours.map((hour) => {
           const res = reservationByHour.get(hour);
           const past = isSlotPast(hour);
@@ -53,26 +53,27 @@ export function SlotGrid({
           const price = getHourlyPrice(pitch, selectedDate, hour, venue.floodlight_start_hour);
           const disabled = Boolean(res) || past;
 
-          let statusText = formatINR(price);
-          let styleClass =
-            'border-emerald-500/25 bg-emerald-950/20 hover:border-emerald-400 hover:bg-emerald-500/15 text-white cursor-pointer';
+          let rightLabel = formatINR(price);
+          let dotClass = 'bg-[#2bb673]';
+          let btnClass =
+            'border-white/[0.08] bg-[#1c1e22] hover:border-white/[0.18] hover:bg-[#23252a] text-[#ededee] cursor-pointer';
 
           if (past) {
-            statusText = 'Elapsed';
-            styleClass = 'border-white/5 bg-zinc-900/50 text-zinc-600 cursor-not-allowed';
+            rightLabel = 'Past';
+            dotClass = 'bg-[#3e4047]';
+            btnClass = 'border-white/[0.04] bg-[#141518] text-[#555860] cursor-not-allowed';
           } else if (res?.reservation_type === 'pending') {
-            statusText = 'On Hold';
-            styleClass =
-              'border-amber-500/30 bg-amber-950/25 text-amber-300/80 cursor-not-allowed';
-          } else if (res?.reservation_type === 'confirmed') {
-            statusText = 'Booked';
-            styleClass = 'border-white/10 bg-zinc-900/90 text-zinc-500 cursor-not-allowed';
-          } else if (res?.reservation_type === 'blocked') {
-            statusText = res.block_reason ? 'Reserved' : 'Blocked';
-            styleClass = 'border-white/10 bg-zinc-900/90 text-zinc-500 cursor-not-allowed';
+            rightLabel = 'Held';
+            dotClass = 'bg-[#d99b38]';
+            btnClass = 'border-white/[0.06] bg-[#191a1d] text-[#a1a3a8] cursor-not-allowed';
+          } else if (res?.reservation_type === 'confirmed' || res?.reservation_type === 'blocked') {
+            rightLabel = res.reservation_type === 'blocked' ? 'Reserved' : 'Booked';
+            dotClass = 'bg-[#555860]';
+            btnClass = 'border-white/[0.04] bg-[#141518] text-[#6a6d75] cursor-not-allowed';
           } else if (selected) {
-            styleClass =
-              'border-emerald-300 bg-emerald-400 text-zinc-950 shadow-lg shadow-emerald-500/25 cursor-pointer';
+            dotClass = 'bg-[#111214]';
+            btnClass =
+              'border-[#2bb673] bg-[#2bb673] text-[#111214] cursor-pointer active:scale-[0.98]';
           }
 
           return (
@@ -81,33 +82,22 @@ export function SlotGrid({
               type="button"
               disabled={disabled}
               onClick={() => onToggleHour(hour)}
-              className={`flex flex-col items-start justify-between rounded-2xl border p-3 text-left transition ${styleClass}`}
+              className={`flex flex-col justify-between rounded-lg border p-3 text-left transition-colors duration-150 ${btnClass}`}
             >
-              <div className="flex w-full items-center justify-between gap-1">
-                <span className="text-xs sm:text-sm font-bold tracking-tight">
-                  {formatHour(hour)}
-                </span>
-                {!disabled &&
-                  (isNight ? (
-                    <Moon className={`w-3.5 h-3.5 ${selected ? 'text-zinc-900' : 'text-indigo-300'}`} />
-                  ) : (
-                    <Sun className={`w-3.5 h-3.5 ${selected ? 'text-zinc-900' : 'text-amber-300'}`} />
-                  ))}
+              <div className="flex w-full items-center justify-between gap-2">
+                <span className="font-mono-num text-[13px] font-medium">{formatHour(hour)}</span>
+                <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} />
               </div>
-              <div className="mt-2 flex w-full items-center justify-between text-[11px]">
+              <div className="mt-2.5 flex w-full items-center justify-between text-xs">
                 <span
-                  className={
-                    selected
-                      ? 'font-bold text-zinc-950'
-                      : disabled
-                        ? ''
-                        : 'font-semibold text-emerald-300'
-                  }
+                  className={`font-mono-num ${
+                    selected ? 'font-medium text-[#111214]' : disabled ? '' : 'text-[#ededee]'
+                  }`}
                 >
-                  {statusText}
+                  {rightLabel}
                 </span>
                 {!disabled && (
-                  <span className={`text-[10px] ${selected ? 'text-zinc-900/80' : 'text-zinc-400'}`}>
+                  <span className={selected ? 'text-[#111214]/75' : 'text-[#7c7f87]'}>
                     {isNight ? 'Lights' : 'Day'}
                   </span>
                 )}

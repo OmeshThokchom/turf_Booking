@@ -27,8 +27,8 @@ export default function App() {
 
   if (!checked) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#07100c]">
-        <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
+      <div className="min-h-screen flex items-center justify-center bg-[#141415]">
+        <Loader2 className="w-5 h-5 animate-spin text-[#85858b]" strokeWidth={1.5} />
       </div>
     );
   }
@@ -45,7 +45,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#07100c] text-zinc-100 flex flex-col">
+    <div className="min-h-screen bg-[#141415] text-[#ededed] flex flex-col">
       <TopAppBar
         venue={venue}
         pendingCount={pendingCount}
@@ -54,10 +54,10 @@ export default function App() {
         onLogout={logout}
       />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-24">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6 pt-5 pb-24">
         {!venue ? (
           <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-7 h-7 animate-spin text-emerald-400" />
+            <Loader2 className="w-5 h-5 animate-spin text-[#85858b]" strokeWidth={1.5} />
           </div>
         ) : (
           <>

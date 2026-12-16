@@ -8,7 +8,7 @@ export async function initNativeChrome() {
   if (!Capacitor.isNativePlatform()) return;
   try {
     await StatusBar.setStyle({ style: Style.Dark });
-    await StatusBar.setBackgroundColor({ color: '#07100c' });
+    await StatusBar.setBackgroundColor({ color: '#141415' });
   } catch {
     // Ignore on unsupported devices
   }

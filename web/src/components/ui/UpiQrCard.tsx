@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, ExternalLink, QrCode } from 'lucide-react';
+import { Check, Copy, ArrowUpRight } from 'lucide-react';
 import { buildUpiPayUrl, formatINR } from '@shared';
 
 interface UpiQrCardProps {
@@ -22,7 +22,7 @@ export function UpiQrCard({ upiId, payeeName, amount, note, label }: UpiQrCardPr
     QRCode.toDataURL(upiUrl, {
       width: 240,
       margin: 2,
-      color: { dark: '#052e16', light: '#ffffff' },
+      color: { dark: '#111214', light: '#ffffff' },
     })
       .then((url) => {
         if (active) setQrDataUrl(url);
@@ -46,59 +46,63 @@ export function UpiQrCard({ upiId, payeeName, amount, note, label }: UpiQrCardPr
   };
 
   return (
-    <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/25 p-4">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
-          <QrCode className="w-4 h-4" />
-          <span>{label || 'Scan & Pay via UPI'}</span>
-        </div>
-        <span className="text-sm font-bold text-white bg-emerald-500/20 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+    <div className="rounded-xl border border-white/[0.08] bg-[#17181b] p-4">
+      <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+        <span className="text-xs font-medium text-[#a1a3a8]">
+          {label || 'Scan or pay via UPI'}
+        </span>
+        <span className="font-mono-num text-sm font-medium text-[#ededee]">
           {formatINR(amount)}
         </span>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-center gap-4">
-        <div className="bg-white p-2 rounded-xl shadow-lg shrink-0">
+      <div className="mt-4 flex flex-col sm:flex-row items-center gap-4">
+        <div className="bg-white p-2 rounded-lg shrink-0">
           {qrDataUrl ? (
             <img
               src={qrDataUrl}
-              alt="UPI Payment QR Code"
-              className="w-36 h-36 sm:w-32 sm:h-32 block rounded"
+              alt="UPI payment QR code"
+              className="w-32 h-32 block rounded"
             />
           ) : (
-            <div className="w-32 h-32 flex items-center justify-center text-zinc-500 text-xs">
-              Loading QR...
+            <div className="w-32 h-32 flex items-center justify-center text-[#7c7f87] text-xs">
+              Generating QR
             </div>
           )}
         </div>
 
-        <div className="flex-1 w-full space-y-2.5 text-center sm:text-left">
+        <div className="flex-1 w-full space-y-3 text-center sm:text-left">
           <div>
-            <p className="text-xs text-zinc-400">UPI ID</p>
+            <p className="text-xs text-[#7c7f87]">UPI ID</p>
             <div className="mt-1 flex items-center justify-center sm:justify-start gap-2">
-              <code className="text-sm font-semibold text-emerald-200 bg-black/40 px-2.5 py-1 rounded-lg border border-white/10 break-all">
+              <code className="font-mono-num text-xs text-[#ededee] bg-[#202226] px-2.5 py-1.5 rounded-md border border-white/[0.08] break-all">
                 {upiId}
               </code>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-200 transition cursor-pointer"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-md border border-white/[0.08] bg-[#202226] hover:bg-[#272a2f] text-[#a1a3a8] hover:text-[#ededee] transition-colors duration-150 cursor-pointer"
                 title="Copy UPI ID"
               >
-                {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                {copied ? (
+                  <Check className="w-4 h-4 text-[#2bb673]" strokeWidth={1.5} />
+                ) : (
+                  <Copy className="w-4 h-4" strokeWidth={1.5} />
+                )}
               </button>
             </div>
           </div>
 
           <a
             href={upiUrl}
-            className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-sm px-4 py-2.5 transition shadow-lg shadow-emerald-500/20"
+            className="inline-flex w-full sm:w-auto items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#202226] hover:bg-[#272a2f] text-[#ededee] font-medium text-xs px-3.5 h-9 transition-colors duration-150 btn-highlight"
           >
-            <span>Open GPay / PhonePe / Paytm</span>
-            <ExternalLink className="w-4 h-4" />
+            <span>Open UPI app</span>
+            <ArrowUpRight className="w-4 h-4 text-[#a1a3a8]" strokeWidth={1.5} />
           </a>
-          <p className="text-[11px] text-zinc-400 leading-relaxed">
-            Scan QR or tap above on mobile. Enter the UTR below or share your screenshot on WhatsApp.
+
+          <p className="text-xs text-[#7c7f87] leading-relaxed">
+            Pay with GPay, PhonePe, or Paytm, then enter the UTR below or share the screenshot on WhatsApp.
           </p>
         </div>
       </div>

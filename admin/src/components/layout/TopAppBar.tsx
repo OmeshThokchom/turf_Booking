@@ -12,18 +12,25 @@ interface TopAppBarProps {
 
 export function TopAppBar({ venue, pendingCount, loading, onRefresh, onLogout }: TopAppBarProps) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07100c]/95 backdrop-blur-xl safe-top">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 text-zinc-950 font-display font-bold text-xs shadow-md shadow-emerald-500/20">
-            {venue?.short_name || 'ILSA'}
-          </div>
-          <div className="leading-tight">
-            <h1 className="font-display text-sm font-bold text-white">
+    <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0f0f10]/95 backdrop-blur-md safe-top">
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span
+            aria-hidden="true"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-white/[0.12] bg-[#19191b] text-[#ededed]"
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" strokeWidth="1.25" />
+              <line x1="7" y1="2" x2="7" y2="12" stroke="currentColor" strokeWidth="1.25" />
+              <circle cx="7" cy="7" r="2" stroke="#2bb673" strokeWidth="1.25" />
+            </svg>
+          </span>
+          <div className="leading-tight truncate">
+            <h1 className="text-sm font-medium text-[#ededed] truncate">
               {venue?.name || 'ILSA Turf Admin'}
             </h1>
-            <p className="text-[11px] text-emerald-400">
-              {pendingCount > 0 ? `${pendingCount} pending verification` : 'Live Admin Console'}
+            <p className="text-xs text-[#85858b] font-mono-num">
+              {pendingCount > 0 ? `${pendingCount} pending review` : 'Operations'}
             </p>
           </div>
         </div>
@@ -35,20 +42,20 @@ export function TopAppBar({ venue, pendingCount, loading, onRefresh, onLogout }:
               hapticTap();
               onRefresh();
             }}
-            className="rounded-xl border border-white/10 bg-white/5 p-2 text-zinc-300 hover:bg-white/10 cursor-pointer"
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-white/[0.08] bg-[#19191b] hover:bg-[#232325] text-[#a1a1a6] hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
             title="Refresh"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-400' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} strokeWidth={1.5} />
           </button>
           <button
             type="button"
             onClick={() => {
               if (window.confirm('Sign out of ILSA Admin?')) onLogout();
             }}
-            className="rounded-xl border border-white/10 bg-white/5 p-2 text-zinc-400 hover:text-rose-300 cursor-pointer"
-            title="Sign Out"
+            className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-white/[0.08] bg-[#19191b] hover:bg-[#232325] text-[#85858b] hover:text-[#e5484d] transition-colors duration-150 cursor-pointer"
+            title="Sign out"
           >
-            <LogOut className="w-4 h-4" />
+            <LogOut className="w-4 h-4" strokeWidth={1.5} />
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
 import type { TrainingProgram } from '@shared';
 import {
   createTrainingProgram,
@@ -26,7 +26,7 @@ export function ProgramsManager({ initialPrograms, onSaved }: ProgramsManagerPro
       await updateTrainingProgram(prog);
       await onSaved(`Saved ${prog.title}`);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save program.');
+      alert(err instanceof Error ? err.message : 'Failed to save program');
     } finally {
       setSavingId(null);
     }
@@ -36,9 +36,9 @@ export function ProgramsManager({ initialPrograms, onSaved }: ProgramsManagerPro
     try {
       const created = await createTrainingProgram(drafts.length + 1);
       setDrafts((prev) => [...prev, created]);
-      await onSaved('Program added!');
+      await onSaved('Program added');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to add program.');
+      alert(err instanceof Error ? err.message : 'Failed to add program');
     }
   };
 
@@ -47,29 +47,25 @@ export function ProgramsManager({ initialPrograms, onSaved }: ProgramsManagerPro
     try {
       await deleteTrainingProgram(id);
       setDrafts((prev) => prev.filter((p) => p.id !== id));
-      await onSaved('Program removed.');
+      await onSaved('Program removed');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete program.');
+      alert(err instanceof Error ? err.message : 'Failed to delete program');
     }
   };
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-zinc-950/90 p-5 space-y-4">
+    <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-display font-bold text-white text-base">
-            Training & Fitness Programs
-          </h3>
-          <p className="text-xs text-zinc-400">
-            Displayed on the ILSA website with WhatsApp enquiry
-          </p>
+          <h3 className="text-base font-medium text-[#ededed]">Training and fitness programs</h3>
+          <p className="text-xs text-[#85858b] mt-0.5">Shown on the website with WhatsApp enquiry</p>
         </div>
         <button
           type="button"
           onClick={handleAdd}
-          className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300 cursor-pointer"
+          className="h-8 inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#232325] hover:bg-[#2b2b2e] px-3 text-xs font-medium text-[#ededed] transition-colors duration-150 cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
           <span>Add</span>
         </button>
       </div>
@@ -78,53 +74,51 @@ export function ProgramsManager({ initialPrograms, onSaved }: ProgramsManagerPro
         {drafts.map((prog, idx) => (
           <div
             key={prog.id}
-            className="rounded-2xl border border-white/10 bg-black/40 p-3.5 space-y-2.5"
+            className="rounded-lg border border-white/[0.08] bg-[#141415] p-4 space-y-2.5"
           >
             <div className="grid sm:grid-cols-2 gap-2">
               <input
                 type="text"
                 value={prog.title}
                 onChange={(e) => patchDraft(idx, { title: e.target.value })}
-                className="rounded-xl border border-white/15 bg-black/60 px-3 py-1.5 text-sm font-bold text-white"
+                className="h-9 rounded-lg border border-white/[0.1] bg-[#19191b] px-3 text-sm font-medium text-[#ededed]"
               />
               <input
                 type="text"
                 value={prog.price_label}
                 onChange={(e) => patchDraft(idx, { price_label: e.target.value })}
-                className="rounded-xl border border-white/15 bg-black/60 px-3 py-1.5 text-xs text-emerald-300"
+                className="h-9 rounded-lg border border-white/[0.1] bg-[#19191b] px-3 font-mono-num text-xs text-[#a1a1a6]"
               />
             </div>
             <input
               type="text"
               value={prog.schedule}
               onChange={(e) => patchDraft(idx, { schedule: e.target.value })}
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-1.5 text-xs text-zinc-200"
+              className="w-full h-9 rounded-lg border border-white/[0.1] bg-[#19191b] px-3 font-mono-num text-xs text-[#ededed]"
             />
             <textarea
               rows={2}
               value={prog.description}
               onChange={(e) => patchDraft(idx, { description: e.target.value })}
-              className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-1.5 text-xs text-zinc-300"
+              className="w-full rounded-lg border border-white/[0.1] bg-[#19191b] p-2.5 text-xs text-[#a1a1a6]"
             />
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between pt-1">
               <button
                 type="button"
                 onClick={() => handleDelete(prog.id)}
-                className="inline-flex items-center gap-1 text-xs text-rose-400 hover:text-rose-300 cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs text-[#85858b] hover:text-[#e5484d] transition-colors duration-150 cursor-pointer"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
                 <span>Delete</span>
               </button>
               <button
                 type="button"
                 disabled={savingId === prog.id}
                 onClick={() => handleSave(prog)}
-                className="inline-flex items-center gap-1 rounded-xl bg-white/10 hover:bg-white/20 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+                className="h-8 inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#232325] hover:bg-[#2b2b2e] px-3 text-xs font-medium text-[#ededed] transition-colors duration-150 cursor-pointer"
               >
-                {savingId === prog.id ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5" />
+                {savingId === prog.id && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
                 )}
                 <span>Save</span>
               </button>

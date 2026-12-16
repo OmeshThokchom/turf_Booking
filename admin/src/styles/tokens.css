@@ -1,23 +1,40 @@
 :root {
-  --admin-bg: #07100c;
-  --admin-surface: #0b1611;
-  --admin-border: rgba(255, 255, 255, 0.1);
+  /* Pure Graphite neutral ramp for long daily admin sessions */
+  --admin-deep: #0f0f10;
+  --admin-bg: #141415;
+  --admin-card: #19191b;
+  --admin-raised: #232325;
+  --admin-hairline: rgba(237, 237, 237, 0.08);
+  --admin-hairline-strong: rgba(237, 237, 237, 0.14);
+
+  --text-primary: #ededed;
+  --text-secondary: #a1a1a6;
+  --text-muted: #85858b;
+
+  --accent: #2bb673;
+  --semantic-positive: #4cc38a;
+  --semantic-amber: #d99b38;
+  --semantic-negative: #e5484d;
+
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
     background-color: var(--admin-bg);
-    color: #f4f4f5;
+    color: var(--text-primary);
     -webkit-tap-highlight-color: transparent;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  h1,
-  h2,
-  h3,
-  .font-display {
-    font-family: var(--font-display);
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    transition-timing-function: var(--ease-out-expo);
   }
 }

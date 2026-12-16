@@ -18,19 +18,17 @@ export function PitchSelector({ pitches, activePitchId, onSelect }: PitchSelecto
             key={pitch.id}
             type="button"
             onClick={() => onSelect(pitch.id)}
-            className={`text-left rounded-2xl border p-4 transition cursor-pointer ${
+            className={`text-left rounded-xl border p-4 transition-colors duration-150 cursor-pointer ${
               active
-                ? 'border-emerald-400 bg-emerald-500/15 shadow-lg shadow-emerald-500/10'
-                : 'border-white/10 bg-white/[0.03] hover:border-white/25'
+                ? 'border-[#2bb673]/60 bg-[#202226] btn-highlight'
+                : 'border-white/[0.08] bg-[#17181b] hover:bg-[#1c1e22]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <p className="font-display font-bold text-white">{pitch.name}</p>
-              <span className="rounded-full bg-black/40 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                {pitch.size_label}
-              </span>
+              <p className="text-sm font-medium text-[#ededee]">{pitch.name}</p>
+              <span className="text-xs text-[#7c7f87]">{pitch.size_label}</span>
             </div>
-            <p className="mt-1.5 text-xs text-zinc-400">
+            <p className="mt-2 font-mono-num text-xs text-[#a1a3a8]">
               Day {formatINR(pitch.day_price)}/hr · Night {formatINR(pitch.night_price)}/hr
             </p>
           </button>

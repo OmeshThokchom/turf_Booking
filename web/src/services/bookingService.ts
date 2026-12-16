@@ -30,13 +30,13 @@ const RECENT_STORAGE_KEY = 'ilsa_recent_bookings_v1';
 
 const ERROR_MESSAGES: Record<string, string> = {
   SLOT_ALREADY_TAKEN:
-    'Sorry! One of your selected slots was just booked by someone else. Please pick another slot.',
-  SLOT_IN_PAST: 'That time slot has already passed. Please select an upcoming hour.',
-  DATE_IN_PAST: 'Cannot book a past date.',
-  DATE_OUTSIDE_WINDOW: 'Selected date is beyond the allowed advance booking window.',
-  INVALID_PHONE: 'Please enter a valid 10-digit WhatsApp mobile number.',
-  NAME_REQUIRED: 'Please enter your name.',
-  CASH_BOOKING_DISABLED: 'Cash booking is currently disabled. Please pay via UPI.',
+    'One of the selected slots was just booked. Choose another open hour',
+  SLOT_IN_PAST: 'That time slot has already passed. Choose an upcoming hour',
+  DATE_IN_PAST: 'Past dates cannot be booked',
+  DATE_OUTSIDE_WINDOW: 'Selected date is outside the advance booking window',
+  INVALID_PHONE: 'Enter a valid 10-digit WhatsApp mobile number',
+  NAME_REQUIRED: 'Enter your name',
+  CASH_BOOKING_DISABLED: 'Cash booking is currently disabled. Pay via UPI instead',
 };
 
 export function mapBookingError(err: unknown): string {

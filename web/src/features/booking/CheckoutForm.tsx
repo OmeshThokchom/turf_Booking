@@ -1,4 +1,4 @@
-import { AlertCircle, Clock, Loader2, User, Wallet } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import {
   formatDisplayDate,
   formatHour,
@@ -55,43 +55,42 @@ export function CheckoutForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="lg:col-span-5 rounded-3xl border border-white/10 bg-zinc-950/90 p-5 sm:p-6 space-y-5 lg:sticky lg:top-20"
+      className="lg:col-span-5 rounded-2xl border border-white/[0.08] bg-[#17181b] p-5 sm:p-6 space-y-5 lg:sticky lg:top-20"
     >
-      <div className="flex items-center justify-between border-b border-white/10 pb-4">
+      <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
         <div>
-          <h3 className="font-display text-lg font-bold text-white">Booking Summary</h3>
-          <p className="text-xs text-zinc-400">Lock your slot instantly</p>
+          <h3 className="text-base font-medium text-[#ededee]">Booking summary</h3>
+          <p className="text-xs text-[#7c7f87] mt-0.5">Select up to 6 consecutive hours</p>
         </div>
         {durationHours > 0 && (
-          <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-3 py-1 text-xs font-bold text-emerald-300">
-            {durationHours} {durationHours === 1 ? 'Hour' : 'Hours'}
+          <span className="font-mono-num text-xs text-[#a1a3a8]">
+            {durationHours} {durationHours === 1 ? 'hr' : 'hrs'}
           </span>
         )}
       </div>
 
       {startHour === null ? (
-        <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-center">
-          <Clock className="w-7 h-7 text-emerald-400/70 mx-auto mb-2" />
-          <p className="text-sm font-semibold text-zinc-200">No time slot selected yet</p>
-          <p className="text-xs text-zinc-400 mt-1">
-            Tap an available green slot on the left to begin. Tap adjacent slots for 2+ hours.
+        <div className="rounded-lg border border-dashed border-white/[0.1] bg-[#141518] p-5 text-center">
+          <p className="text-sm text-[#a1a3a8]">No slot selected</p>
+          <p className="text-xs text-[#7c7f87] mt-1">
+            Choose an open hour on the schedule to calculate the total.
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/20 p-4 space-y-2 text-sm">
+        <div className="rounded-lg border border-white/[0.08] bg-[#141518] p-4 space-y-2 text-sm">
           <div className="flex justify-between">
-            <span className="text-zinc-400">Date</span>
-            <span className="font-semibold text-white">{formatDisplayDate(selectedDate)}</span>
+            <span className="text-[#7c7f87]">Date</span>
+            <span className="text-[#ededee]">{formatDisplayDate(selectedDate)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-zinc-400">Time</span>
-            <span className="font-semibold text-emerald-300">
+            <span className="text-[#7c7f87]">Kickoff</span>
+            <span className="font-mono-num text-[#ededee]">
               {formatSlotRange(startHour, durationHours)}
             </span>
           </div>
-          <div className="flex justify-between border-t border-white/10 pt-2 mt-2 text-base">
-            <span className="font-semibold text-white">Total Payable</span>
-            <span className="font-display font-bold text-emerald-300 text-lg">
+          <div className="flex justify-between border-t border-white/[0.08] pt-2.5 mt-2">
+            <span className="text-[#a1a3a8]">Total</span>
+            <span className="font-mono-num text-base font-medium text-[#ededee]">
               {formatINR(totalAmount)}
             </span>
           </div>
@@ -100,103 +99,91 @@ export function CheckoutForm({
 
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-            Player / Team Captain Name *
-          </label>
-          <div className="relative">
-            <User className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              required
-              placeholder="e.g. Sanatomba Singh"
-              value={customerName}
-              onChange={(e) => onNameChange(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-black/50 pl-10 pr-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
-            />
-          </div>
+          <label className="block text-xs text-[#a1a3a8] mb-1.5">Player or captain name</label>
+          <input
+            type="text"
+            required
+            placeholder="Sanatomba Singh"
+            value={customerName}
+            onChange={(e) => onNameChange(e.target.value)}
+            className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
+          />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-            WhatsApp Mobile Number *
-          </label>
+          <label className="block text-xs text-[#a1a3a8] mb-1.5">WhatsApp number</label>
           <div className="flex">
-            <span className="inline-flex items-center rounded-l-xl border border-r-0 border-white/15 bg-white/5 px-3 text-sm text-zinc-400">
+            <span className="inline-flex h-10 items-center rounded-l-lg border border-r-0 border-white/[0.1] bg-[#202226] px-3 font-mono-num text-xs text-[#a1a3a8]">
               +91
             </span>
             <input
               type="tel"
               required
               inputMode="numeric"
-              placeholder="10-digit WhatsApp number"
+              placeholder="9876543210"
               value={customerPhone}
               onChange={(e) => onPhoneChange(e.target.value)}
-              className="w-full rounded-r-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
+              className="w-full h-10 rounded-r-lg border border-white/[0.1] bg-[#111214] px-3 font-mono-num text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-            Notes (Optional)
-          </label>
+          <label className="block text-xs text-[#a1a3a8] mb-1.5">Notes (optional)</label>
           <input
             type="text"
-            placeholder="e.g. 7v7 friendly match, need bibs/football"
+            placeholder="7v7 match, extra bibs"
             value={customerNotes}
             onChange={(e) => onNotesChange(e.target.value)}
-            className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
+            className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
           />
         </div>
       </div>
 
       <div className="space-y-3">
-        <label className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-          <Wallet className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Payment Mode (Manual UPI or Cash)</span>
-        </label>
+        <p className="text-xs text-[#a1a3a8]">Payment method</p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {venue.allow_cash_booking && venue.advance_percent > 0 && (
             <button
               type="button"
               onClick={() => onPaymentMethodChange('upi_cash')}
-              className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+              className={`rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
                 paymentMethod === 'upi_cash'
-                  ? 'border-emerald-400 bg-emerald-500/15 text-white'
-                  : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25'
+                  ? 'border-[#2bb673]/70 bg-[#202226] text-[#ededee] btn-highlight'
+                  : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8] hover:border-white/[0.16]'
               }`}
             >
-              <p className="text-xs font-bold">UPI Advance</p>
-              <p className="text-[10px] text-zinc-400 mt-0.5">+ Cash at turf</p>
+              <p className="text-xs font-medium">UPI advance</p>
+              <p className="text-[11px] text-[#7c7f87] mt-0.5">+ cash at turf</p>
             </button>
           )}
 
           <button
             type="button"
             onClick={() => onPaymentMethodChange('upi')}
-            className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+            className={`rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
               paymentMethod === 'upi'
-                ? 'border-emerald-400 bg-emerald-500/15 text-white'
-                : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25'
+                ? 'border-[#2bb673]/70 bg-[#202226] text-[#ededee] btn-highlight'
+                : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8] hover:border-white/[0.16]'
             }`}
           >
-            <p className="text-xs font-bold">Full UPI</p>
-            <p className="text-[10px] text-zinc-400 mt-0.5">GPay / PhonePe</p>
+            <p className="text-xs font-medium">Full UPI</p>
+            <p className="text-[11px] text-[#7c7f87] mt-0.5">Direct transfer</p>
           </button>
 
           {venue.allow_cash_booking && (
             <button
               type="button"
               onClick={() => onPaymentMethodChange('cash')}
-              className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+              className={`rounded-lg border px-3 py-2.5 text-left transition-colors duration-150 cursor-pointer ${
                 paymentMethod === 'cash'
-                  ? 'border-emerald-400 bg-emerald-500/15 text-white'
-                  : 'border-white/10 bg-white/[0.03] text-zinc-300 hover:border-white/25'
+                  ? 'border-[#2bb673]/70 bg-[#202226] text-[#ededee] btn-highlight'
+                  : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8] hover:border-white/[0.16]'
               }`}
             >
-              <p className="text-xs font-bold">Cash at Turf</p>
-              <p className="text-[10px] text-zinc-400 mt-0.5">Pay on arrival</p>
+              <p className="text-xs font-medium">Cash at turf</p>
+              <p className="text-[11px] text-[#7c7f87] mt-0.5">Pay on arrival</p>
             </button>
           )}
         </div>
@@ -210,21 +197,21 @@ export function CheckoutForm({
               note={`ILSA ${selectedDate} ${startHour !== null ? formatHour(startHour) : ''}`}
               label={
                 paymentMethod === 'upi_cash'
-                  ? `Advance UPI (${venue.advance_percent}%) · Balance Cash at Turf`
-                  : 'Full UPI Payment'
+                  ? `UPI advance (${venue.advance_percent}%) · Balance in cash`
+                  : 'Full UPI payment'
               }
             />
 
             <div>
-              <label className="block text-xs font-medium text-zinc-400 mb-1">
-                UPI UTR / Transaction Ref (Optional — or share screenshot on WhatsApp)
+              <label className="block text-xs text-[#7c7f87] mb-1">
+                UPI UTR reference (optional)
               </label>
               <input
                 type="text"
-                placeholder="e.g. 435120987654"
+                placeholder="12-digit UTR"
                 value={upiUtr}
                 onChange={(e) => onUtrChange(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-emerald-400 focus:outline-none"
+                className="w-full h-9 rounded-lg border border-white/[0.1] bg-[#111214] px-3 font-mono-num text-xs text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
               />
             </div>
           </div>
@@ -232,8 +219,8 @@ export function CheckoutForm({
       </div>
 
       {errorMsg && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-950/40 p-3 text-xs text-rose-200">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+        <div className="flex items-start gap-2 rounded-lg border border-[#e5484d]/30 bg-[#e5484d]/10 p-3 text-xs text-[#f3a6a8]">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#e5484d]" strokeWidth={1.5} />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -241,25 +228,23 @@ export function CheckoutForm({
       <button
         type="submit"
         disabled={submitting || startHour === null}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-zinc-800 disabled:text-zinc-500 px-5 py-3.5 text-sm sm:text-base font-bold text-zinc-950 transition shadow-lg shadow-emerald-500/20 cursor-pointer disabled:cursor-not-allowed"
+        className="flex w-full h-11 items-center justify-center gap-2 rounded-lg bg-[#2bb673] hover:bg-[#34c780] disabled:bg-[#202226] disabled:text-[#6a6d75] px-5 text-sm font-medium text-[#111214] transition-colors duration-150 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
       >
         {submitting ? (
           <>
-            <Loader2 className="w-5 h-5 animate-spin" />
-            <span>Locking Your Slot...</span>
+            <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+            <span>Locking slot</span>
           </>
         ) : (
-          <span>
+          <span className="font-mono-num">
             {startHour === null
-              ? 'Select a Slot to Book'
-              : `Confirm Booking · ${formatINR(totalAmount)}`}
+              ? 'Select a slot to book'
+              : `Confirm booking · ${formatINR(totalAmount)}`}
           </span>
         )}
       </button>
 
-      <p className="text-[11px] text-zinc-500 text-center leading-relaxed">
-        {venue.cancellation_policy}
-      </p>
+      <p className="text-xs text-[#7c7f87] leading-relaxed">{venue.cancellation_policy}</p>
     </form>
   );
 }

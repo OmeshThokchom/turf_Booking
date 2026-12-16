@@ -1,15 +1,34 @@
-import { ShieldCheck } from 'lucide-react';
+import { formatHour, formatINR, type Pitch, type VenueSettings } from '@shared';
 
-export function TrustStrip() {
+interface TrustStripProps {
+  venue: VenueSettings;
+  pitches: Pitch[];
+}
+
+export function TrustStrip({ venue, pitches }: TrustStripProps) {
+  const minPrice = pitches.length
+    ? Math.min(...pitches.map((p) => Math.min(p.day_price, p.night_price)))
+    : 800;
+
+  const items = [
+    { label: 'Hours', value: `${formatHour(venue.open_hour)} – ${formatHour(venue.close_hour)}` },
+    { label: 'Floodlights', value: `From ${formatHour(venue.floodlight_start_hour)}` },
+    { label: 'Rates', value: `From ${formatINR(minPrice)} / hr` },
+    {
+      label: 'Payment',
+      value: venue.allow_cash_booking ? 'Direct UPI or Cash' : 'Direct UPI',
+    },
+  ];
+
   return (
-    <div className="border-y border-white/5 bg-white/[0.02]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center sm:justify-between gap-x-6 gap-y-2 px-4 py-2.5 text-xs text-zinc-400 sm:px-6">
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          Live Real-Time Slot Lock (Zero Double Booking)
-        </span>
-        <span>0% Gateway Fee · Direct UPI & Cash at Turf</span>
-        <span>Instant WhatsApp Confirmation</span>
+    <div className="border-y border-white/[0.08] bg-[#141518]">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-white/[0.08] px-6">
+        {items.map((item) => (
+          <div key={item.label} className="py-4 md:px-6 first:md:pl-0 last:md:pr-0">
+            <p className="text-xs text-[#7c7f87]">{item.label}</p>
+            <p className="mt-1 font-mono-num text-sm font-medium text-[#ededee]">{item.value}</p>
+          </div>
+        ))}
       </div>
     </div>
   );

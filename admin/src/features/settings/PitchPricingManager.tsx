@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, Plus, Save } from 'lucide-react';
+import { Loader2, Plus } from 'lucide-react';
 import type { Pitch } from '@shared';
 import { hapticTap } from '../../lib/native';
 import { createPitch, updatePitch } from '../../services/adminService';
@@ -25,7 +25,7 @@ export function PitchPricingManager({ initialPitches, onSaved }: PitchPricingMan
       await updatePitch(pitch);
       await onSaved(`Saved ${pitch.name}`);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to update pitch.');
+      alert(err instanceof Error ? err.message : 'Failed to update pitch');
     } finally {
       setSavingId(null);
     }
@@ -36,83 +36,81 @@ export function PitchPricingManager({ initialPitches, onSaved }: PitchPricingMan
     try {
       const created = await createPitch(drafts.length + 1);
       setDrafts((prev) => [...prev, created]);
-      await onSaved('New pitch added!');
+      await onSaved('Pitch added');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to add pitch.');
+      alert(err instanceof Error ? err.message : 'Failed to add pitch');
     } finally {
       setAdding(false);
     }
   };
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-zinc-950/90 p-5 space-y-4">
+    <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-display font-bold text-white text-base">Pitches & Hourly Rates</h3>
-          <p className="text-xs text-zinc-400">
-            Edit day, floodlight night, and weekend rates (₹/hr)
-          </p>
+          <h3 className="text-base font-medium text-[#ededed]">Pitches and hourly rates</h3>
+          <p className="text-xs text-[#85858b] mt-0.5">Day, floodlight night, and weekend rates in ₹</p>
         </div>
         <button
           type="button"
           disabled={adding}
           onClick={handleAdd}
-          className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300 cursor-pointer"
+          className="h-8 inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-[#232325] hover:bg-[#2b2b2e] px-3 text-xs font-medium text-[#ededed] transition-colors duration-150 cursor-pointer"
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add Pitch</span>
+          <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
+          <span>Add pitch</span>
         </button>
       </div>
 
-      <div className="space-y-4">
+      <div className="space-y-3">
         {drafts.map((pitch, idx) => (
           <div
             key={pitch.id}
-            className="rounded-2xl border border-white/10 bg-black/40 p-4 space-y-3"
+            className="rounded-lg border border-white/[0.08] bg-[#141415] p-4 space-y-3"
           >
             <div className="grid grid-cols-2 gap-2.5">
               <input
                 type="text"
                 value={pitch.name}
                 onChange={(e) => patchDraft(idx, { name: e.target.value })}
-                className="rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-sm font-bold text-white"
+                className="h-9 rounded-lg border border-white/[0.1] bg-[#19191b] px-3 text-sm font-medium text-[#ededed]"
               />
               <input
                 type="text"
                 value={pitch.size_label}
                 onChange={(e) => patchDraft(idx, { size_label: e.target.value })}
-                className="rounded-xl border border-white/15 bg-black/60 px-3 py-2 text-xs text-zinc-200"
+                className="h-9 rounded-lg border border-white/[0.1] bg-[#19191b] px-3 text-xs text-[#a1a1a6]"
               />
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
               {(
                 [
-                  { key: 'day_price', label: 'Weekday Day ₹' },
-                  { key: 'night_price', label: 'Weekday Night ₹' },
-                  { key: 'weekend_day_price', label: 'Weekend Day ₹' },
-                  { key: 'weekend_night_price', label: 'Weekend Night ₹' },
+                  { key: 'day_price', label: 'Weekday day ₹' },
+                  { key: 'night_price', label: 'Weekday night ₹' },
+                  { key: 'weekend_day_price', label: 'Weekend day ₹' },
+                  { key: 'weekend_night_price', label: 'Weekend night ₹' },
                 ] as const
               ).map((field) => (
                 <div key={field.key}>
-                  <label className="block text-[10px] text-zinc-400 mb-1">{field.label}</label>
+                  <label className="block text-[11px] text-[#85858b] mb-1">{field.label}</label>
                   <input
                     type="number"
                     value={pitch[field.key]}
                     onChange={(e) => patchDraft(idx, { [field.key]: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-white/15 bg-black/60 px-2.5 py-1.5 text-sm font-semibold text-white"
+                    className="w-full h-9 rounded-lg border border-white/[0.1] bg-[#19191b] px-2.5 font-mono-num text-sm text-[#ededed]"
                   />
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center justify-between">
-              <label className="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+            <div className="flex items-center justify-between pt-1">
+              <label className="inline-flex items-center gap-2 text-xs text-[#a1a1a6] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={pitch.is_active}
                   onChange={(e) => patchDraft(idx, { is_active: e.target.checked })}
-                  className="accent-emerald-500 w-4 h-4"
+                  className="accent-[#2bb673] w-4 h-4"
                 />
                 <span>Visible on website</span>
               </label>
@@ -121,14 +119,12 @@ export function PitchPricingManager({ initialPitches, onSaved }: PitchPricingMan
                 type="button"
                 disabled={savingId === pitch.id}
                 onClick={() => handleSave(pitch)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 px-3.5 py-1.5 text-xs font-bold text-zinc-950 cursor-pointer"
+                className="h-8 inline-flex items-center gap-1.5 rounded-lg bg-[#ededed] hover:bg-white px-3.5 text-xs font-medium text-[#141415] transition-colors duration-150 cursor-pointer"
               >
-                {savingId === pitch.id ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Save className="w-3.5 h-3.5" />
+                {savingId === pitch.id && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />
                 )}
-                <span>Save Pitch</span>
+                <span>Save pitch</span>
               </button>
             </div>
           </div>

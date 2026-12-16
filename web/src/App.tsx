@@ -27,15 +27,15 @@ export default function App() {
 
   if (loading) return <LoadingScreen />;
   if (error || !venue) {
-    return <ErrorScreen error={error || 'Venue settings not found.'} onRetry={refresh} />;
+    return <ErrorScreen error={error || 'Venue settings not found'} onRetry={refresh} />;
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-[#111214] text-[#ededee]">
       <Navbar venue={venue} onOpenTrack={() => setTrackOpen(true)} />
       <main className="flex-1">
-        <HeroSection venue={venue} pitches={pitches} />
-        <TrustStrip />
+        <HeroSection venue={venue} />
+        <TrustStrip venue={venue} pitches={pitches} />
         <BookingSection
           venue={venue}
           pitches={pitches}

@@ -1,19 +1,26 @@
 import type { BookingStatus } from '@shared';
 
-const STATUS_STYLE: Record<BookingStatus, string> = {
-  pending: 'bg-amber-500/20 text-amber-300 border-amber-400/35',
-  confirmed: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35',
-  completed: 'bg-sky-500/20 text-sky-300 border-sky-400/35',
-  cancelled: 'bg-rose-500/20 text-rose-300 border-rose-400/35',
-  no_show: 'bg-zinc-700/80 text-zinc-300 border-zinc-600',
+const STATUS_DOT: Record<BookingStatus, string> = {
+  pending: 'bg-[#d99b38]',
+  confirmed: 'bg-[#2bb673]',
+  completed: 'bg-[#a1a1a6]',
+  cancelled: 'bg-[#e5484d]',
+  no_show: 'bg-[#85858b]',
+};
+
+const STATUS_LABEL: Record<BookingStatus, string> = {
+  pending: 'Pending',
+  confirmed: 'Confirmed',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+  no_show: 'No show',
 };
 
 export function StatusBadge({ status }: { status: BookingStatus }) {
   return (
-    <span
-      className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${STATUS_STYLE[status]}`}
-    >
-      {status.replace('_', ' ')}
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#232325] px-2 py-0.5 text-[11px] font-medium text-[#ededed]">
+      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[status]}`} />
+      <span>{STATUS_LABEL[status]}</span>
     </span>
   );
 }
