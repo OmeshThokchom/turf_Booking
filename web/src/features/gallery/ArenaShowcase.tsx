@@ -45,7 +45,7 @@ export function ArenaShowcase({ venue }: { venue: VenueSettings }) {
   const current = slides.find((s) => s.id === activeId) ?? slides[0];
 
   return (
-    <section className="border-t border-white/[0.08] bg-[#0e0f11]">
+    <section id="arena" className="border-t border-white/[0.08] bg-[#0e0f11]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 sm:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>

@@ -265,7 +265,7 @@ export function BookingSection({
           />
         </div>
 
-        <div id="checkout-panel" className="lg:col-span-5 min-w-0 lg:sticky lg:top-20">
+        <div id="checkout-panel" className="lg:col-span-5 min-w-0 lg:sticky lg:top-16">
           <CheckoutForm
             venue={venue}
             selectedDate={selectedDate}

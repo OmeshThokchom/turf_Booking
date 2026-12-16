@@ -25,7 +25,7 @@ export function SettingsTab({ venue, pitches, programs, onRefresh }: SettingsTab
   return (
     <div className="space-y-5 pb-6">
       {savedToast && (
-        <div className="sticky top-16 z-30 flex items-center justify-center gap-2 rounded-lg border border-white/[0.12] bg-[#232325] px-4 py-2.5 text-xs font-medium text-[#ededed]">
+        <div className="sticky top-14 z-30 flex items-center justify-center gap-2 rounded-lg border border-white/[0.12] bg-[#232325] px-4 py-2.5 text-xs font-medium text-[#ededed]">
           <Check className="w-4 h-4 text-[#2bb673]" strokeWidth={1.5} />
           <span>{savedToast}</span>
         </div>

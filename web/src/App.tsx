@@ -63,7 +63,7 @@ export default function App() {
         <TrainingSection venue={venue} programs={programs} />
         <LocationSection venue={venue} />
       </main>
-      <Footer venue={venue} />
+      <Footer venue={venue} onOpenTrack={() => setTrackOpen(true)} />
       <MobileBottomNav onOpenTrack={() => setTrackOpen(true)} />
 
       <TrackBookingModal
