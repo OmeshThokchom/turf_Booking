@@ -1,0 +1,19 @@
+{
+  "name": "ilsa-turf-booking",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "shared",
+    "web",
+    "admin"
+  ],
+  "scripts": {
+    "dev:web": "npm --workspace=web run dev",
+    "dev:admin": "npm --workspace=admin run dev",
+    "build:web": "npm --workspace=web run build",
+    "build:admin": "npm --workspace=admin run build",
+    "build": "npm run build:web && npm run build:admin",
+    "cap:sync": "npm run build:admin && npm --workspace=admin run cap:sync",
+    "cap:open": "npm --workspace=admin run cap:open"
+  }
+}
