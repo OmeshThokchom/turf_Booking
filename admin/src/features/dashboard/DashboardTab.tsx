@@ -5,10 +5,13 @@ import {
   buildAdminConfirmWhatsAppMessage,
   buildWhatsAppUrl,
   formatDisplayDate,
+  formatDurationLabel,
   formatHour,
   formatINR,
+  formatMinuteRange,
   formatShortDay,
-  formatSlotRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
   getIstNow,
   type Booking,
   type Pitch,
@@ -61,15 +64,16 @@ export function DashboardTab({
   const todayStats = useMemo(() => {
     let collected = 0;
     let bookedTotal = 0;
-    let bookedHours = 0;
+    let bookedMinutes = 0;
     for (const b of todayBookings) {
       collected += b.paid_amount;
       bookedTotal += b.total_amount;
-      bookedHours += b.duration_hours;
+      bookedMinutes += getBookingDurationMinutes(b);
     }
+    const bookedHours = Number((bookedMinutes / 60).toFixed(1));
     const activePitchCount = Math.max(1, pitches.filter((p) => p.is_active).length);
-    const totalDailySlots = Math.max(1, (venue.close_hour - venue.open_hour) * activePitchCount);
-    const occupancyPct = Math.min(100, Math.round((bookedHours / totalDailySlots) * 100));
+    const totalDailyHours = Math.max(1, (venue.close_hour - venue.open_hour) * activePitchCount);
+    const occupancyPct = Math.min(100, Math.round((bookedHours / totalDailyHours) * 100));
 
     return {
       collected,
@@ -77,7 +81,7 @@ export function DashboardTab({
       bookedHours,
       count: todayBookings.length,
       occupancyPct,
-      totalDailySlots,
+      totalDailyHours,
     };
   }, [todayBookings, pitches, venue.close_hour, venue.open_hour]);
 
@@ -86,21 +90,23 @@ export function DashboardTab({
       .filter(
         (b) =>
           b.booking_date > istNow.dateStr ||
-          (b.booking_date === istNow.dateStr && b.start_hour + b.duration_hours > istNow.hour)
+          (b.booking_date === istNow.dateStr &&
+            getBookingStartMinute(b) + getBookingDurationMinutes(b) > istNow.totalMinutes)
       )
       .sort((a, b) => {
         if (a.booking_date !== b.booking_date) return a.booking_date.localeCompare(b.booking_date);
-        return a.start_hour - b.start_hour;
+        return getBookingStartMinute(a) - getBookingStartMinute(b);
       });
     return upcoming[0] ?? null;
-  }, [activeBookings, istNow.dateStr, istNow.hour]);
+  }, [activeBookings, istNow.dateStr, istNow.totalMinutes]);
 
   const last7Days = useMemo(() => {
     const days = Array.from({ length: 7 }, (_, i) => addDaysToDateStr(istNow.dateStr, i - 6));
     const counts = days.map((dateStr) => {
-      const hours = activeBookings
+      const mins = activeBookings
         .filter((b) => b.booking_date === dateStr)
-        .reduce((acc, b) => acc + b.duration_hours, 0);
+        .reduce((acc, b) => acc + getBookingDurationMinutes(b), 0);
+      const hours = Number((mins / 60).toFixed(1));
       const { weekday, day } = formatShortDay(dateStr);
       return { dateStr, label: weekday.slice(0, 2), day, hours, isToday: dateStr === istNow.dateStr };
     });
@@ -221,7 +227,7 @@ export function DashboardTab({
             {todayStats.occupancyPct}%
           </p>
           <p className="mt-1 font-mono-num text-xs text-[#85858b]">
-            {todayStats.bookedHours} / {todayStats.totalDailySlots} slots
+            {todayStats.bookedHours} / {todayStats.totalDailyHours} hrs
           </p>
         </button>
       </div>
@@ -244,10 +250,18 @@ export function DashboardTab({
           ) : (
             <>
               <div>
-                <p className="text-base font-medium text-[#ededed]">{nextKickoff.customer_name}</p>
+                <p className="text-base font-medium text-[#ededed]">
+                  {nextKickoff.team_name?.trim()
+                    ? `${nextKickoff.team_name.trim()} · ${nextKickoff.customer_name}`
+                    : nextKickoff.customer_name}
+                </p>
                 <p className="font-mono-num text-sm text-[#2bb673] mt-1">
                   {formatDisplayDate(nextKickoff.booking_date)} ·{' '}
-                  {formatSlotRange(nextKickoff.start_hour, nextKickoff.duration_hours)}
+                  {formatMinuteRange(
+                    getBookingStartMinute(nextKickoff),
+                    getBookingDurationMinutes(nextKickoff)
+                  )}{' '}
+                  ({formatDurationLabel(getBookingDurationMinutes(nextKickoff))})
                 </p>
                 <p className="text-xs text-[#85858b] mt-1">
                   {nextKickoff.pitches?.name || pitchNameMap.get(nextKickoff.pitch_id) || 'Main Turf'}{' '}
@@ -296,7 +310,7 @@ export function DashboardTab({
           <div className="flex items-center justify-between mb-4">
             <p className="text-xs font-medium text-[#a1a1a6]">Booked hours (7 days)</p>
             <span className="font-mono-num text-xs text-[#85858b]">
-              {last7Days.counts.reduce((acc, d) => acc + d.hours, 0)} hrs
+              {Number(last7Days.counts.reduce((acc, d) => acc + d.hours, 0).toFixed(1))} hrs
             </span>
           </div>
 
@@ -354,10 +368,15 @@ export function DashboardTab({
                 className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-[#ededed] truncate">{b.customer_name}</p>
+                  <p className="text-sm font-medium text-[#ededed] truncate">
+                    {b.team_name?.trim()
+                      ? `${b.team_name.trim()} · ${b.customer_name}`
+                      : b.customer_name}
+                  </p>
                   <p className="font-mono-num text-xs text-[#85858b]">
                     {formatDisplayDate(b.booking_date)} ·{' '}
-                    {formatSlotRange(b.start_hour, b.duration_hours)} · {formatINR(b.total_amount)}
+                    {formatMinuteRange(getBookingStartMinute(b), getBookingDurationMinutes(b))} ·{' '}
+                    {formatINR(b.total_amount)}
                   </p>
                 </div>
                 <button

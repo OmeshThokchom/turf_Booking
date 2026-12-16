@@ -61,6 +61,7 @@ export interface SlotReservation {
   pitch_id: string;
   slot_date: string; // YYYY-MM-DD
   slot_hour: number;
+  slot_minute: number; // minutes from midnight in 30-min increments (e.g. 360 = 6:00 AM, 390 = 6:30 AM)
   reservation_type: ReservationType;
   booking_id: string | null;
   block_reason: string | null;
@@ -73,6 +74,9 @@ export interface Booking {
   booking_date: string; // YYYY-MM-DD
   start_hour: number;
   duration_hours: number;
+  start_minute: number;
+  duration_minutes: number;
+  team_name: string;
   customer_name: string;
   customer_phone: string;
   customer_notes: string;
@@ -97,6 +101,9 @@ export interface PublicBookingReceipt {
   booking_date: string;
   start_hour: number;
   duration_hours: number;
+  start_minute: number;
+  duration_minutes: number;
+  team_name: string;
   total_amount: number;
   status: BookingStatus;
   payment_method: PaymentMethod;
@@ -108,6 +115,9 @@ export interface LookupBookingResult {
   booking_date: string;
   start_hour: number;
   duration_hours: number;
+  start_minute: number;
+  duration_minutes: number;
+  team_name: string;
   customer_name: string;
   total_amount: number;
   paid_amount: number;

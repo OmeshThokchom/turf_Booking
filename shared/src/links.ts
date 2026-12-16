@@ -1,5 +1,12 @@
 import type { Booking, PaymentMethod, VenueSettings } from './types';
-import { formatDisplayDate, formatINR, formatSlotRange } from './date';
+import {
+  formatDisplayDate,
+  formatDurationLabel,
+  formatINR,
+  formatMinuteRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
+} from './date';
 
 export function sanitizeWhatsAppNumber(raw: string): string {
   const digits = raw.replace(/\D/g, '');
@@ -47,8 +54,9 @@ export function buildCustomerToTurfWhatsAppMessage(params: {
   bookingCode: string;
   pitchName: string;
   bookingDate: string;
-  startHour: number;
-  durationHours: number;
+  startMinute: number;
+  durationMinutes: number;
+  teamName?: string;
   customerName: string;
   customerPhone: string;
   totalAmount: number;
@@ -56,16 +64,21 @@ export function buildCustomerToTurfWhatsAppMessage(params: {
   upiUtr?: string;
 }): string {
   const lines = [
-    `Hello ${params.venue.short_name}! I just booked a turf slot:`,
+    `Hello ${params.venue.short_name}, I just booked a turf slot:`,
     ``,
     `*Booking ID:* ${params.bookingCode}`,
     `*Pitch:* ${params.pitchName}`,
     `*Date:* ${formatDisplayDate(params.bookingDate)}`,
-    `*Time:* ${formatSlotRange(params.startHour, params.durationHours)} (${params.durationHours} hr)`,
-    `*Player:* ${params.customerName} (${params.customerPhone})`,
-    `*Total:* ${formatINR(params.totalAmount)}`,
-    `*Payment:* ${formatPaymentMethodLabel(params.paymentMethod)}`,
+    `*Time:* ${formatMinuteRange(params.startMinute, params.durationMinutes)} (${formatDurationLabel(params.durationMinutes)})`,
   ];
+  if (params.teamName?.trim()) {
+    lines.push(`*Team:* ${params.teamName.trim()}`);
+  }
+  lines.push(
+    `*Contact:* ${params.customerName} (${params.customerPhone})`,
+    `*Total:* ${formatINR(params.totalAmount)}`,
+    `*Payment:* ${formatPaymentMethodLabel(params.paymentMethod)}`
+  );
   if (params.upiUtr?.trim()) {
     lines.push(`*UPI UTR:* ${params.upiUtr.trim()}`);
   }
@@ -73,7 +86,7 @@ export function buildCustomerToTurfWhatsAppMessage(params: {
   if (params.paymentMethod === 'cash') {
     lines.push(`Please confirm my booking. I will pay in cash at the turf.`);
   } else {
-    lines.push(`Sharing my UPI payment screenshot here for quick verification!`);
+    lines.push(`Sharing my UPI payment screenshot here for quick verification.`);
   }
   return lines.join('\n');
 }
@@ -87,22 +100,29 @@ export function buildAdminConfirmWhatsAppMessage(
   pitchName: string
 ): string {
   const balance = Math.max(0, booking.total_amount - booking.paid_amount);
+  const startMinute = getBookingStartMinute(booking);
+  const durationMinutes = getBookingDurationMinutes(booking);
   const lines = [
     `*Booking Confirmed — ${venue.name}*`,
     ``,
     `*Booking ID:* ${booking.booking_code}`,
-    `*Player:* ${booking.customer_name}`,
+  ];
+  if (booking.team_name?.trim()) {
+    lines.push(`*Team:* ${booking.team_name.trim()}`);
+  }
+  lines.push(
+    `*Contact:* ${booking.customer_name}`,
     `*Pitch:* ${pitchName}`,
     `*Date:* ${formatDisplayDate(booking.booking_date)}`,
-    `*Time:* ${formatSlotRange(booking.start_hour, booking.duration_hours)}`,
+    `*Time:* ${formatMinuteRange(startMinute, durationMinutes)} (${formatDurationLabel(durationMinutes)})`,
     `*Total:* ${formatINR(booking.total_amount)}`,
     `*Paid:* ${formatINR(booking.paid_amount)} | *Balance Due:* ${formatINR(balance)}`,
     ``,
     `*Location:* ${venue.address}`,
     `*Maps:* ${venue.maps_url}`,
     ``,
-    `Please arrive 10 mins before kickoff. See you on the pitch!`,
-  ];
+    `Please arrive 10 mins before kickoff. See you on the pitch.`
+  );
   return lines.join('\n');
 }
 
@@ -115,14 +135,17 @@ export function buildAdminReminderWhatsAppMessage(
   pitchName: string
 ): string {
   const balance = Math.max(0, booking.total_amount - booking.paid_amount);
+  const startMinute = getBookingStartMinute(booking);
+  const durationMinutes = getBookingDurationMinutes(booking);
+  const teamLabel = booking.team_name?.trim() ? ` (${booking.team_name.trim()})` : '';
   const lines = [
     `*Match Reminder — ${venue.name}*`,
     ``,
-    `Hi ${booking.customer_name}, reminder for your upcoming turf slot:`,
+    `Hi ${booking.customer_name}${teamLabel}, reminder for your upcoming turf slot:`,
     `*Booking ID:* ${booking.booking_code}`,
     `*Pitch:* ${pitchName}`,
     `*Date:* ${formatDisplayDate(booking.booking_date)}`,
-    `*Time:* ${formatSlotRange(booking.start_hour, booking.duration_hours)}`,
+    `*Time:* ${formatMinuteRange(startMinute, durationMinutes)} (${formatDurationLabel(durationMinutes)})`,
   ];
   if (balance > 0) {
     lines.push(`*Pending Balance:* ${formatINR(balance)} (UPI: ${venue.upi_id} or Cash at Turf)`);

@@ -1,9 +1,12 @@
 import { ArrowUpRight, Check, Loader2, Phone } from 'lucide-react';
 import {
   formatDisplayDate,
+  formatDurationLabel,
   formatINR,
+  formatMinuteRange,
   formatPaymentMethodLabel,
-  formatSlotRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
   type Booking,
   type BookingStatus,
 } from '@shared';
@@ -29,21 +32,28 @@ export function BookingCard({
   onWhatsAppReminder,
 }: BookingCardProps) {
   const balance = Math.max(0, b.total_amount - b.paid_amount);
+  const startMinute = getBookingStartMinute(b);
+  const durationMinutes = getBookingDurationMinutes(b);
 
   return (
     <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-4 space-y-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
+            {b.team_name?.trim() && (
+              <span className="text-sm font-medium text-[#2bb673]">{b.team_name.trim()}</span>
+            )}
             <span className="text-sm font-medium text-[#ededed]">{b.customer_name}</span>
             <StatusBadge status={b.status} />
             <span className="text-xs text-[#85858b]">{b.source.replace('_', ' ')}</span>
           </div>
           <p className="font-mono-num text-xs text-[#ededed] mt-1">
-            {formatDisplayDate(b.booking_date)} · {formatSlotRange(b.start_hour, b.duration_hours)}
+            {formatDisplayDate(b.booking_date)} · {formatMinuteRange(startMinute, durationMinutes)}{' '}
+            <span className="text-[#85858b]">({formatDurationLabel(durationMinutes)})</span>
           </p>
           <p className="text-xs text-[#85858b] mt-0.5">
-            {pitchName} · <span className="font-mono-num text-[#a1a1a6]">{b.booking_code}</span>
+            {pitchName} · <span className="font-mono-num text-[#a1a1a6]">{b.booking_code}</span> ·{' '}
+            <span className="font-mono-num text-[#a1a1a6]">{b.customer_phone}</span>
           </p>
         </div>
 

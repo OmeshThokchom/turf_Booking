@@ -29,6 +29,29 @@ export function calculateRangeTotal(
   return total;
 }
 
+export function getHalfHourPrice(
+  pitch: Pick<Pitch, 'day_price' | 'night_price' | 'weekend_day_price' | 'weekend_night_price'>,
+  dateStr: string,
+  slotMinute: number,
+  floodlightStartHour: number
+): number {
+  return getHourlyPrice(pitch, dateStr, Math.floor(slotMinute / 60), floodlightStartHour) / 2;
+}
+
+export function calculateMinuteRangeTotal(
+  pitch: Pick<Pitch, 'day_price' | 'night_price' | 'weekend_day_price' | 'weekend_night_price'>,
+  dateStr: string,
+  startMinute: number,
+  durationMinutes: number,
+  floodlightStartHour: number
+): number {
+  let total = 0;
+  for (let m = startMinute; m < startMinute + durationMinutes; m += 30) {
+    total += getHalfHourPrice(pitch, dateStr, m, floodlightStartHour);
+  }
+  return Math.round(total);
+}
+
 export function calculateSuggestedAdvance(totalAmount: number, settings: Pick<VenueSettings, 'advance_percent'>): number {
   if (settings.advance_percent <= 0) return 0;
   const raw = (totalAmount * settings.advance_percent) / 100;

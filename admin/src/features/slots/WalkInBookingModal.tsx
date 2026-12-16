@@ -1,26 +1,30 @@
 import { useMemo, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import {
-  calculateRangeTotal,
+  calculateMinuteRangeTotal,
   formatDisplayDate,
-  formatHour,
+  formatDurationLabel,
   formatINR,
-  getHourlyPrice,
+  formatMinuteOfDay,
+  formatMinuteRange,
   type BookingSource,
   type PaymentMethod,
   type Pitch,
   type VenueSettings,
 } from '@shared';
 
+const DURATION_OPTIONS = [30, 60, 90, 120, 150, 180, 210, 240, 300, 360];
+
 interface WalkInBookingModalProps {
   venue: VenueSettings;
   pitch: Pitch;
   bookingDate: string;
-  startHour: number;
+  startMinute: number;
   saving: boolean;
   onClose: () => void;
   onSubmit: (payload: {
-    durationHours: number;
+    durationMinutes: number;
+    teamName: string;
     customerName: string;
     customerPhone: string;
     paymentMethod: PaymentMethod;
@@ -35,14 +39,23 @@ export function WalkInBookingModal({
   venue,
   pitch,
   bookingDate,
-  startHour,
+  startMinute,
   saving,
   onClose,
   onSubmit,
 }: WalkInBookingModalProps) {
-  const initialPrice = getHourlyPrice(pitch, bookingDate, startHour, venue.floodlight_start_hour);
+  const closeMinute = venue.close_hour * 60;
+  const defaultDuration = startMinute + 60 <= closeMinute ? 60 : 30;
+  const initialPrice = calculateMinuteRangeTotal(
+    pitch,
+    bookingDate,
+    startMinute,
+    defaultDuration,
+    venue.floodlight_start_hour
+  );
 
-  const [duration, setDuration] = useState(1);
+  const [durationMinutes, setDurationMinutes] = useState(defaultDuration);
+  const [teamName, setTeamName] = useState('');
   const [custName, setCustName] = useState('');
   const [custPhone, setCustPhone] = useState('');
   const [payMethod, setPayMethod] = useState<PaymentMethod>('cash');
@@ -51,14 +64,22 @@ export function WalkInBookingModal({
   const [notes, setNotes] = useState('');
 
   const totalAmount = useMemo(
-    () => calculateRangeTotal(pitch, bookingDate, startHour, duration, venue.floodlight_start_hour),
-    [pitch, bookingDate, startHour, duration, venue.floodlight_start_hour]
+    () =>
+      calculateMinuteRangeTotal(
+        pitch,
+        bookingDate,
+        startMinute,
+        durationMinutes,
+        venue.floodlight_start_hour
+      ),
+    [pitch, bookingDate, startMinute, durationMinutes, venue.floodlight_start_hour]
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await onSubmit({
-      durationHours: duration,
+      durationMinutes,
+      teamName,
       customerName: custName,
       customerPhone: custPhone,
       paymentMethod: payMethod,
@@ -79,7 +100,8 @@ export function WalkInBookingModal({
           <div>
             <h3 className="text-base font-medium text-[#ededed]">Walk-in booking</h3>
             <p className="font-mono-num text-xs text-[#a1a1a6] mt-0.5">
-              {pitch.name} · {formatDisplayDate(bookingDate)} · {formatHour(startHour)}
+              {pitch.name} · {formatDisplayDate(bookingDate)} ·{' '}
+              {formatMinuteRange(startMinute, durationMinutes)}
             </p>
           </div>
           <button
@@ -95,24 +117,24 @@ export function WalkInBookingModal({
           <div>
             <label className="block text-xs text-[#a1a1a6] mb-1.5">Duration</label>
             <select
-              value={duration}
+              value={durationMinutes}
               onChange={(e) => {
                 const dur = Number(e.target.value);
-                setDuration(dur);
-                const tot = calculateRangeTotal(
+                setDurationMinutes(dur);
+                const tot = calculateMinuteRangeTotal(
                   pitch,
                   bookingDate,
-                  startHour,
+                  startMinute,
                   dur,
                   venue.floodlight_start_hour
                 );
                 setPaidAmt(String(tot));
               }}
-              className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-3 text-sm text-[#ededed]"
+              className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-2.5 font-mono-num text-xs text-[#ededed]"
             >
-              {[1, 2, 3, 4].map((d) => (
-                <option key={d} value={d} disabled={startHour + d > venue.close_hour}>
-                  {d} {d === 1 ? 'hour' : 'hours'}
+              {DURATION_OPTIONS.map((d) => (
+                <option key={d} value={d} disabled={startMinute + d > closeMinute}>
+                  {formatDurationLabel(d)} (till {formatMinuteOfDay(startMinute + d)})
                 </option>
               ))}
             </select>
@@ -132,11 +154,22 @@ export function WalkInBookingModal({
         </div>
 
         <div>
-          <label className="block text-xs text-[#a1a1a6] mb-1.5">Player name</label>
+          <label className="block text-xs text-[#a1a1a6] mb-1.5">Team or club name</label>
+          <input
+            type="text"
+            placeholder="Mayang Imphal FC (optional)"
+            value={teamName}
+            onChange={(e) => setTeamName(e.target.value)}
+            className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-3 text-sm text-[#ededed] focus:border-white/[0.28] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs text-[#a1a1a6] mb-1.5">Captain / contact name</label>
           <input
             type="text"
             required
-            placeholder="Player or team name"
+            placeholder="Player or captain name"
             value={custName}
             onChange={(e) => setCustName(e.target.value)}
             className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-3 text-sm text-[#ededed] focus:border-white/[0.28] focus:outline-none"
@@ -144,11 +177,11 @@ export function WalkInBookingModal({
         </div>
 
         <div>
-          <label className="block text-xs text-[#a1a1a6] mb-1.5">Phone number</label>
+          <label className="block text-xs text-[#a1a1a6] mb-1.5">Contact number</label>
           <input
             type="tel"
             inputMode="numeric"
-            placeholder="10-digit number"
+            placeholder="10-digit WhatsApp / phone"
             value={custPhone}
             onChange={(e) => setCustPhone(e.target.value)}
             className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#141415] px-3 font-mono-num text-sm text-[#ededed] focus:border-white/[0.28] focus:outline-none"

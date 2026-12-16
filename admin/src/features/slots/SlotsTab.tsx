@@ -20,6 +20,8 @@ import {
 import { SlotRow } from './SlotRow';
 import { WalkInBookingModal } from './WalkInBookingModal';
 
+type SessionFilter = 'all' | 'morning' | 'afternoon' | 'evening';
+
 interface SlotsTabProps {
   venue: VenueSettings;
   pitches: Pitch[];
@@ -36,9 +38,10 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
 
   const [selectedPitchId, setSelectedPitchId] = useState(pitches[0]?.id ?? '');
   const [selectedDate, setSelectedDate] = useState(istNow.dateStr);
+  const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
   const [reservations, setReservations] = useState<SlotReservation[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [walkInHour, setWalkInHour] = useState<number | null>(null);
+  const [walkInMinute, setWalkInMinute] = useState<number | null>(null);
   const [savingWalkIn, setSavingWalkIn] = useState(false);
 
   useEffect(() => {
@@ -62,15 +65,31 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
     loadDaySlots();
   }, [activePitch?.id, selectedDate, bookings]);
 
-  const hours = useMemo(() => {
+  const floodlightMinute = venue.floodlight_start_hour * 60;
+
+  const slotMinutes = useMemo(() => {
     const arr: number[] = [];
-    for (let h = venue.open_hour; h < venue.close_hour; h++) arr.push(h);
+    for (let m = venue.open_hour * 60; m < venue.close_hour * 60; m += 30) {
+      arr.push(m);
+    }
     return arr;
   }, [venue.open_hour, venue.close_hour]);
 
-  const resByHour = useMemo(() => {
+  const filteredSlots = useMemo(() => {
+    return slotMinutes.filter((m) => {
+      if (sessionFilter === 'morning') return m < 12 * 60;
+      if (sessionFilter === 'afternoon') return m >= 12 * 60 && m < floodlightMinute;
+      if (sessionFilter === 'evening') return m >= floodlightMinute;
+      return true;
+    });
+  }, [slotMinutes, sessionFilter, floodlightMinute]);
+
+  const resByMinute = useMemo(() => {
     const m = new Map<number, SlotReservation>();
-    for (const r of reservations) m.set(r.slot_hour, r);
+    for (const r of reservations) {
+      const key = typeof r.slot_minute === 'number' ? r.slot_minute : r.slot_hour * 60;
+      m.set(key, r);
+    }
     return m;
   }, [reservations]);
 
@@ -80,10 +99,10 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
     return m;
   }, [bookings]);
 
-  const handleToggleBlock = async (hour: number) => {
+  const handleToggleBlock = async (slotMinute: number) => {
     if (!activePitch) return;
     hapticTap(true);
-    const existing = resByHour.get(hour);
+    const existing = resByMinute.get(slotMinute);
     let reason = 'Maintenance or training';
     if (!existing) {
       const input = window.prompt('Block reason (e.g. Academy training, Maintenance):', reason);
@@ -95,7 +114,7 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
       await toggleSlotBlock({
         pitchId: activePitch.id,
         slotDate: selectedDate,
-        slotHour: hour,
+        slotMinute,
         reason,
       });
       await loadDaySlots();
@@ -136,7 +155,7 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-medium text-[#a1a1a6]">
-            {formatDisplayDate(selectedDate)}
+            {formatDisplayDate(selectedDate)} · 30-min grid
           </span>
           {loadingSlots && <Loader2 className="w-4 h-4 animate-spin text-[#85858b]" strokeWidth={1.5} />}
         </div>
@@ -170,46 +189,79 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
         </div>
       </div>
 
+      {/* Session jump filter */}
+      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
+        {(
+          [
+            { id: 'all', label: 'All day' },
+            { id: 'morning', label: 'Morning' },
+            { id: 'afternoon', label: 'Afternoon' },
+            { id: 'evening', label: 'Evening lights' },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => {
+              hapticTap();
+              setSessionFilter(tab.id);
+            }}
+            className={`h-8 shrink-0 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+              sessionFilter === tab.id
+                ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
+                : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       <div className="space-y-2">
-        {hours.map((hour) => {
-          const res = resByHour.get(hour);
+        {filteredSlots.map((slotMin) => {
+          const res = resByMinute.get(slotMin);
           const booking = res?.booking_id ? bookingById.get(res.booking_id) : undefined;
-          const price = getHourlyPrice(activePitch, selectedDate, hour, venue.floodlight_start_hour);
+          const hourlyRate = getHourlyPrice(
+            activePitch,
+            selectedDate,
+            Math.floor(slotMin / 60),
+            venue.floodlight_start_hour
+          );
           return (
             <SlotRow
-              key={hour}
-              hour={hour}
-              price={price}
+              key={slotMin}
+              slotMinute={slotMin}
+              hourlyRate={hourlyRate}
               reservation={res}
               booking={booking}
               onBook={() => {
                 hapticTap();
-                setWalkInHour(hour);
+                setWalkInMinute(slotMin);
               }}
-              onToggleBlock={() => handleToggleBlock(hour)}
+              onToggleBlock={() => handleToggleBlock(slotMin)}
             />
           );
         })}
       </div>
 
-      {walkInHour !== null && (
+      {walkInMinute !== null && (
         <WalkInBookingModal
           venue={venue}
           pitch={activePitch}
           bookingDate={selectedDate}
-          startHour={walkInHour}
+          startMinute={walkInMinute}
           saving={savingWalkIn}
-          onClose={() => setWalkInHour(null)}
+          onClose={() => setWalkInMinute(null)}
           onSubmit={async (payload) => {
             setSavingWalkIn(true);
             try {
               await createWalkInBooking({
                 pitchId: activePitch.id,
                 bookingDate: selectedDate,
-                startHour: walkInHour,
+                startMinute: walkInMinute,
                 ...payload,
               });
-              setWalkInHour(null);
+              setWalkInMinute(null);
               await onRefresh();
               await loadDaySlots();
             } catch (err) {

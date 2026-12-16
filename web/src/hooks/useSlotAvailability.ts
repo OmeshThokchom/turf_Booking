@@ -31,11 +31,14 @@ export function useSlotAvailability(pitchId: string | undefined, slotDate: strin
     };
   }, [pitchId, slotDate]);
 
-  const reservationByHour = useMemo(() => {
+  const reservationByMinute = useMemo(() => {
     const map = new Map<number, SlotReservation>();
-    for (const r of reservations) map.set(r.slot_hour, r);
+    for (const r of reservations) {
+      const minuteKey = typeof r.slot_minute === 'number' ? r.slot_minute : r.slot_hour * 60;
+      map.set(minuteKey, r);
+    }
     return map;
   }, [reservations]);
 
-  return { reservations, reservationByHour, loading };
+  return { reservations, reservationByMinute, loading };
 }

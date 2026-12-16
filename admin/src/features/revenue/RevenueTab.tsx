@@ -3,7 +3,9 @@ import {
   addDaysToDateStr,
   formatDisplayDate,
   formatINR,
-  formatSlotRange,
+  formatMinuteRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
   getIstNow,
   type Booking,
 } from '@shared';
@@ -37,12 +39,12 @@ export function RevenueTab({ bookings }: RevenueTabProps) {
     let totalCollected = 0;
     let upiCollected = 0;
     let cashCollected = 0;
-    let totalHours = 0;
+    let totalMinutes = 0;
 
     for (const b of scoped) {
       totalBooked += b.total_amount;
       totalCollected += b.paid_amount;
-      totalHours += b.duration_hours;
+      totalMinutes += getBookingDurationMinutes(b);
       if (b.payment_method === 'cash') cashCollected += b.paid_amount;
       else upiCollected += b.paid_amount;
     }
@@ -54,7 +56,7 @@ export function RevenueTab({ bookings }: RevenueTabProps) {
       pendingDues: Math.max(0, totalBooked - totalCollected),
       upiCollected,
       cashCollected,
-      totalHours,
+      totalHours: Number((totalMinutes / 60).toFixed(1)),
     };
   }, [scoped]);
 
@@ -163,10 +165,14 @@ export function RevenueTab({ bookings }: RevenueTabProps) {
             {pendingDuesList.map((b) => (
               <div key={b.id} className="flex items-center justify-between px-4 py-3 text-xs">
                 <div>
-                  <p className="font-medium text-[#ededed]">{b.customer_name}</p>
+                  <p className="font-medium text-[#ededed]">
+                    {b.team_name?.trim()
+                      ? `${b.team_name.trim()} · ${b.customer_name}`
+                      : b.customer_name}
+                  </p>
                   <p className="font-mono-num text-[#85858b] mt-0.5">
                     {formatDisplayDate(b.booking_date)} ·{' '}
-                    {formatSlotRange(b.start_hour, b.duration_hours)}
+                    {formatMinuteRange(getBookingStartMinute(b), getBookingDurationMinutes(b))}
                   </p>
                 </div>
                 <div className="text-right">

@@ -24,7 +24,7 @@ export default function App() {
   const [recentBookings, setRecentBookings] = useState<SavedRecentBooking[]>(loadRecentBookings);
   const [quickSelect, setQuickSelect] = useState<{
     dateStr: string;
-    hour: number;
+    startMinute: number;
     nonce: number;
   } | null>(null);
 
@@ -32,8 +32,8 @@ export default function App() {
     setRecentBookings((prev) => saveRecentBooking(prev, receipt, phone));
   };
 
-  const handleQuickSelectSlot = (dateStr: string, hour: number) => {
-    setQuickSelect({ dateStr, hour, nonce: Date.now() });
+  const handleQuickSelectSlot = (dateStr: string, startMinute: number) => {
+    setQuickSelect({ dateStr, startMinute, nonce: Date.now() });
     const el = document.getElementById('book');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };

@@ -4,6 +4,7 @@ import {
   addDaysToDateStr,
   formatHour,
   formatINR,
+  formatMinuteOfDay,
   getHourlyPrice,
   getIstNow,
   type Pitch,
@@ -14,7 +15,7 @@ import { fetchSlotReservations } from '../../services/bookingService';
 interface HeroSectionProps {
   venue: VenueSettings;
   pitches: Pitch[];
-  onQuickSelectSlot: (dateStr: string, hour: number) => void;
+  onQuickSelectSlot: (dateStr: string, startMinute: number) => void;
 }
 
 const HERO_SCENES = [
@@ -28,7 +29,7 @@ export function HeroSection({ venue, pitches, onQuickSelectSlot }: HeroSectionPr
   const [nextOpen, setNextOpen] = useState<{
     dateStr: string;
     dayLabel: string;
-    hour: number;
+    startMinute: number;
     price: number;
   } | null>(null);
 
@@ -40,21 +41,33 @@ export function HeroSection({ venue, pitches, onQuickSelectSlot }: HeroSectionPr
 
     const findNextSlot = async () => {
       const ist = getIstNow();
+      const openMinute = venue.open_hour * 60;
+      const closeMinute = venue.close_hour * 60;
+
       for (const offset of [0, 1]) {
         const dateStr = addDaysToDateStr(ist.dateStr, offset);
         try {
           const taken = await fetchSlotReservations(primaryPitch.id, dateStr);
-          const takenHours = new Set(taken.map((r) => r.slot_hour));
-          const minHour = offset === 0 ? Math.max(venue.open_hour, ist.hour + 1) : venue.open_hour;
+          const takenMinutes = new Set(
+            taken.map((r) => (typeof r.slot_minute === 'number' ? r.slot_minute : r.slot_hour * 60))
+          );
 
-          for (let h = minHour; h < venue.close_hour; h++) {
-            if (!takenHours.has(h)) {
+          const nextHalfHourToday = Math.ceil((ist.totalMinutes + 1) / 30) * 30;
+          const minMinute = offset === 0 ? Math.max(openMinute, nextHalfHourToday) : openMinute;
+
+          for (let m = minMinute; m <= closeMinute - 60; m += 30) {
+            if (!takenMinutes.has(m) && !takenMinutes.has(m + 30)) {
               if (active) {
                 setNextOpen({
                   dateStr,
                   dayLabel: offset === 0 ? 'Today' : 'Tomorrow',
-                  hour: h,
-                  price: getHourlyPrice(primaryPitch, dateStr, h, venue.floodlight_start_hour),
+                  startMinute: m,
+                  price: getHourlyPrice(
+                    primaryPitch,
+                    dateStr,
+                    Math.floor(m / 60),
+                    venue.floodlight_start_hour
+                  ),
                 });
               }
               return;
@@ -118,7 +131,7 @@ export function HeroSection({ venue, pitches, onQuickSelectSlot }: HeroSectionPr
           </h1>
 
           <p className="mt-4 text-sm sm:text-lg text-[#a1a3a8] leading-relaxed max-w-lg">
-            Check live hourly slots, split pitch fees across your squad, and lock kickoff with direct UPI or cash at the turf.
+            Book flexible 30-minute kickoff slots for 1 to 6 hours, register your team, and lock the pitch with direct UPI or cash at the turf.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -148,11 +161,12 @@ export function HeroSection({ venue, pitches, onQuickSelectSlot }: HeroSectionPr
                 <span className="text-xs text-[#a1a3a8]">Next open kickoff</span>
               </div>
               <span className="font-mono-num text-xs font-medium text-[#ededee]">
-                {nextOpen.dayLabel} · {formatHour(nextOpen.hour)} · {formatINR(nextOpen.price)}
+                {nextOpen.dayLabel} · {formatMinuteOfDay(nextOpen.startMinute)} ·{' '}
+                {formatINR(nextOpen.price)}/hr
               </span>
               <button
                 type="button"
-                onClick={() => onQuickSelectSlot(nextOpen.dateStr, nextOpen.hour)}
+                onClick={() => onQuickSelectSlot(nextOpen.dateStr, nextOpen.startMinute)}
                 className="inline-flex items-center gap-1 text-xs font-medium text-[#2bb673] hover:text-[#34c780] transition-colors duration-150 cursor-pointer"
               >
                 <span>Select slot</span>

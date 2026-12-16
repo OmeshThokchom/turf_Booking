@@ -1,9 +1,10 @@
 import { AlertCircle, Loader2 } from 'lucide-react';
 import {
   formatDisplayDate,
-  formatHour,
+  formatDurationLabel,
   formatINR,
-  formatSlotRange,
+  formatMinuteOfDay,
+  formatMinuteRange,
   type PaymentMethod,
   type VenueSettings,
 } from '@shared';
@@ -12,10 +13,11 @@ import { UpiQrCard } from '../../components/ui/UpiQrCard';
 interface CheckoutFormProps {
   venue: VenueSettings;
   selectedDate: string;
-  startHour: number | null;
-  durationHours: number;
+  startMinute: number | null;
+  durationMinutes: number;
   totalAmount: number;
   upiAmountToShow: number;
+  teamName: string;
   customerName: string;
   customerPhone: string;
   customerNotes: string;
@@ -23,6 +25,7 @@ interface CheckoutFormProps {
   upiUtr: string;
   submitting: boolean;
   errorMsg: string;
+  onTeamNameChange: (v: string) => void;
   onNameChange: (v: string) => void;
   onPhoneChange: (v: string) => void;
   onNotesChange: (v: string) => void;
@@ -34,10 +37,11 @@ interface CheckoutFormProps {
 export function CheckoutForm({
   venue,
   selectedDate,
-  startHour,
-  durationHours,
+  startMinute,
+  durationMinutes,
   totalAmount,
   upiAmountToShow,
+  teamName,
   customerName,
   customerPhone,
   customerNotes,
@@ -45,6 +49,7 @@ export function CheckoutForm({
   upiUtr,
   submitting,
   errorMsg,
+  onTeamNameChange,
   onNameChange,
   onPhoneChange,
   onNotesChange,
@@ -60,34 +65,46 @@ export function CheckoutForm({
       <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
         <div>
           <h3 className="text-base font-medium text-[#ededee]">Booking summary</h3>
-          <p className="text-xs text-[#7c7f87] mt-0.5">Select up to 6 consecutive hours</p>
+          <p className="text-xs text-[#7c7f87] mt-0.5">Flexible 1 to 6 hours in 30-min steps</p>
         </div>
-        {durationHours > 0 && (
-          <span className="font-mono-num text-xs text-[#a1a3a8]">
-            {durationHours} {durationHours === 1 ? 'hr' : 'hrs'}
+        {startMinute !== null && (
+          <span className="font-mono-num text-xs text-[#2bb673]">
+            {formatDurationLabel(durationMinutes)}
           </span>
         )}
       </div>
 
-      {startHour === null ? (
+      {startMinute === null ? (
         <div className="rounded-lg border border-dashed border-white/[0.1] bg-[#141518] p-5 text-center">
-          <p className="text-sm text-[#a1a3a8]">No slot selected</p>
+          <p className="text-sm text-[#a1a3a8]">No kickoff selected</p>
           <p className="text-xs text-[#7c7f87] mt-1">
-            Choose an open hour on the schedule to calculate the total.
+            Tap an open time and choose your duration to calculate the total.
           </p>
         </div>
       ) : (
         <div className="rounded-lg border border-white/[0.08] bg-[#141518] p-4 space-y-2 text-sm">
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-2">
             <span className="text-[#7c7f87]">Date</span>
             <span className="text-[#ededee]">{formatDisplayDate(selectedDate)}</span>
           </div>
-          <div className="flex justify-between">
-            <span className="text-[#7c7f87]">Kickoff</span>
+          <div className="flex justify-between gap-2">
+            <span className="text-[#7c7f87]">Time</span>
             <span className="font-mono-num text-[#ededee]">
-              {formatSlotRange(startHour, durationHours)}
+              {formatMinuteRange(startMinute, durationMinutes)}
             </span>
           </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-[#7c7f87]">Duration</span>
+            <span className="font-mono-num text-[#a1a3a8]">
+              {formatDurationLabel(durationMinutes)}
+            </span>
+          </div>
+          {teamName.trim() && (
+            <div className="flex justify-between gap-2">
+              <span className="text-[#7c7f87]">Team</span>
+              <span className="text-[#ededee] truncate max-w-[190px]">{teamName.trim()}</span>
+            </div>
+          )}
           <div className="flex justify-between border-t border-white/[0.08] pt-2.5 mt-2">
             <span className="text-[#a1a3a8]">Total</span>
             <span className="font-mono-num text-base font-medium text-[#ededee]">
@@ -99,8 +116,25 @@ export function CheckoutForm({
 
       <div className="space-y-3">
         <div>
-          <label className="block text-xs text-[#a1a3a8] mb-1.5">Player or captain name</label>
+          <label htmlFor="booking-team-name" className="block text-xs text-[#a1a3a8] mb-1.5">
+            Team or club name
+          </label>
           <input
+            id="booking-team-name"
+            type="text"
+            placeholder="Mayang Imphal FC (optional)"
+            value={teamName}
+            onChange={(e) => onTeamNameChange(e.target.value)}
+            className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="booking-captain-name" className="block text-xs text-[#a1a3a8] mb-1.5">
+            Captain / contact name
+          </label>
+          <input
+            id="booking-captain-name"
             type="text"
             required
             placeholder="Sanatomba Singh"
@@ -111,12 +145,15 @@ export function CheckoutForm({
         </div>
 
         <div>
-          <label className="block text-xs text-[#a1a3a8] mb-1.5">WhatsApp number</label>
+          <label htmlFor="booking-whatsapp" className="block text-xs text-[#a1a3a8] mb-1.5">
+            WhatsApp contact number
+          </label>
           <div className="flex">
             <span className="inline-flex h-10 items-center rounded-l-lg border border-r-0 border-white/[0.1] bg-[#202226] px-3 font-mono-num text-xs text-[#a1a3a8]">
               +91
             </span>
             <input
+              id="booking-whatsapp"
               type="tel"
               required
               inputMode="numeric"
@@ -129,10 +166,13 @@ export function CheckoutForm({
         </div>
 
         <div>
-          <label className="block text-xs text-[#a1a3a8] mb-1.5">Notes (optional)</label>
+          <label htmlFor="booking-notes" className="block text-xs text-[#a1a3a8] mb-1.5">
+            Match notes (optional)
+          </label>
           <input
+            id="booking-notes"
             type="text"
-            placeholder="7v7 match, extra bibs"
+            placeholder="2 matches, 7v7, extra bibs"
             value={customerNotes}
             onChange={(e) => onNotesChange(e.target.value)}
             className="w-full h-10 rounded-lg border border-white/[0.1] bg-[#111214] px-3 text-sm text-[#ededee] placeholder:text-[#555860] focus:border-white/[0.28] focus:outline-none"
@@ -194,7 +234,7 @@ export function CheckoutForm({
               upiId={venue.upi_id}
               payeeName={venue.upi_payee_name}
               amount={upiAmountToShow}
-              note={`ILSA ${selectedDate} ${startHour !== null ? formatHour(startHour) : ''}`}
+              note={`ILSA ${selectedDate} ${startMinute !== null ? formatMinuteOfDay(startMinute) : ''}`}
               label={
                 paymentMethod === 'upi_cash'
                   ? `UPI advance (${venue.advance_percent}%) · Balance in cash`
@@ -203,10 +243,11 @@ export function CheckoutForm({
             />
 
             <div>
-              <label className="block text-xs text-[#7c7f87] mb-1">
+              <label htmlFor="booking-utr" className="block text-xs text-[#7c7f87] mb-1">
                 UPI UTR reference (optional)
               </label>
               <input
+                id="booking-utr"
                 type="text"
                 placeholder="12-digit UTR"
                 value={upiUtr}
@@ -227,7 +268,7 @@ export function CheckoutForm({
 
       <button
         type="submit"
-        disabled={submitting || startHour === null}
+        disabled={submitting || startMinute === null}
         className="flex w-full h-11 items-center justify-center gap-2 rounded-lg bg-[#2bb673] hover:bg-[#34c780] disabled:bg-[#202226] disabled:text-[#6a6d75] px-5 text-sm font-medium text-[#111214] transition-colors duration-150 active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed"
       >
         {submitting ? (
@@ -237,8 +278,8 @@ export function CheckoutForm({
           </>
         ) : (
           <span className="font-mono-num">
-            {startHour === null
-              ? 'Select a slot to book'
+            {startMinute === null
+              ? 'Select kickoff to book'
               : `Confirm booking · ${formatINR(totalAmount)}`}
           </span>
         )}

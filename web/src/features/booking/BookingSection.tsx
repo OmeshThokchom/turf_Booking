@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import {
   addDaysToDateStr,
-  calculateRangeTotal,
+  calculateMinuteRangeTotal,
   calculateSuggestedAdvance,
+  formatDurationLabel,
   formatINR,
-  formatSlotRange,
+  formatMinuteRange,
   getIstNow,
   type PaymentMethod,
   type Pitch,
@@ -24,7 +25,7 @@ import { MatchSplitBar } from './MatchSplitBar';
 interface BookingSectionProps {
   venue: VenueSettings;
   pitches: Pitch[];
-  quickSelect: { dateStr: string; hour: number; nonce: number } | null;
+  quickSelect: { dateStr: string; startMinute: number; nonce: number } | null;
   onBookingCreated: (receipt: PublicBookingReceipt, phone: string) => void;
 }
 
@@ -42,8 +43,10 @@ export function BookingSection({
 
   const [selectedPitchId, setSelectedPitchId] = useState<string>(pitches[0]?.id ?? '');
   const [selectedDate, setSelectedDate] = useState<string>(istNow.dateStr);
-  const [selectedHours, setSelectedHours] = useState<number[]>([]);
+  const [startMinute, setStartMinute] = useState<number | null>(null);
+  const [durationMinutes, setDurationMinutes] = useState<number>(60);
 
+  const [teamName, setTeamName] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
@@ -60,78 +63,136 @@ export function BookingSection({
   }, [pitches, selectedPitchId]);
 
   const activePitch = pitches.find((p) => p.id === selectedPitchId) ?? pitches[0];
-  const { reservationByHour, loading: loadingSlots } = useSlotAvailability(
+  const { reservationByMinute, loading: loadingSlots } = useSlotAvailability(
     activePitch?.id,
     selectedDate
   );
+
+  const openMinute = venue.open_hour * 60;
+  const closeMinute = venue.close_hour * 60;
 
   // Support 1-tap quick slot jump from Hero
   useEffect(() => {
     if (!quickSelect) return;
     setSelectedDate(quickSelect.dateStr);
-    setSelectedHours([quickSelect.hour]);
+    setStartMinute(quickSelect.startMinute);
+    setDurationMinutes(60);
     setErrorMsg('');
   }, [quickSelect]);
 
   const handleDateChange = (dateStr: string) => {
     setSelectedDate(dateStr);
-    setSelectedHours([]);
+    setStartMinute(null);
     setErrorMsg('');
   };
 
   const handlePitchChange = (pitchId: string) => {
     setSelectedPitchId(pitchId);
-    setSelectedHours([]);
+    setStartMinute(null);
     setErrorMsg('');
   };
 
-  const hours = useMemo(() => {
+  const slotMinutes = useMemo(() => {
     const list: number[] = [];
-    for (let h = venue.open_hour; h < venue.close_hour; h++) list.push(h);
+    for (let m = openMinute; m < closeMinute; m += 30) list.push(m);
     return list;
-  }, [venue.open_hour, venue.close_hour]);
+  }, [openMinute, closeMinute]);
 
-  const isSlotPast = (hour: number) => {
-    const liveIst = getIstNow();
-    return selectedDate === liveIst.dateStr && hour <= liveIst.hour;
-  };
+  const isSlotPast = useCallback(
+    (slotMin: number) => {
+      const liveIst = getIstNow();
+      return selectedDate === liveIst.dateStr && slotMin <= liveIst.totalMinutes;
+    },
+    [selectedDate]
+  );
 
-  const handleToggleHour = (hour: number) => {
-    if (reservationByHour.has(hour) || isSlotPast(hour)) return;
+  const getMaxAvailableDuration = useCallback(
+    (fromMin: number): number => {
+      let available = 0;
+      for (let offset = 0; offset < 360; offset += 30) {
+        const block = fromMin + offset;
+        if (block >= closeMinute) break;
+        if (reservationByMinute.has(block) || isSlotPast(block)) break;
+        available += 30;
+      }
+      return available;
+    },
+    [closeMinute, reservationByMinute, isSlotPast]
+  );
+
+  const maxAvailableDuration = useMemo(() => {
+    if (startMinute === null) return 360;
+    return getMaxAvailableDuration(startMinute);
+  }, [startMinute, getMaxAvailableDuration]);
+
+  // If real-time reservations conflict with the currently selected range, adjust gracefully
+  useEffect(() => {
+    if (startMinute === null) return;
+    if (maxAvailableDuration < 60) {
+      setStartMinute(null);
+    } else if (durationMinutes > maxAvailableDuration) {
+      setDurationMinutes(maxAvailableDuration);
+    }
+  }, [startMinute, durationMinutes, maxAvailableDuration]);
+
+  const canStartAt = useCallback(
+    (slotMin: number) => getMaxAvailableDuration(slotMin) >= 60,
+    [getMaxAvailableDuration]
+  );
+
+  const canExtendTo = useCallback(
+    (slotMin: number) => {
+      if (startMinute === null || slotMin <= startMinute) return false;
+      const proposedDuration = slotMin - startMinute + 30;
+      return proposedDuration >= 60 && proposedDuration <= Math.min(360, maxAvailableDuration);
+    },
+    [startMinute, maxAvailableDuration]
+  );
+
+  const handleSelectSlot = (slotMin: number) => {
+    if (reservationByMinute.has(slotMin) || isSlotPast(slotMin)) return;
     setErrorMsg('');
 
-    setSelectedHours((prev) => {
-      if (prev.includes(hour)) {
-        const sorted = [...prev].sort((a, b) => a - b);
-        if (hour === sorted[0]) return sorted.slice(1);
-        if (hour === sorted[sorted.length - 1]) return sorted.slice(0, -1);
-        return [hour];
-      }
-      if (prev.length === 0) return [hour];
+    // Clicking active kickoff clears selection
+    if (startMinute === slotMin) {
+      setStartMinute(null);
+      return;
+    }
 
-      const sorted = [...prev].sort((a, b) => a - b);
-      const min = sorted[0];
-      const max = sorted[sorted.length - 1];
-      if ((hour === min - 1 || hour === max + 1) && prev.length < 6) {
-        return [...sorted, hour].sort((a, b) => a - b);
+    // Clicking a later contiguous slot stretches or trims the current booking range
+    if (startMinute !== null && slotMin > startMinute && canExtendTo(slotMin)) {
+      const proposedDuration = slotMin - startMinute + 30;
+      if (proposedDuration >= 60) {
+        setDurationMinutes(proposedDuration);
+        return;
       }
-      return [hour];
-    });
+    }
+
+    // Otherwise start fresh at slotMin if at least 60 minutes are free
+    const maxFromHere = getMaxAvailableDuration(slotMin);
+    if (maxFromHere >= 60) {
+      setStartMinute(slotMin);
+      setDurationMinutes((prev) => Math.min(Math.max(prev, 60), maxFromHere));
+    }
   };
 
-  const startHour = selectedHours.length > 0 ? Math.min(...selectedHours) : null;
-  const durationHours = selectedHours.length;
+  const handleChangeDuration = (nextDuration: number) => {
+    const clamped = Math.max(60, Math.min(360, nextDuration));
+    if (startMinute !== null && clamped > maxAvailableDuration) return;
+    setErrorMsg('');
+    setDurationMinutes(clamped);
+  };
 
   const totalAmount = useMemo(() => {
-    if (!activePitch || startHour === null || durationHours === 0) return 0;
-    return calculateRangeTotal(
+    if (!activePitch || startMinute === null || durationMinutes < 60) return 0;
+    return calculateMinuteRangeTotal(
       activePitch,
       selectedDate,
-      startHour,
-      durationHours,
+      startMinute,
+      durationMinutes,
       venue.floodlight_start_hour
     );
-  }, [activePitch, selectedDate, startHour, durationHours, venue.floodlight_start_hour]);
+  }, [activePitch, selectedDate, startMinute, durationMinutes, venue.floodlight_start_hour]);
 
   const suggestedAdvance = useMemo(
     () => calculateSuggestedAdvance(totalAmount, venue),
@@ -143,14 +204,14 @@ export function BookingSection({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activePitch || startHour === null || durationHours === 0) {
-      setErrorMsg('Select one or more consecutive time slots first');
+    if (!activePitch || startMinute === null || durationMinutes < 60) {
+      setErrorMsg('Select a kickoff time and duration first');
       return;
     }
 
     const cleanPhone = customerPhone.replace(/\D/g, '');
     if (customerName.trim().length < 2) {
-      setErrorMsg('Enter your full name');
+      setErrorMsg('Enter captain or player name');
       return;
     }
     if (cleanPhone.length < 10) {
@@ -164,8 +225,9 @@ export function BookingSection({
       const created = await createPublicBooking({
         pitchId: activePitch.id,
         bookingDate: selectedDate,
-        startHour,
-        durationHours,
+        startMinute,
+        durationMinutes,
+        teamName,
         customerName,
         customerPhone: cleanPhone,
         paymentMethod,
@@ -175,11 +237,12 @@ export function BookingSection({
 
       setReceipt({
         data: created,
+        teamName: teamName.trim(),
         customerName: customerName.trim(),
         customerPhone: cleanPhone,
         upiUtr: upiUtr.trim(),
       });
-      setSelectedHours([]);
+      setStartMinute(null);
       setUpiUtr('');
       setCustomerNotes('');
       onBookingCreated(created, cleanPhone);
@@ -208,7 +271,7 @@ export function BookingSection({
             Live pitch schedule
           </h2>
           <p className="mt-1.5 text-sm text-[#a1a3a8]">
-            Select consecutive open slots for 1 to 6 hours. Availability updates in real time.
+            Book any kickoff in 30-minute steps — 1 hr, 1.5 hrs for two matches, or 2.5 hrs like 6:00 AM – 8:30 AM.
           </p>
         </div>
 
@@ -256,12 +319,18 @@ export function BookingSection({
             venue={venue}
             pitch={activePitch}
             selectedDate={selectedDate}
-            hours={hours}
-            selectedHours={selectedHours}
-            reservationByHour={reservationByHour}
+            slotMinutes={slotMinutes}
+            startMinute={startMinute}
+            durationMinutes={durationMinutes}
+            maxAvailableDuration={maxAvailableDuration}
+            reservationByMinute={reservationByMinute}
             isSlotPast={isSlotPast}
+            canStartAt={canStartAt}
+            canExtendTo={canExtendTo}
             loading={loadingSlots}
-            onToggleHour={handleToggleHour}
+            onSelectSlot={handleSelectSlot}
+            onChangeDuration={handleChangeDuration}
+            onClearSelection={() => setStartMinute(null)}
           />
         </div>
 
@@ -269,10 +338,11 @@ export function BookingSection({
           <CheckoutForm
             venue={venue}
             selectedDate={selectedDate}
-            startHour={startHour}
-            durationHours={durationHours}
+            startMinute={startMinute}
+            durationMinutes={durationMinutes}
             totalAmount={totalAmount}
             upiAmountToShow={upiAmountToShow}
+            teamName={teamName}
             customerName={customerName}
             customerPhone={customerPhone}
             customerNotes={customerNotes}
@@ -280,6 +350,7 @@ export function BookingSection({
             upiUtr={upiUtr}
             submitting={submitting}
             errorMsg={errorMsg}
+            onTeamNameChange={setTeamName}
             onNameChange={setCustomerName}
             onPhoneChange={setCustomerPhone}
             onNotesChange={setCustomerNotes}
@@ -291,7 +362,7 @@ export function BookingSection({
       </div>
 
       {/* Mobile Sticky Quick Checkout Jump Bar when slot(s) selected */}
-      {startHour !== null && !receipt && (
+      {startMinute !== null && !receipt && (
         <div className="lg:hidden fixed bottom-[64px] inset-x-3 z-30">
           <a
             href="#checkout-panel"
@@ -299,10 +370,10 @@ export function BookingSection({
           >
             <div className="min-w-0">
               <p className="font-mono-num text-xs font-medium text-[#ededee] truncate">
-                {formatSlotRange(startHour, durationHours)}
+                {formatMinuteRange(startMinute, durationMinutes)}
               </p>
               <p className="font-mono-num text-xs text-[#2bb673]">
-                {formatINR(totalAmount)} · {durationHours} {durationHours === 1 ? 'hr' : 'hrs'}
+                {formatINR(totalAmount)} · {formatDurationLabel(durationMinutes)}
               </p>
             </div>
             <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-[#2bb673] px-3 text-xs font-medium text-[#111214]">

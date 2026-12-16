@@ -1,9 +1,17 @@
 import { Ban, LockOpen, Plus } from 'lucide-react';
-import { formatHour, formatINR, type Booking, type SlotReservation } from '@shared';
+import {
+  formatINR,
+  formatMinuteOfDay,
+  formatMinuteRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
+  type Booking,
+  type SlotReservation,
+} from '@shared';
 
 interface SlotRowProps {
-  hour: number;
-  price: number;
+  slotMinute: number;
+  hourlyRate: number;
   reservation?: SlotReservation;
   booking?: Booking;
   onBook: () => void;
@@ -11,8 +19,8 @@ interface SlotRowProps {
 }
 
 export function SlotRow({
-  hour,
-  price,
+  slotMinute,
+  hourlyRate,
   reservation,
   booking,
   onBook,
@@ -32,11 +40,13 @@ export function SlotRow({
       <div className="flex items-center gap-3 min-w-0">
         <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} />
         <div className="min-w-0">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span className="font-mono-num text-sm font-medium text-[#ededed]">
-              {formatHour(hour)}
+              {formatMinuteOfDay(slotMinute)}
             </span>
-            <span className="font-mono-num text-xs text-[#85858b]">{formatINR(price)}</span>
+            <span className="font-mono-num text-xs text-[#85858b]">
+              {formatINR(hourlyRate)}/hr
+            </span>
           </div>
 
           {reservation ? (
@@ -45,8 +55,17 @@ export function SlotRow({
                 <span>Blocked · {reservation.block_reason}</span>
               ) : booking ? (
                 <span>
-                  {booking.customer_name} · {booking.status} ·{' '}
-                  <span className="font-mono-num">{booking.booking_code}</span>
+                  {booking.team_name?.trim()
+                    ? `${booking.team_name.trim()} (${booking.customer_name})`
+                    : booking.customer_name}{' '}
+                  ·{' '}
+                  <span className="font-mono-num">
+                    {formatMinuteRange(
+                      getBookingStartMinute(booking),
+                      getBookingDurationMinutes(booking)
+                    )}
+                  </span>{' '}
+                  · {booking.status}
                 </span>
               ) : (
                 <span>{reservation.reservation_type}</span>
@@ -73,7 +92,7 @@ export function SlotRow({
               type="button"
               onClick={onToggleBlock}
               className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-white/[0.08] bg-[#141415] hover:bg-[#232325] text-[#85858b] hover:text-[#ededed] transition-colors duration-150 cursor-pointer"
-              title="Block slot"
+              title="Block 30-min slot"
             >
               <Ban className="w-4 h-4" strokeWidth={1.5} />
             </button>

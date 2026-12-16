@@ -54,7 +54,7 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
         return false;
       }
       if (q) {
-        const hay = `${b.booking_code} ${b.customer_name} ${b.customer_phone} ${b.upi_utr}`.toLowerCase();
+        const hay = `${b.booking_code} ${b.team_name || ''} ${b.customer_name} ${b.customer_phone} ${b.upi_utr}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -86,7 +86,7 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search bookings"
+            placeholder="Search team, player, phone, or ID"
             className="w-full h-10 rounded-lg border border-white/[0.08] bg-[#19191b] pl-9 pr-3 text-sm text-[#ededed] placeholder:text-[#85858b] focus:border-white/[0.24] focus:outline-none"
           />
         </div>

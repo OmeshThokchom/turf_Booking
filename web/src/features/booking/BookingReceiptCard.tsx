@@ -5,9 +5,12 @@ import {
   buildWhatsAppUrl,
   calculateSuggestedAdvance,
   formatDisplayDate,
+  formatDurationLabel,
   formatINR,
+  formatMinuteRange,
   formatPaymentMethodLabel,
-  formatSlotRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
   type PublicBookingReceipt,
   type VenueSettings,
 } from '@shared';
@@ -16,6 +19,7 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 
 export interface ReceiptViewState {
   data: PublicBookingReceipt;
+  teamName: string;
   customerName: string;
   customerPhone: string;
   upiUtr: string;
@@ -40,6 +44,10 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
     }
   };
 
+  const startMinute = getBookingStartMinute(receipt.data);
+  const durationMinutes = getBookingDurationMinutes(receipt.data);
+  const resolvedTeamName = receipt.teamName || receipt.data.team_name || '';
+
   const whatsappUrl = buildWhatsAppUrl(
     venue.whatsapp_number,
     buildCustomerToTurfWhatsAppMessage({
@@ -47,8 +55,9 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
       bookingCode: receipt.data.booking_code,
       pitchName: receipt.data.pitch_name,
       bookingDate: receipt.data.booking_date,
-      startHour: receipt.data.start_hour,
-      durationHours: receipt.data.duration_hours,
+      startMinute,
+      durationMinutes,
+      teamName: resolvedTeamName,
       customerName: receipt.customerName,
       customerPhone: receipt.customerPhone,
       totalAmount: receipt.data.total_amount,
@@ -76,7 +85,7 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
           <p className="text-sm text-[#a1a3a8] mt-1">
             {receipt.data.pitch_name} · {formatDisplayDate(receipt.data.booking_date)} ·{' '}
             <span className="font-mono-num">
-              {formatSlotRange(receipt.data.start_hour, receipt.data.duration_hours)}
+              {formatMinuteRange(startMinute, durationMinutes)} ({formatDurationLabel(durationMinutes)})
             </span>
           </p>
         </div>
@@ -99,8 +108,15 @@ export function BookingReceiptCard({ venue, receipt, onBookAnother }: BookingRec
         <div className="lg:col-span-6 space-y-3">
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-lg bg-[#141518] border border-white/[0.08] p-3.5">
-              <p className="text-xs text-[#7c7f87]">Player</p>
-              <p className="font-medium text-[#ededee] mt-1">{receipt.customerName}</p>
+              <p className="text-xs text-[#7c7f87]">
+                {resolvedTeamName ? 'Team & contact' : 'Contact'}
+              </p>
+              {resolvedTeamName && (
+                <p className="font-medium text-[#2bb673] mt-1 truncate">{resolvedTeamName}</p>
+              )}
+              <p className={`font-medium text-[#ededee] ${resolvedTeamName ? 'text-xs mt-0.5' : 'mt-1'}`}>
+                {receipt.customerName}
+              </p>
               <p className="font-mono-num text-xs text-[#a1a3a8] mt-0.5">{receipt.customerPhone}</p>
             </div>
             <div className="rounded-lg bg-[#141518] border border-white/[0.08] p-3.5">

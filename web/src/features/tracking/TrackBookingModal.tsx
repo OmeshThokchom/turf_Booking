@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { Loader2, Search, X } from 'lucide-react';
 import {
   formatDisplayDate,
+  formatDurationLabel,
   formatINR,
+  formatMinuteRange,
   formatPaymentMethodLabel,
-  formatSlotRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
   type LookupBookingResult,
 } from '@shared';
 import { lookupPublicBooking, type SavedRecentBooking } from '../../services/bookingService';
@@ -143,10 +146,17 @@ export function TrackBookingModal({ open, onClose, recentBookings }: TrackBookin
               <span className="font-mono-num font-medium text-[#ededee]">{result.booking_code}</span>
               <StatusBadge status={result.status} />
             </div>
+            {result.team_name && (
+              <p className="text-xs font-medium text-[#2bb673]">{result.team_name}</p>
+            )}
             <p className="text-xs text-[#a1a3a8]">
               {result.pitch_name} · {formatDisplayDate(result.booking_date)} ·{' '}
               <span className="font-mono-num">
-                {formatSlotRange(result.start_hour, result.duration_hours)}
+                {formatMinuteRange(
+                  getBookingStartMinute(result),
+                  getBookingDurationMinutes(result)
+                )}{' '}
+                ({formatDurationLabel(getBookingDurationMinutes(result))})
               </span>
             </p>
             <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-white/[0.08] text-xs">

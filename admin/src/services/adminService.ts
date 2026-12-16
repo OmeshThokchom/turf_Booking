@@ -26,7 +26,7 @@ export async function fetchAdminBundle(): Promise<AdminDataBundle> {
       .from('bookings')
       .select('*, pitches(id, name, size_label)')
       .order('booking_date', { ascending: false })
-      .order('start_hour', { ascending: true })
+      .order('start_minute', { ascending: true })
       .limit(300),
   ]);
 
@@ -101,13 +101,13 @@ export async function fetchDaySlotReservations(
 export async function toggleSlotBlock(params: {
   pitchId: string;
   slotDate: string;
-  slotHour: number;
+  slotMinute: number;
   reason: string;
 }) {
-  const { error } = await supabase.rpc('admin_toggle_slot_block', {
+  const { error } = await supabase.rpc('admin_toggle_slot_block_v2', {
     p_pitch_id: params.pitchId,
     p_slot_date: params.slotDate,
-    p_slot_hour: params.slotHour,
+    p_slot_minute: params.slotMinute,
     p_reason: params.reason,
   });
   if (error) throw error;
@@ -116,8 +116,9 @@ export async function toggleSlotBlock(params: {
 export async function createWalkInBooking(params: {
   pitchId: string;
   bookingDate: string;
-  startHour: number;
-  durationHours: number;
+  startMinute: number;
+  durationMinutes: number;
+  teamName: string;
   customerName: string;
   customerPhone: string;
   paymentMethod: PaymentMethod;
@@ -126,14 +127,15 @@ export async function createWalkInBooking(params: {
   source: BookingSource;
   adminNotes: string;
 }) {
-  const { error } = await supabase.rpc('admin_create_booking', {
+  const { error } = await supabase.rpc('admin_create_booking_v2', {
     p_pitch_id: params.pitchId,
     p_booking_date: params.bookingDate,
-    p_start_hour: params.startHour,
-    p_duration_hours: params.durationHours,
+    p_start_minute: params.startMinute,
+    p_duration_minutes: params.durationMinutes,
     p_customer_name: params.customerName.trim() || 'Walk-in Player',
     p_customer_phone: params.customerPhone.replace(/\D/g, '') || '0000000000',
     p_payment_method: params.paymentMethod,
+    p_team_name: params.teamName.trim(),
     p_total_amount: params.totalAmount,
     p_paid_amount: Math.max(0, Math.round(params.paidAmount)),
     p_upi_utr: '',

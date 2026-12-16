@@ -1,5 +1,7 @@
 import {
-  formatSlotRange,
+  formatMinuteRange,
+  getBookingDurationMinutes,
+  getBookingStartMinute,
   type LookupBookingResult,
   type PaymentMethod,
   type PublicBookingReceipt,
@@ -17,8 +19,9 @@ export interface SavedRecentBooking {
 export interface CreatePublicBookingInput {
   pitchId: string;
   bookingDate: string;
-  startHour: number;
-  durationHours: number;
+  startMinute: number;
+  durationMinutes: number;
+  teamName: string;
   customerName: string;
   customerPhone: string;
   paymentMethod: PaymentMethod;
@@ -30,12 +33,15 @@ const RECENT_STORAGE_KEY = 'ilsa_recent_bookings_v1';
 
 const ERROR_MESSAGES: Record<string, string> = {
   SLOT_ALREADY_TAKEN:
-    'One of the selected slots was just booked. Choose another open hour',
-  SLOT_IN_PAST: 'That time slot has already passed. Choose an upcoming hour',
+    'Part of the selected time range was just booked. Choose another kickoff or shorter duration',
+  SLOT_IN_PAST: 'That kickoff time has already passed. Choose an upcoming slot',
   DATE_IN_PAST: 'Past dates cannot be booked',
   DATE_OUTSIDE_WINDOW: 'Selected date is outside the advance booking window',
+  INVALID_SLOT_INCREMENT: 'Bookings must use 30-minute increments',
+  INVALID_DURATION: 'Choose a duration between 1 hour and 6 hours',
+  SLOT_OUTSIDE_HOURS: 'Selected end time exceeds arena closing hours',
   INVALID_PHONE: 'Enter a valid 10-digit WhatsApp mobile number',
-  NAME_REQUIRED: 'Enter your name',
+  NAME_REQUIRED: 'Enter captain or player name',
   CASH_BOOKING_DISABLED: 'Cash booking is currently disabled. Pay via UPI instead',
 };
 
@@ -84,14 +90,15 @@ export function subscribeToPitchSlots(pitchId: string, slotDate: string, onChang
 export async function createPublicBooking(
   input: CreatePublicBookingInput
 ): Promise<PublicBookingReceipt> {
-  const { data, error } = await supabase.rpc('create_public_booking', {
+  const { data, error } = await supabase.rpc('create_public_booking_v2', {
     p_pitch_id: input.pitchId,
     p_booking_date: input.bookingDate,
-    p_start_hour: input.startHour,
-    p_duration_hours: input.durationHours,
+    p_start_minute: input.startMinute,
+    p_duration_minutes: input.durationMinutes,
     p_customer_name: input.customerName.trim(),
     p_customer_phone: input.customerPhone.replace(/\D/g, ''),
     p_payment_method: input.paymentMethod,
+    p_team_name: input.teamName.trim(),
     p_upi_utr: input.upiUtr.trim(),
     p_customer_notes: input.customerNotes.trim(),
   });
@@ -130,7 +137,10 @@ export function saveRecentBooking(
     booking_code: receipt.booking_code,
     phone_last4: phone.slice(-4),
     booking_date: receipt.booking_date,
-    slot_label: formatSlotRange(receipt.start_hour, receipt.duration_hours),
+    slot_label: formatMinuteRange(
+      getBookingStartMinute(receipt),
+      getBookingDurationMinutes(receipt)
+    ),
   };
   const updated = [
     entry,
