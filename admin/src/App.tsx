@@ -1,24 +1,57 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { BellRing, X } from 'lucide-react';
+import { getIstNow } from '@shared';
 import { initNativeChrome } from './lib/native';
 import { useAdminAuth } from './hooks/useAdminAuth';
 import { useAdminData } from './hooks/useAdminData';
+import { useBookingAlerts } from './hooks/useBookingAlerts';
 import { useOtaUpdater } from './hooks/useOtaUpdater';
-import { TopAppBar } from './components/layout/TopAppBar';
-import { BottomNavBar, type AdminTabKey } from './components/layout/BottomNavBar';
+import { useViewport } from './hooks/useViewport';
+import type { AdminTabKey } from './components/layout/BottomNavBar';
+import { DesktopAdminShell } from './layouts/desktop/DesktopAdminShell';
+import { MobileAdminShell } from './layouts/mobile/MobileAdminShell';
 import { BootScreen } from './components/ui/BootScreen';
+import { DialogProvider } from './components/ui/DialogProvider';
 import { AuthGate } from './features/auth/AuthGate';
 import { DashboardTab } from './features/dashboard/DashboardTab';
 import { BookingsTab } from './features/bookings/BookingsTab';
+import { CalendarTab } from './features/calendar/CalendarTab';
 import { SlotsTab } from './features/slots/SlotsTab';
 import { RevenueTab } from './features/revenue/RevenueTab';
 import { SettingsTab } from './features/settings/SettingsTab';
 
+const ADMIN_TAB_STORAGE_KEY = 'ilsa_admin_active_tab_v1';
+
+function loadInitialAdminTab(): AdminTabKey {
+  try {
+    const raw = window.localStorage.getItem(ADMIN_TAB_STORAGE_KEY);
+    if (
+      raw === 'home' ||
+      raw === 'bookings' ||
+      raw === 'calendar' ||
+      raw === 'slots' ||
+      raw === 'revenue' ||
+      raw === 'settings'
+    ) {
+      return raw;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'home';
+}
+
 export default function App() {
+  const { isDesktop } = useViewport();
   const { checked, authenticated, markAuthenticated, logout } = useAdminAuth();
-  const { venue, pitches, programs, bookings, loading, refresh } = useAdminData(authenticated);
+  const [tab, setTab] = useState<AdminTabKey>(loadInitialAdminTab);
+  const alerts = useBookingAlerts(authenticated, () => setTab('bookings'));
+  const { venue, pitches, programs, bookings, loading, refresh } = useAdminData(
+    authenticated,
+    alerts.handleIncomingBooking
+  );
   const ota = useOtaUpdater();
-  const [tab, setTab] = useState<AdminTabKey>('home');
+  const [slotTargetDate, setSlotTargetDate] = useState<string | null>(null);
   const [minBootDone, setMinBootDone] = useState(false);
   const [bootDismissed, setBootDismissed] = useState(false);
 
@@ -27,6 +60,14 @@ export default function App() {
     const t = window.setTimeout(() => setMinBootDone(true), 600);
     return () => window.clearTimeout(t);
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [tab]);
 
   const appReady = checked && (!authenticated || Boolean(venue));
   const bootFadingOut = !bootDismissed && minBootDone && appReady;
@@ -42,10 +83,18 @@ export default function App() {
     [bookings]
   );
 
+  const todayCount = useMemo(() => {
+    const today = getIstNow().dateStr;
+    return bookings.filter(
+      (b) => b.booking_date === today && b.status !== 'cancelled' && b.status !== 'no_show'
+    ).length;
+  }, [bookings]);
+
   const bootMessage = !checked ? 'Starting ILSA Admin' : 'Syncing bookings & slots';
+  const Shell = isDesktop ? DesktopAdminShell : MobileAdminShell;
 
   return (
-    <>
+    <DialogProvider>
       {/* Single persistent boot overlay — never unmounts/remounts across auth & data states */}
       {!bootDismissed && <BootScreen message={bootMessage} fadingOut={bootFadingOut} />}
 
@@ -59,79 +108,122 @@ export default function App() {
           }}
         />
       ) : (
-        <div className="min-h-screen bg-[#141415] text-[#ededed] flex flex-col">
-          <TopAppBar
-            venue={venue}
-            pendingCount={pendingCount}
-            loading={loading}
-            onRefresh={refresh}
-            onLogout={logout}
-          />
+        <Shell
+          venue={venue}
+          activeTab={tab}
+          pendingCount={pendingCount}
+          todayCount={todayCount}
+          loading={loading}
+          ota={ota}
+          onSelectTab={setTab}
+          onRefresh={refresh}
+          onLogout={logout}
+        >
+          {venue && (
+            <>
+              {tab === 'home' && (
+                <DashboardTab
+                  venue={venue}
+                  pitches={pitches}
+                  bookings={bookings}
+                  onNavigate={setTab}
+                  onRefresh={refresh}
+                />
+              )}
+              {tab === 'bookings' && (
+                <BookingsTab
+                  venue={venue}
+                  pitches={pitches}
+                  bookings={bookings}
+                  onRefresh={refresh}
+                />
+              )}
+              {tab === 'calendar' && (
+                <CalendarTab
+                  venue={venue}
+                  pitches={pitches}
+                  bookings={bookings}
+                  onOpenInSlots={(dateStr) => {
+                    setSlotTargetDate(dateStr);
+                    setTab('slots');
+                  }}
+                  onRefresh={refresh}
+                />
+              )}
+              {tab === 'slots' && (
+                <SlotsTab
+                  venue={venue}
+                  pitches={pitches}
+                  bookings={bookings}
+                  initialDate={slotTargetDate}
+                  onRefresh={refresh}
+                />
+              )}
+              {tab === 'revenue' && <RevenueTab bookings={bookings} />}
+              {tab === 'settings' && (
+                <SettingsTab
+                  venue={venue}
+                  pitches={pitches}
+                  programs={programs}
+                  ota={ota}
+                  alerts={alerts}
+                  onRefresh={refresh}
+                  onLogout={logout}
+                />
+              )}
+            </>
+          )}
+        </Shell>
+      )}
 
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 sm:px-6 pt-5 pb-28 min-w-0">
-            {ota.status === 'ready' && ota.readyBundleId && (
-              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#2bb673]/30 bg-[#2bb673]/10 px-3.5 py-2.5 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Sparkles className="w-4 h-4 shrink-0 text-[#2bb673]" strokeWidth={1.6} />
-                  <span className="text-[#ededed] truncate">
-                    Update <span className="font-mono-num">v{ota.latestVersion}</span> ready
-                    (auto-applies next launch)
-                  </span>
+      {/* Live Realtime New-Booking Heads-Up Alert Banner */}
+      {authenticated && alerts.liveBanner && (
+        <div className="fixed top-4 inset-x-4 z-[75] flex justify-center pointer-events-none safe-top">
+          <div className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-[#2bb673]/40 bg-[#112018]/96 px-4 py-3 shadow-[0_18px_44px_rgba(0,0,0,0.65)] backdrop-blur-xl">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2bb673]/18 text-[#4cc38a]">
+                <BellRing className="w-4 h-4" strokeWidth={1.9} />
+                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#2bb673] animate-ping" />
+                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#2bb673]" />
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="text-xs font-semibold text-white truncate">
+                    New Booking · {alerts.liveBanner.amountLabel}
+                  </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={ota.applyNow}
-                  className="h-7 shrink-0 rounded-lg bg-[#2bb673] hover:bg-[#34c780] px-2.5 text-[11px] font-medium text-[#141415] transition-colors cursor-pointer"
-                >
-                  Restart
-                </button>
+                <p className="text-xs font-medium text-[#58d294] truncate">
+                  {alerts.liveBanner.title}
+                </p>
+                <p className="font-mono-num text-[10.5px] text-[#9eb0a5] truncate">
+                  {alerts.liveBanner.subtitle}
+                </p>
               </div>
-            )}
+            </div>
 
-            {venue && (
-              <>
-                {tab === 'home' && (
-                  <DashboardTab
-                    venue={venue}
-                    pitches={pitches}
-                    bookings={bookings}
-                    onNavigate={setTab}
-                    onRefresh={refresh}
-                  />
-                )}
-                {tab === 'bookings' && (
-                  <BookingsTab
-                    venue={venue}
-                    pitches={pitches}
-                    bookings={bookings}
-                    onRefresh={refresh}
-                  />
-                )}
-                {tab === 'slots' && (
-                  <SlotsTab
-                    venue={venue}
-                    pitches={pitches}
-                    bookings={bookings}
-                    onRefresh={refresh}
-                  />
-                )}
-                {tab === 'revenue' && <RevenueTab bookings={bookings} />}
-                {tab === 'settings' && (
-                  <SettingsTab
-                    venue={venue}
-                    pitches={pitches}
-                    programs={programs}
-                    ota={ota}
-                    onRefresh={refresh}
-                  />
-                )}
-              </>
-            )}
-          </main>
-
-          <BottomNavBar activeTab={tab} pendingCount={pendingCount} onSelectTab={setTab} />
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('bookings');
+                  alerts.dismissBanner();
+                }}
+                className="h-8 rounded-lg bg-[#2bb673] hover:bg-[#34c780] px-3 text-xs font-semibold text-[#0e1411] transition-colors cursor-pointer"
+              >
+                Review
+              </button>
+              <button
+                type="button"
+                onClick={alerts.dismissBanner}
+                aria-label="Dismiss booking alert"
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[#8ea095] hover:bg-white/[0.08] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" strokeWidth={1.8} />
+              </button>
+            </div>
+          </div>
         </div>
       )}
-    </>
+    </DialogProvider>
   );
 }

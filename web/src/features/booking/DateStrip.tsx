@@ -10,13 +10,12 @@ export function DateStrip({ dateOptions, selectedDate, onSelectDate }: DateStrip
   const isWeekend = isWeekendDateStr(selectedDate);
 
   return (
-    <div className="mb-6">
-      <div className="flex items-center justify-between mb-3">
-        <p className="text-xs font-medium text-[#a1a3a8]">Match date</p>
-        {isWeekend && (
-          <span className="text-xs text-[#d99b38]">Weekend pricing applies</span>
-        )}
-      </div>
+    <div>
+      {isWeekend && (
+        <div className="flex justify-end mb-2">
+          <span className="font-wc-mono text-[11px] text-[#a6631f]">Weekend pricing applies</span>
+        </div>
+      )}
 
       <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
         {dateOptions.map((dateStr, idx) => {
@@ -27,19 +26,19 @@ export function DateStrip({ dateOptions, selectedDate, onSelectDate }: DateStrip
               key={dateStr}
               type="button"
               onClick={() => onSelectDate(dateStr)}
-              className={`flex min-w-[68px] flex-col items-center rounded-lg border px-3 py-2 transition-colors duration-150 shrink-0 cursor-pointer ${
+              className={`flex min-w-[66px] flex-col items-center rounded-xl border px-3 py-2 transition-colors duration-150 shrink-0 cursor-pointer ${
                 active
-                  ? 'border-[#ededee] bg-[#ededee] text-[#111214]'
-                  : 'border-white/[0.08] bg-[#17181b] text-[#a1a3a8] hover:bg-[#202226] hover:text-[#ededee]'
+                  ? 'border-[#221f1b] bg-[#221f1b] text-[#f4efe2] shadow-[0_4px_12px_rgba(34,31,27,0.14)]'
+                  : 'border-[#221f1b]/14 bg-[#f4efe2] text-[#4c443a] hover:border-[#221f1b]/38 hover:text-[#221f1b]'
               }`}
             >
-              <span className={`text-[11px] ${active ? 'text-[#111214]/70' : 'text-[#7c7f87]'}`}>
+              <span className={`text-[10px] ${active ? 'text-[#f4efe2]/75' : 'text-[#7a7062]'}`}>
                 {idx === 0 ? 'Today' : idx === 1 ? 'Tmrw' : weekday}
               </span>
-              <span className="font-mono-num text-base font-medium leading-tight mt-0.5">
+              <span className="font-wc-mono text-base font-medium leading-tight mt-0.5">
                 {day}
               </span>
-              <span className={`text-[11px] ${active ? 'text-[#111214]/70' : 'text-[#7c7f87]'}`}>
+              <span className={`text-[10px] ${active ? 'text-[#f4efe2]/75' : 'text-[#7a7062]'}`}>
                 {month}
               </span>
             </button>

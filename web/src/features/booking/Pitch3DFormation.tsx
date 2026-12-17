@@ -925,13 +925,21 @@ export function Pitch3DFormation({
     controls.maxPolarAngle = Math.PI / 2 - 0.06; // Low dramatic touchline eye-level view without clipping underground
     controls.update();
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
     let userInteracting = false;
+    let resumeOrbitAt = 0;
+    let idleOrbitVel = 0;
     const onControlStart = () => {
       userInteracting = true;
+      idleOrbitVel = 0;
       spinRemainingRef.current = 0; // Hand control immediately to user on drag/pinch
     };
     const onControlEnd = () => {
       userInteracting = false;
+      resumeOrbitAt = performance.now() + 2400; // Resume slow idle orbit cleanly after user pauses
     };
     controls.addEventListener('start', onControlStart);
     controls.addEventListener('end', onControlEnd);
@@ -1088,13 +1096,23 @@ export function Pitch3DFormation({
       crowdCheer *= Math.exp(-dt * 1.15);
       env.updateCrowd(elapsed, crowdCheer);
 
-      // Smooth 360° cinematic spin when triggered (pauses immediately when user touches/drags!)
+      // Smooth 360° cinematic spin when triggered, else gentle mobile-game idle auto-orbit
       if (!userInteracting && spinRemainingRef.current > 0.001) {
+        idleOrbitVel = 0;
         const stepAngle = Math.min(spinRemainingRef.current, dt * 1.9);
         spinRemainingRef.current -= stepAngle;
         offsetVec.copy(camera.position).sub(controls.target);
         spherical.setFromVector3(offsetVec);
         spherical.theta += stepAngle;
+        offsetVec.setFromSpherical(spherical);
+        camera.position.copy(controls.target).add(offsetVec);
+      } else if (!prefersReducedMotion && !userInteracting && performance.now() >= resumeOrbitAt) {
+        // Silky-smooth mobile-game lobby orbit (~1 slow 360° loop every 55s) with ease-in ramp
+        const targetVel = 0.115;
+        idleOrbitVel += (targetVel - idleOrbitVel) * (1 - Math.exp(-dt * 1.8));
+        offsetVec.copy(camera.position).sub(controls.target);
+        spherical.setFromVector3(offsetVec);
+        spherical.theta += idleOrbitVel * dt;
         offsetVec.setFromSpherical(spherical);
         camera.position.copy(controls.target).add(offsetVec);
       }

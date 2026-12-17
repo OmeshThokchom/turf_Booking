@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Building2, Loader2, Save } from 'lucide-react';
 import type { VenueSettings } from '@shared';
 import { hapticTap } from '../../lib/native';
+import { useDialog } from '../../components/ui/DialogProvider';
 import { saveVenueSettings } from '../../services/adminService';
 
 interface VenueSettingsFormProps {
@@ -10,6 +11,7 @@ interface VenueSettingsFormProps {
 }
 
 export function VenueSettingsForm({ venue, onSaved }: VenueSettingsFormProps) {
+  const { toast } = useDialog();
   const [form, setForm] = useState<VenueSettings>(venue);
   const [saving, setSaving] = useState(false);
 
@@ -21,7 +23,10 @@ export function VenueSettingsForm({ venue, onSaved }: VenueSettingsFormProps) {
       await saveVenueSettings(form);
       await onSaved('Venue settings saved');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to save venue settings');
+      toast({
+        message: err instanceof Error ? err.message : 'Failed to save venue settings',
+        tone: 'error',
+      });
     } finally {
       setSaving(false);
     }
@@ -32,11 +37,16 @@ export function VenueSettingsForm({ venue, onSaved }: VenueSettingsFormProps) {
       onSubmit={handleSubmit}
       className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-4"
     >
-      <div>
-        <h3 className="text-base font-medium text-[#ededed]">Venue, UPI and WhatsApp</h3>
-        <p className="text-xs text-[#85858b] mt-0.5">
-          Updates sync directly to the public booking website.
-        </p>
+      <div className="flex items-center gap-3">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#141415] text-[#2bb673]">
+          <Building2 className="w-4 h-4" strokeWidth={1.7} />
+        </span>
+        <div>
+          <h3 className="text-sm font-semibold text-[#ededed]">Venue, UPI and WhatsApp</h3>
+          <p className="text-xs text-[#85858b] mt-0.5">
+            Updates sync directly to the public booking website.
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -189,14 +199,20 @@ export function VenueSettingsForm({ venue, onSaved }: VenueSettingsFormProps) {
         />
       </div>
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="flex w-full h-10 items-center justify-center gap-2 rounded-lg bg-[#ededed] hover:bg-white text-sm font-medium text-[#141415] transition-colors duration-150 cursor-pointer"
-      >
-        {saving && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />}
-        <span>Save venue settings</span>
-      </button>
+      <div className="flex justify-end pt-2 border-t border-white/[0.06]">
+        <button
+          type="submit"
+          disabled={saving}
+          className="h-9 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ededed] hover:bg-white disabled:opacity-60 px-4 text-xs font-semibold text-[#111214] transition-colors cursor-pointer"
+        >
+          {saving ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.8} />
+          ) : (
+            <Save className="w-3.5 h-3.5" strokeWidth={1.8} />
+          )}
+          <span>Save venue settings</span>
+        </button>
+      </div>
     </form>
   );
 }

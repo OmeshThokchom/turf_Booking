@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Pure monochrome white shield + football emblem for crisp Android status bar & lock screen -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2L4,5.4v5.7c0,5.05 3.41,9.76 8,10.9c4.59,-1.14 8,-5.85 8,-10.9V5.4L12,2zM12,6.2c2.65,0 4.8,2.15 4.8,4.8c0,2.65 -2.15,4.8 -4.8,4.8s-4.8,-2.15 -4.8,-4.8C7.2,8.35 9.35,6.2 12,6.2z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,8.2l1.9,1.38l-0.73,2.24h-2.34l-0.73,-2.24z" />
+</vector>

@@ -2,26 +2,25 @@ import { useEffect, useState } from 'react';
 import type { PublicBookingReceipt } from '@shared';
 import { useVenueData } from './hooks/useVenueData';
 import { useRoute } from './hooks/useRoute';
+import { useViewport } from './hooks/useViewport';
 import {
   loadRecentBookings,
   saveRecentBooking,
   type SavedRecentBooking,
 } from './services/bookingService';
 import { ErrorScreen, LoadingScreen } from './components/ui/LoadingScreen';
-import { Navbar } from './components/layout/Navbar';
-import { TrustStrip } from './components/layout/TrustStrip';
-import { Footer } from './components/layout/Footer';
-import { HeroSection } from './features/hero/HeroSection';
-import { ArenaShowcase } from './features/gallery/ArenaShowcase';
-import { BookingLauncherSection } from './features/booking/BookingLauncherSection';
-import { BookingPage, type BookingPreset } from './features/booking/BookingPage';
-import { TrainingSection } from './features/training/TrainingSection';
-import { LocationSection } from './features/location/LocationSection';
+import { DesktopShell } from './layouts/desktop/DesktopShell';
+import { MobileShell } from './layouts/mobile/MobileShell';
+import { HomePage } from './pages/home/HomePage';
+import { BookingPage, type BookingPreset } from './pages/booking/BookingPage';
+import { AboutPage } from './pages/about/AboutPage';
+import { TrainingPage } from './pages/training/TrainingPage';
 import { TrackBookingModal } from './features/tracking/TrackBookingModal';
 
 export default function App() {
   const { venue, pitches, programs, loading, error, refresh } = useVenueData();
   const { route, navigate } = useRoute();
+  const { isDesktop } = useViewport();
   const [trackOpen, setTrackOpen] = useState(false);
   const [recentBookings, setRecentBookings] = useState<SavedRecentBooking[]>(loadRecentBookings);
   const [bookingPreset, setBookingPreset] = useState<BookingPreset | null>(null);
@@ -53,6 +52,51 @@ export default function App() {
     navigate('/book');
   };
 
+  const Shell = isDesktop ? DesktopShell : MobileShell;
+
+  const renderPage = () => {
+    if (!venue) return null;
+    switch (route) {
+      case '/book':
+        return (
+          <BookingPage
+            venue={venue}
+            pitches={pitches}
+            preset={bookingPreset}
+            onBackToArena={() => navigate('/')}
+            onBookingCreated={handleBookingCreated}
+          />
+        );
+      case '/about':
+        return (
+          <AboutPage
+            venue={venue}
+            pitches={pitches}
+            onOpenBooking={() => handleStartBooking()}
+          />
+        );
+      case '/training':
+        return (
+          <TrainingPage
+            venue={venue}
+            programs={programs}
+            onOpenBooking={() => handleStartBooking()}
+          />
+        );
+      case '/':
+      default:
+        return (
+          <HomePage
+            venue={venue}
+            pitches={pitches}
+            programs={programs}
+            onNavigate={navigate}
+            onStartBooking={handleStartBooking}
+          />
+        );
+    }
+  };
+
   return (
     <>
       {/* Single persistent boot overlay — never remounts when venue data arrives */}
@@ -63,62 +107,25 @@ export default function App() {
       ) : !venue ? (
         <div className="min-h-screen bg-[#111214]" />
       ) : (
-        <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#111214] text-[#ededee]">
-          <Navbar
+        <>
+          <Shell
             venue={venue}
             route={route}
             onNavigate={navigate}
             onOpenBooking={() => handleStartBooking()}
             onOpenTrack={() => setTrackOpen(true)}
-          />
-
-          <main className="flex-1 w-full min-w-0">
-            {route === '/book' ? (
-              <BookingPage
-                venue={venue}
-                pitches={pitches}
-                preset={bookingPreset}
-                onBackToArena={() => navigate('/')}
-                onBookingCreated={handleBookingCreated}
-              />
-            ) : (
-              <>
-                <HeroSection
-                  venue={venue}
-                  pitches={pitches}
-                  onOpenBooking={() => handleStartBooking()}
-                  onQuickSelectSlot={(dateStr, startMinute) =>
-                    handleStartBooking({ dateStr, startMinute, durationMinutes: 60 })
-                  }
-                />
-                <TrustStrip venue={venue} pitches={pitches} />
-                <BookingLauncherSection
-                  venue={venue}
-                  pitches={pitches}
-                  onStartBooking={handleStartBooking}
-                />
-                <ArenaShowcase venue={venue} />
-                <TrainingSection venue={venue} programs={programs} />
-                <LocationSection venue={venue} />
-              </>
-            )}
-          </main>
-
-          {route === '/' && (
-            <Footer
-              venue={venue}
-              onNavigate={navigate}
-              onOpenBooking={() => handleStartBooking()}
-              onOpenTrack={() => setTrackOpen(true)}
-            />
-          )}
+          >
+            {renderPage()}
+          </Shell>
 
           <TrackBookingModal
             open={trackOpen}
             onClose={() => setTrackOpen(false)}
+            venue={venue}
+            pitches={pitches}
             recentBookings={recentBookings}
           />
-        </div>
+        </>
       )}
     </>
   );

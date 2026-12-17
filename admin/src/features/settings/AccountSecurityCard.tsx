@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { KeyRound, Loader2, ShieldCheck } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 interface AccountSecurityCardProps {
@@ -50,11 +50,16 @@ export function AccountSecurityCard({ onSaved }: AccountSecurityCardProps) {
       onSubmit={handleUpdatePassword}
       className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-3.5"
     >
-      <div>
-        <h3 className="text-base font-medium text-[#ededed]">Account security</h3>
-        <p className="text-xs text-[#85858b] mt-0.5">
-          Signed in as <span className="font-mono-num text-[#ededed]">{email || 'admin@ilsa.in'}</span>
-        </p>
+      <div className="flex items-center gap-3">
+        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#141415] text-[#2bb673]">
+          <ShieldCheck className="w-4 h-4" strokeWidth={1.7} />
+        </span>
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-[#ededed]">Account security</h3>
+          <p className="text-xs text-[#85858b] mt-0.5 truncate">
+            Signed in as <span className="font-mono-num text-[#ededed]">{email || 'admin@ilsa.in'}</span>
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
@@ -86,14 +91,20 @@ export function AccountSecurityCard({ onSaved }: AccountSecurityCardProps) {
 
       {error && <p className="text-xs text-[#e5484d]">{error}</p>}
 
-      <button
-        type="submit"
-        disabled={saving}
-        className="h-9 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#232325] hover:bg-[#2b2b2e] px-4 text-xs font-medium text-[#ededed] transition-colors duration-150 cursor-pointer"
-      >
-        {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.5} />}
-        <span>Update password</span>
-      </button>
+      <div className="flex justify-end pt-2 border-t border-white/[0.06]">
+        <button
+          type="submit"
+          disabled={saving}
+          className="h-9 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#ededed] hover:bg-white disabled:opacity-60 px-4 text-xs font-semibold text-[#111214] transition-colors cursor-pointer"
+        >
+          {saving ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.8} />
+          ) : (
+            <KeyRound className="w-3.5 h-3.5" strokeWidth={1.8} />
+          )}
+          <span>Update password</span>
+        </button>
+      </div>
     </form>
   );
 }

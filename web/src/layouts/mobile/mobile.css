@@ -1,0 +1,11 @@
+/* Dedicated Mobile-only layout styles (< 1024px) */
+
+.mobile-shell {
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-shell button,
+.mobile-shell a {
+  touch-action: manipulation;
+}

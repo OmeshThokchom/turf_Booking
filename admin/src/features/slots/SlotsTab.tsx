@@ -1,48 +1,61 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import {
   addDaysToDateStr,
-  formatDisplayDate,
-  formatShortDay,
-  getHourlyPrice,
+  formatMinuteOfDay,
   getIstNow,
   type Booking,
   type Pitch,
   type SlotReservation,
   type VenueSettings,
 } from '@shared';
+import { useViewport } from '../../hooks/useViewport';
+import { useDialog } from '../../components/ui/DialogProvider';
 import { hapticTap } from '../../lib/native';
 import {
   createWalkInBooking,
   fetchDaySlotReservations,
   toggleSlotBlock,
 } from '../../services/adminService';
-import { SlotRow } from './SlotRow';
 import { WalkInBookingModal } from './WalkInBookingModal';
+import { DesktopSlotsView } from './desktop/DesktopSlotsView';
+import { MobileSlotsView } from './mobile/MobileSlotsView';
 
-type SessionFilter = 'all' | 'morning' | 'afternoon' | 'evening';
+export type SlotSessionFilter = 'all' | 'morning' | 'afternoon' | 'evening';
 
 interface SlotsTabProps {
   venue: VenueSettings;
   pitches: Pitch[];
   bookings: Booking[];
+  initialDate?: string | null;
   onRefresh: () => Promise<void>;
 }
 
-export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps) {
+export function SlotsTab({ venue, pitches, bookings, initialDate, onRefresh }: SlotsTabProps) {
+  const { isDesktop } = useViewport();
+  const { prompt, toast } = useDialog();
   const istNow = useMemo(() => getIstNow(), []);
-  const dateStrip = useMemo(
-    () => Array.from({ length: 14 }, (_, i) => addDaysToDateStr(istNow.dateStr, i)),
-    [istNow.dateStr]
-  );
 
   const [selectedPitchId, setSelectedPitchId] = useState(pitches[0]?.id ?? '');
-  const [selectedDate, setSelectedDate] = useState(istNow.dateStr);
-  const [sessionFilter, setSessionFilter] = useState<SessionFilter>('all');
+  const [selectedDate, setSelectedDate] = useState(initialDate || istNow.dateStr);
+  const [sessionFilter, setSessionFilter] = useState<SlotSessionFilter>('all');
   const [reservations, setReservations] = useState<SlotReservation[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [walkInMinute, setWalkInMinute] = useState<number | null>(null);
   const [savingWalkIn, setSavingWalkIn] = useState(false);
+
+  useEffect(() => {
+    if (initialDate) {
+      setSelectedDate(initialDate);
+    }
+  }, [initialDate]);
+
+  const dateStrip = useMemo(() => {
+    const base = Array.from({ length: 14 }, (_, i) => addDaysToDateStr(istNow.dateStr, i));
+    if (selectedDate && !base.includes(selectedDate)) {
+      return [selectedDate, ...base];
+    }
+    return base;
+  }, [istNow.dateStr, selectedDate]);
 
   useEffect(() => {
     if (!selectedPitchId && pitches.length > 0) setSelectedPitchId(pitches[0].id);
@@ -63,6 +76,7 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
 
   useEffect(() => {
     loadDaySlots();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePitch?.id, selectedDate, bookings]);
 
   const floodlightMinute = venue.floodlight_start_hour * 60;
@@ -105,7 +119,15 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
     const existing = resByMinute.get(slotMinute);
     let reason = 'Maintenance or training';
     if (!existing) {
-      const input = window.prompt('Block reason (e.g. Academy training, Maintenance):', reason);
+      const input = await prompt({
+        title: `Block ${formatMinuteOfDay(slotMinute)} slot`,
+        description: `Customers will not be able to book this 30-minute block on ${activePitch.name}.`,
+        label: 'Block reason',
+        placeholder: 'e.g. Academy training, Maintenance',
+        defaultValue: 'Academy training',
+        presets: ['Academy training', 'Turf maintenance', 'Private event', 'Weather / Wet pitch'],
+        confirmLabel: 'Block slot',
+      });
       if (input === null) return;
       reason = input || reason;
     }
@@ -118,8 +140,15 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
         reason,
       });
       await loadDaySlots();
+      toast({
+        message: existing ? 'Slot unblocked and reopened' : `Blocked ${formatMinuteOfDay(slotMinute)}`,
+        tone: 'success',
+      });
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to update slot block');
+      toast({
+        message: err instanceof Error ? err.message : 'Failed to update slot block',
+        tone: 'error',
+      });
     }
   };
 
@@ -132,117 +161,45 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
   }
 
   return (
-    <div className="space-y-4">
-      {pitches.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
-          {pitches.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setSelectedPitchId(p.id)}
-              className={`shrink-0 h-8 rounded-lg border px-3 text-xs font-medium cursor-pointer ${
-                p.id === activePitch.id
-                  ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
-                  : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6]'
-              }`}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
+    <>
+      {isDesktop ? (
+        <DesktopSlotsView
+          venue={venue}
+          pitches={pitches}
+          activePitch={activePitch}
+          dateStrip={dateStrip}
+          selectedDate={selectedDate}
+          sessionFilter={sessionFilter}
+          slotMinutes={slotMinutes}
+          filteredSlots={filteredSlots}
+          resByMinute={resByMinute}
+          bookingById={bookingById}
+          loadingSlots={loadingSlots}
+          onSelectPitch={setSelectedPitchId}
+          onSelectDate={setSelectedDate}
+          onSelectSession={setSessionFilter}
+          onBookSlot={setWalkInMinute}
+          onToggleBlock={handleToggleBlock}
+        />
+      ) : (
+        <MobileSlotsView
+          venue={venue}
+          pitches={pitches}
+          activePitch={activePitch}
+          dateStrip={dateStrip}
+          selectedDate={selectedDate}
+          sessionFilter={sessionFilter}
+          filteredSlots={filteredSlots}
+          resByMinute={resByMinute}
+          bookingById={bookingById}
+          loadingSlots={loadingSlots}
+          onSelectPitch={setSelectedPitchId}
+          onSelectDate={setSelectedDate}
+          onSelectSession={setSessionFilter}
+          onBookSlot={setWalkInMinute}
+          onToggleBlock={handleToggleBlock}
+        />
       )}
-
-      <div>
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-medium text-[#a1a1a6]">
-            {formatDisplayDate(selectedDate)} · 30-min grid
-          </span>
-          {loadingSlots && <Loader2 className="w-4 h-4 animate-spin text-[#85858b]" strokeWidth={1.5} />}
-        </div>
-        <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          {dateStrip.map((d, i) => {
-            const { weekday, day } = formatShortDay(d);
-            const active = d === selectedDate;
-            return (
-              <button
-                key={d}
-                type="button"
-                onClick={() => {
-                  hapticTap();
-                  setSelectedDate(d);
-                }}
-                className={`flex min-w-[56px] flex-col items-center rounded-lg border py-2 px-2 shrink-0 transition-colors duration-150 cursor-pointer ${
-                  active
-                    ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
-                    : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6]'
-                }`}
-              >
-                <span className={`text-[11px] ${active ? 'text-[#141415]/70' : 'text-[#85858b]'}`}>
-                  {i === 0 ? 'Today' : weekday}
-                </span>
-                <span className="font-mono-num text-base font-medium leading-tight mt-0.5">
-                  {day}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Session jump filter */}
-      <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-        {(
-          [
-            { id: 'all', label: 'All day' },
-            { id: 'morning', label: 'Morning' },
-            { id: 'afternoon', label: 'Afternoon' },
-            { id: 'evening', label: 'Evening lights' },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => {
-              hapticTap();
-              setSessionFilter(tab.id);
-            }}
-            className={`h-8 shrink-0 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
-              sessionFilter === tab.id
-                ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
-                : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-2">
-        {filteredSlots.map((slotMin) => {
-          const res = resByMinute.get(slotMin);
-          const booking = res?.booking_id ? bookingById.get(res.booking_id) : undefined;
-          const hourlyRate = getHourlyPrice(
-            activePitch,
-            selectedDate,
-            Math.floor(slotMin / 60),
-            venue.floodlight_start_hour
-          );
-          return (
-            <SlotRow
-              key={slotMin}
-              slotMinute={slotMin}
-              hourlyRate={hourlyRate}
-              reservation={res}
-              booking={booking}
-              onBook={() => {
-                hapticTap();
-                setWalkInMinute(slotMin);
-              }}
-              onToggleBlock={() => handleToggleBlock(slotMin)}
-            />
-          );
-        })}
-      </div>
 
       {walkInMinute !== null && (
         <WalkInBookingModal
@@ -265,13 +222,16 @@ export function SlotsTab({ venue, pitches, bookings, onRefresh }: SlotsTabProps)
               await onRefresh();
               await loadDaySlots();
             } catch (err) {
-              alert(err instanceof Error ? err.message : 'Could not create walk-in booking');
+              toast({
+                message: err instanceof Error ? err.message : 'Could not create walk-in booking',
+                tone: 'error',
+              });
             } finally {
               setSavingWalkIn(false);
             }
           }}
         />
       )}
-    </div>
+    </>
   );
 }

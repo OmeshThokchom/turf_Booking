@@ -28,10 +28,14 @@ export function PaymentModal({ booking, busy, onClose, onSave }: PaymentModalPro
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 p-3 sm:p-4 backdrop-blur-sm"
+    >
       <form
+        onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-white/[0.1] bg-[#19191b] p-5 space-y-4"
+        className="w-full max-w-md rounded-2xl border border-white/[0.11] bg-[#18191d] p-5 space-y-4 shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
       >
         <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
           <div>

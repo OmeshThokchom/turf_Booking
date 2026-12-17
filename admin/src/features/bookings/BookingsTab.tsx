@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
 import {
   buildAdminConfirmWhatsAppMessage,
   buildAdminReminderWhatsAppMessage,
@@ -10,10 +9,15 @@ import {
   type Pitch,
   type VenueSettings,
 } from '@shared';
+import { useViewport } from '../../hooks/useViewport';
+import { useDialog } from '../../components/ui/DialogProvider';
 import { hapticTap, openExternalUrl } from '../../lib/native';
 import { recordBookingPayment, updateBookingStatus } from '../../services/adminService';
-import { BookingCard } from './BookingCard';
 import { PaymentModal } from './PaymentModal';
+import { DesktopBookingsView } from './desktop/DesktopBookingsView';
+import { MobileBookingsView } from './mobile/MobileBookingsView';
+
+export type BookingFilterKey = 'pending' | 'today' | 'upcoming' | 'all';
 
 interface BookingsTabProps {
   venue: VenueSettings;
@@ -22,11 +26,11 @@ interface BookingsTabProps {
   onRefresh: () => Promise<void>;
 }
 
-type FilterKey = 'pending' | 'today' | 'upcoming' | 'all';
-
 export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTabProps) {
+  const { isDesktop } = useViewport();
+  const { toast } = useDialog();
   const todayStr = getIstNow().dateStr;
-  const [filter, setFilter] = useState<FilterKey>('pending');
+  const [filter, setFilter] = useState<BookingFilterKey>('pending');
   const [query, setQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [payModalBooking, setPayModalBooking] = useState<Booking | null>(null);
@@ -36,6 +40,9 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
     for (const p of pitches) m.set(p.id, p.name);
     return m;
   }, [pitches]);
+
+  const getPitchName = (b: Booking) =>
+    b.pitches?.name || pitchNameMap.get(b.pitch_id) || 'Main Turf';
 
   const pendingCount = useMemo(
     () => bookings.filter((b) => b.status === 'pending').length,
@@ -68,106 +75,59 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
       await updateBookingStatus(booking.id, nextStatus);
       await onRefresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to update booking');
+      toast({
+        message: err instanceof Error ? err.message : 'Failed to update booking',
+        tone: 'error',
+      });
     } finally {
       setBusyId(null);
     }
   };
 
+  const handleWhatsAppConfirm = (b: Booking) => {
+    hapticTap();
+    openExternalUrl(
+      buildWhatsAppUrl(
+        b.customer_phone,
+        buildAdminConfirmWhatsAppMessage(venue, b, getPitchName(b))
+      )
+    );
+  };
+
+  const handleWhatsAppReminder = (b: Booking) => {
+    hapticTap();
+    openExternalUrl(
+      buildWhatsAppUrl(
+        b.customer_phone,
+        buildAdminReminderWhatsAppMessage(venue, b, getPitchName(b))
+      )
+    );
+  };
+
+  const sharedProps = {
+    filter,
+    query,
+    pendingCount,
+    filtered,
+    busyId,
+    getPitchName,
+    onFilterChange: setFilter,
+    onQueryChange: setQuery,
+    onStatusChange: handleStatusChange,
+    onOpenPayment: (b: Booking) => {
+      hapticTap();
+      setPayModalBooking(b);
+    },
+    onWhatsAppConfirm: handleWhatsAppConfirm,
+    onWhatsAppReminder: handleWhatsAppReminder,
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="space-y-3">
-        <div className="relative">
-          <Search
-            className="w-4 h-4 text-[#85858b] absolute left-3 top-1/2 -translate-y-1/2"
-            strokeWidth={1.5}
-          />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search team, player, phone, or ID"
-            className="w-full h-10 rounded-lg border border-white/[0.08] bg-[#19191b] pl-9 pr-3 text-sm text-[#ededed] placeholder:text-[#85858b] focus:border-white/[0.24] focus:outline-none"
-          />
-        </div>
-
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
-          {(
-            [
-              { key: 'pending', label: `Pending (${pendingCount})` },
-              { key: 'today', label: 'Today' },
-              { key: 'upcoming', label: 'Upcoming' },
-              { key: 'all', label: 'All' },
-            ] as const
-          ).map((tab) => {
-            const active = filter === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => {
-                  hapticTap();
-                  setFilter(tab.key);
-                }}
-                className={`shrink-0 h-8 rounded-lg border px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
-                  active
-                    ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
-                    : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6] hover:text-[#ededed]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/[0.08] bg-[#19191b]/50 p-10 text-center">
-          <p className="text-sm font-medium text-[#a1a1a6]">No bookings in this view</p>
-          <p className="text-xs text-[#85858b] mt-1">
-            {filter === 'pending'
-              ? 'New website bookings appear here in real time.'
-              : 'Switch filters or add a walk-in from the Slots tab.'}
-          </p>
-        </div>
+    <>
+      {isDesktop ? (
+        <DesktopBookingsView {...sharedProps} />
       ) : (
-        <div className="space-y-3">
-          {filtered.map((b) => {
-            const pitchName = b.pitches?.name || pitchNameMap.get(b.pitch_id) || 'Main Turf';
-            return (
-              <BookingCard
-                key={b.id}
-                booking={b}
-                pitchName={pitchName}
-                busy={busyId === b.id}
-                onStatusChange={(status) => handleStatusChange(b, status)}
-                onOpenPayment={() => {
-                  hapticTap();
-                  setPayModalBooking(b);
-                }}
-                onWhatsAppConfirm={() => {
-                  hapticTap();
-                  openExternalUrl(
-                    buildWhatsAppUrl(
-                      b.customer_phone,
-                      buildAdminConfirmWhatsAppMessage(venue, b, pitchName)
-                    )
-                  );
-                }}
-                onWhatsAppReminder={() => {
-                  hapticTap();
-                  openExternalUrl(
-                    buildWhatsAppUrl(
-                      b.customer_phone,
-                      buildAdminReminderWhatsAppMessage(venue, b, pitchName)
-                    )
-                  );
-                }}
-              />
-            );
-          })}
-        </div>
+        <MobileBookingsView {...sharedProps} />
       )}
 
       {payModalBooking && (
@@ -187,13 +147,16 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
               setPayModalBooking(null);
               await onRefresh();
             } catch (err) {
-              alert(err instanceof Error ? err.message : 'Could not update payment');
+              toast({
+                message: err instanceof Error ? err.message : 'Could not update payment',
+                tone: 'error',
+              });
             } finally {
               setBusyId(null);
             }
           }}
         />
       )}
-    </div>
+    </>
   );
 }

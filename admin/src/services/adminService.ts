@@ -38,10 +38,20 @@ export async function fetchAdminBundle(): Promise<AdminDataBundle> {
   };
 }
 
-export function subscribeToAdminRealtime(onChange: () => void) {
+export function subscribeToAdminRealtime(
+  onChange: () => void,
+  onNewBooking?: (booking: Booking) => void
+) {
   const channel = supabase
     .channel('admin-live-sync')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, onChange)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bookings' }, (payload) => {
+      onChange();
+      if (onNewBooking && payload.new && typeof payload.new === 'object') {
+        onNewBooking(payload.new as Booking);
+      }
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings' }, onChange)
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'bookings' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'slot_reservations' }, onChange)
     .subscribe();
 

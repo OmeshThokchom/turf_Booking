@@ -13,6 +13,10 @@ const config: CapacitorConfig = {
       style: 'DARK',
       backgroundColor: '#141415',
     },
+    LocalNotifications: {
+      smallIcon: 'ic_stat_ilsa',
+      iconColor: '#2bb673',
+    },
     CapacitorUpdater: {
       autoUpdate: false,
       resetWhenUpdate: true,

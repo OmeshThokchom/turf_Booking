@@ -2,6 +2,7 @@ import { LogOut, RefreshCw } from 'lucide-react';
 import type { VenueSettings } from '@shared';
 import { hapticTap } from '../../lib/native';
 import { IlsaLogo } from '../ui/IlsaLogo';
+import { useDialog } from '../ui/DialogProvider';
 
 interface TopAppBarProps {
   venue: VenueSettings | null;
@@ -12,6 +13,7 @@ interface TopAppBarProps {
 }
 
 export function TopAppBar({ venue, pendingCount, loading, onRefresh, onLogout }: TopAppBarProps) {
+  const { confirm } = useDialog();
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0f0f10]/95 backdrop-blur-md safe-top">
       <div className="mx-auto flex h-12 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
@@ -42,8 +44,15 @@ export function TopAppBar({ venue, pendingCount, loading, onRefresh, onLogout }:
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (window.confirm('Sign out of ILSA Admin?')) onLogout();
+            onClick={async () => {
+              const ok = await confirm({
+                title: 'Sign out of ILSA Admin?',
+                description: 'You will need your authorized owner credentials to sign back in.',
+                confirmLabel: 'Sign out',
+                tone: 'danger',
+                icon: 'logout',
+              });
+              if (ok) onLogout();
             }}
             className="h-7 w-7 inline-flex items-center justify-center rounded-md border border-white/[0.08] bg-[#19191b] hover:bg-[#232325] text-[#85858b] hover:text-[#e5484d] transition-colors duration-150 cursor-pointer"
             title="Sign out"

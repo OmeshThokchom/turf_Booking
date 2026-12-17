@@ -1,0 +1,103 @@
+/* Lemo-Opuscar Watercolor Brush Journal Theme Tokens & Motion */
+
+.wc-sheet {
+  --wc-paper: #f4efe2;
+  --wc-paper-deep: #eae2cf;
+  --wc-vellum: rgba(248, 244, 234, 0.84);
+  --wc-ink: #221f1b;
+  --wc-umber: #5c5347;
+  --wc-muted: #7a7062;
+  --wc-rule: rgba(34, 31, 27, 0.13);
+  --wc-rule-soft: rgba(34, 31, 27, 0.08);
+  --wc-turf: #2b6b49;
+  --wc-turf-deep: #1f5237;
+  --wc-turf-wash: rgba(43, 107, 73, 0.11);
+  --wc-vermilion: #c8442a;
+  --wc-vermilion-wash: rgba(200, 68, 42, 0.1);
+  background-color: var(--wc-paper);
+  color: var(--wc-ink);
+  position: relative;
+}
+
+.font-wc-serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-wc-hand {
+  font-family: 'Caveat', cursive;
+}
+
+.font-wc-mono {
+  font-family: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle warm cotton paper fibre grain overlay for DOM sections */
+.wc-paper-grain {
+  background-image:
+    radial-gradient(rgba(92, 83, 71, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(43, 107, 73, 0.03) 1px, transparent 0),
+    linear-gradient(180deg, rgba(244, 239, 226, 0) 0%, rgba(232, 223, 202, 0.32) 100%);
+  background-size: 26px 26px, 41px 41px, 100% 100%;
+  background-position: 0 0, 13px 17px, 0 0;
+}
+
+/* Brush-edge left-to-right ink writing reveal */
+@keyframes wc-ink-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+
+@keyframes wc-wash-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.wc-reveal-ink {
+  animation: wc-ink-reveal 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-wash-enter {
+  animation: wc-wash-in 750ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wc-delay-1 {
+  animation-delay: 140ms;
+}
+
+.wc-delay-2 {
+  animation-delay: 280ms;
+}
+
+.wc-delay-3 {
+  animation-delay: 420ms;
+}
+
+/* Organic hand-stamped vermilion seal */
+.wc-stamp {
+  border: 1.5px solid rgba(200, 68, 42, 0.55);
+  color: #b63a22;
+  background: rgba(200, 68, 42, 0.06);
+  transform: rotate(-1.5deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wc-reveal-ink,
+  .wc-wash-enter {
+    animation: none !important;
+  }
+}

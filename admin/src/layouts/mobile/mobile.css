@@ -1,0 +1,7 @@
+/* Mobile Native App Shell Styles (< 1024px & Capacitor Android APK) */
+
+.admin-mobile-shell {
+  min-height: 100dvh;
+  background-color: #141415;
+  color: #ededed;
+}

@@ -2,21 +2,31 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import type { Pitch, TrainingProgram, VenueSettings } from '@shared';
 import type { OtaUpdateState } from '../../hooks/useOtaUpdater';
-import { VenueSettingsForm } from './VenueSettingsForm';
-import { PitchPricingManager } from './PitchPricingManager';
-import { ProgramsManager } from './ProgramsManager';
-import { AccountSecurityCard } from './AccountSecurityCard';
-import { AppUpdateCard } from './AppUpdateCard';
+import type { BookingAlertsState } from '../../hooks/useBookingAlerts';
+import { useViewport } from '../../hooks/useViewport';
+import { DesktopSettingsView } from './desktop/DesktopSettingsView';
+import { MobileSettingsView } from './mobile/MobileSettingsView';
 
 interface SettingsTabProps {
   venue: VenueSettings;
   pitches: Pitch[];
   programs: TrainingProgram[];
   ota: OtaUpdateState;
+  alerts: BookingAlertsState;
   onRefresh: () => Promise<void>;
+  onLogout: () => void;
 }
 
-export function SettingsTab({ venue, pitches, programs, ota, onRefresh }: SettingsTabProps) {
+export function SettingsTab({
+  venue,
+  pitches,
+  programs,
+  ota,
+  alerts,
+  onRefresh,
+  onLogout,
+}: SettingsTabProps) {
+  const { isDesktop } = useViewport();
   const [savedToast, setSavedToast] = useState('');
 
   const handleSaved = async (msg: string) => {
@@ -26,19 +36,35 @@ export function SettingsTab({ venue, pitches, programs, ota, onRefresh }: Settin
   };
 
   return (
-    <div className="space-y-5 pb-6">
+    <div className="space-y-4">
       {savedToast && (
-        <div className="sticky top-14 z-30 flex items-center justify-center gap-2 rounded-lg border border-white/[0.12] bg-[#232325] px-4 py-2.5 text-xs font-medium text-[#ededed]">
-          <Check className="w-4 h-4 text-[#2bb673]" strokeWidth={1.5} />
+        <div className="sticky top-16 z-30 flex items-center justify-center gap-2 rounded-xl border border-[#2bb673]/30 bg-[#18221c] px-4 py-2.5 text-xs font-medium text-[#ededed] shadow-lg">
+          <Check className="w-4 h-4 text-[#2bb673]" strokeWidth={1.8} />
           <span>{savedToast}</span>
         </div>
       )}
 
-      <VenueSettingsForm venue={venue} onSaved={handleSaved} />
-      <PitchPricingManager initialPitches={pitches} onSaved={handleSaved} />
-      <ProgramsManager initialPrograms={programs} onSaved={handleSaved} />
-      <AccountSecurityCard onSaved={handleSaved} />
-      <AppUpdateCard ota={ota} />
+      {isDesktop ? (
+        <DesktopSettingsView
+          venue={venue}
+          pitches={pitches}
+          programs={programs}
+          ota={ota}
+          alerts={alerts}
+          onSaved={handleSaved}
+        />
+      ) : (
+        <MobileSettingsView
+          venue={venue}
+          pitches={pitches}
+          programs={programs}
+          ota={ota}
+          alerts={alerts}
+          onSaved={handleSaved}
+          onRefresh={onRefresh}
+          onLogout={onLogout}
+        />
+      )}
     </div>
   );
 }
