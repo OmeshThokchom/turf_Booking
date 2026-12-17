@@ -1,7 +1,13 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'prompt' | 'unsupported';
+
+interface NotificationSettingsBridge {
+  open(): Promise<void>;
+}
+
+const NotificationSettingsNative = registerPlugin<NotificationSettingsBridge>('NotificationSettings');
 
 const BOOKING_CHANNEL_ID = 'ilsa-bookings-v2';
 let channelInitialized = false;
@@ -69,6 +75,20 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
     return 'prompt';
   } catch {
     return 'unsupported';
+  }
+}
+
+/**
+ * Opens Android's exact App Notification Settings page (ILSA Turf Admin -> Notifications)
+ * so the user can toggle notifications ON in one tap if previously denied.
+ */
+export async function openNativeNotificationSettings(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    await NotificationSettingsNative.open();
+    return true;
+  } catch {
+    return false;
   }
 }
 

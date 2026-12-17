@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Bell, BellOff, BellRing, Check, Volume2, VolumeX } from 'lucide-react';
+import { Bell, BellOff, BellRing, Check, Settings, Volume2, VolumeX } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import type { BookingAlertsState } from '../../hooks/useBookingAlerts';
 import { hapticTap } from '../../lib/native';
 import { useDialog } from '../../components/ui/DialogProvider';
@@ -11,16 +12,33 @@ interface NotificationsCardProps {
 export function NotificationsCard({ alerts }: NotificationsCardProps) {
   const { toast } = useDialog();
   const [testing, setTesting] = useState(false);
+  const isNative = Capacitor.isNativePlatform();
 
   const handleEnable = async () => {
     hapticTap(true);
+    if (alerts.permission === 'denied' && isNative) {
+      const opened = await alerts.openDeviceSettings();
+      if (!opened) {
+        toast({
+          message: 'Open Phone Settings → Apps → ILSA Turf Admin → Notifications and turn ON',
+          tone: 'info',
+        });
+      }
+      return;
+    }
+
     const perm = await alerts.enableNotifications();
     if (perm === 'granted') {
-      toast({ message: 'Realtime booking notifications enabled', tone: 'success' });
-    } else if (perm === 'denied') {
+      toast({ message: 'Realtime booking notifications active', tone: 'success' });
+    } else if (perm === 'denied' && !isNative) {
       toast({
-        message: 'Notification permission blocked — allow it in device or browser settings',
+        message: 'Notifications blocked — click the lock icon in your browser address bar to Allow',
         tone: 'error',
+      });
+    } else if (perm === 'unsupported' && isNative) {
+      toast({
+        message: 'Install the latest APK from App updates below to enable native Android alerts',
+        tone: 'info',
       });
     }
   };
@@ -31,7 +49,9 @@ export function NotificationsCard({ alerts }: NotificationsCardProps) {
       const res = await alerts.sendTestNotification();
       if (!res.deliveredOs && res.permission === 'denied') {
         toast({
-          message: 'In-app alert played; enable OS notifications in browser/phone settings for tray alerts',
+          message: isNative
+            ? 'Tap "Open Settings" above to turn on Android notifications'
+            : 'Allow notifications from your browser address bar for system popups',
           tone: 'info',
         });
       }
@@ -45,7 +65,19 @@ export function NotificationsCard({ alerts }: NotificationsCardProps) {
       ? { label: 'Active', cls: 'border-[#2bb673]/30 bg-[#2bb673]/12 text-[#4cc38a]' }
       : alerts.permission === 'denied'
         ? { label: 'Blocked', cls: 'border-[#e5484d]/30 bg-[#e5484d]/12 text-[#f07175]' }
-        : { label: 'Permission needed', cls: 'border-[#d99b38]/30 bg-[#d99b38]/12 text-[#eab354]' };
+        : alerts.permission === 'unsupported'
+          ? { label: isNative ? 'Update APK' : 'Unavailable', cls: 'border-white/[0.1] bg-[#232325] text-[#a1a1a6]' }
+          : { label: 'Permission needed', cls: 'border-[#d99b38]/30 bg-[#d99b38]/12 text-[#eab354]' };
+
+  const showPrimaryAction = alerts.permission !== 'granted';
+  const primaryLabel =
+    alerts.permission === 'denied'
+      ? isNative
+        ? 'Open Settings'
+        : 'Enable in browser'
+      : alerts.permission === 'unsupported' && isNative
+        ? 'Needs latest APK'
+        : 'Allow alerts';
 
   return (
     <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-4">
@@ -69,6 +101,22 @@ export function NotificationsCard({ alerts }: NotificationsCardProps) {
           <span>{permBadge.label}</span>
         </span>
       </div>
+
+      {/* Helper note when blocked or on older APK */}
+      {alerts.permission === 'denied' && (
+        <p className="rounded-lg border border-[#e5484d]/25 bg-[#e5484d]/10 px-3 py-2 text-[11.5px] text-[#f3b0b2] leading-relaxed">
+          {isNative
+            ? 'Notifications are currently off in Android. Tap Open Settings below and switch Notifications ON for lock-screen alerts.'
+            : 'Notifications are blocked in your browser. Click the site settings / lock icon in the address bar and allow Notifications.'}
+        </p>
+      )}
+
+      {alerts.permission === 'unsupported' && isNative && (
+        <p className="rounded-lg border border-[#d99b38]/25 bg-[#d99b38]/10 px-3 py-2 text-[11.5px] text-[#f0be67] leading-relaxed">
+          Your installed APK needs a one-time update for native Android lock-screen alerts. Tap{' '}
+          <strong className="text-white">Latest APK</strong> under App updates below.
+        </p>
+      )}
 
       {/* Toggles */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -128,19 +176,21 @@ export function NotificationsCard({ alerts }: NotificationsCardProps) {
       {/* Balanced Action Buttons */}
       <div
         className={`grid gap-2.5 pt-2 border-t border-white/[0.06] sm:flex sm:items-center sm:justify-end ${
-          alerts.permission !== 'granted' && alerts.permission !== 'unsupported'
-            ? 'grid-cols-2'
-            : 'grid-cols-1'
+          showPrimaryAction ? 'grid-cols-2' : 'grid-cols-1'
         }`}
       >
-        {alerts.permission !== 'granted' && alerts.permission !== 'unsupported' && (
+        {showPrimaryAction && (
           <button
             type="button"
             onClick={handleEnable}
             className="h-9 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2bb673] hover:bg-[#34c780] px-3.5 text-xs font-semibold text-[#0e1411] transition-colors cursor-pointer whitespace-nowrap"
           >
-            <BellRing className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
-            <span>Enable alerts</span>
+            {alerts.permission === 'denied' ? (
+              <Settings className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+            ) : (
+              <BellRing className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} />
+            )}
+            <span>{primaryLabel}</span>
           </button>
         )}
 

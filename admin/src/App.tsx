@@ -119,6 +119,39 @@ export default function App() {
           onRefresh={refresh}
           onLogout={logout}
         >
+          {/* One-tap Notification Permission Bar (when alerts are not yet allowed) */}
+          {alerts.enabled &&
+            !alerts.promptDismissed &&
+            (alerts.permission === 'prompt' || alerts.permission === 'denied') && (
+              <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-[#d99b38]/30 bg-[#1c1912] px-3.5 py-2.5 text-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <BellRing className="w-4 h-4 shrink-0 text-[#eab354]" strokeWidth={1.7} />
+                  <p className="text-[#ededed] truncate">
+                    {alerts.permission === 'denied'
+                      ? 'Notifications are off — enable in settings for instant booking alerts'
+                      : 'Allow notifications to get instant lock-screen alerts for new bookings'}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => alerts.enableNotifications()}
+                    className="h-7 rounded-lg bg-[#2bb673] hover:bg-[#34c780] px-2.5 text-[11px] font-semibold text-[#0e1411] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {alerts.permission === 'denied' ? 'Settings' : 'Allow'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={alerts.dismissPrompt}
+                    aria-label="Dismiss notification prompt"
+                    className="h-7 w-7 inline-flex items-center justify-center rounded-lg text-[#85858b] hover:bg-white/[0.06] hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" strokeWidth={1.7} />
+                  </button>
+                </div>
+              </div>
+            )}
+
           {venue && (
             <>
               {tab === 'home' && (

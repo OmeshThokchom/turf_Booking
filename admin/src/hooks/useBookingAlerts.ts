@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import {
   formatDisplayDate,
   formatINR,
@@ -12,6 +14,7 @@ import {
   dispatchSystemBookingNotification,
   getNotificationPermissionState,
   initNotificationChannel,
+  openNativeNotificationSettings,
   playBookingChime,
   registerNativeNotificationTapListener,
   requestNotificationPermission,
@@ -19,6 +22,7 @@ import {
 } from '../lib/notifications';
 
 const PREFS_KEY = 'ilsa_admin_alert_prefs_v1';
+const AUTO_ASKED_KEY = 'ilsa_admin_notif_prompted_v1';
 
 interface AlertPrefs {
   enabled: boolean;
@@ -50,6 +54,7 @@ function loadAlertPrefs(): AlertPrefs {
 export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
   const [prefs, setPrefs] = useState<AlertPrefs>(loadAlertPrefs);
   const [permission, setPermission] = useState<NotificationPermissionState>('prompt');
+  const [promptDismissed, setPromptDismissed] = useState(false);
   const [liveBanner, setLiveBanner] = useState<LiveBookingBanner | null>(null);
   const seenIdsRef = useRef<Set<string>>(new Set());
   const bannerTimerRef = useRef<number | null>(null);
@@ -65,14 +70,75 @@ export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
     }
   }, [prefs]);
 
+  const refreshPermission = useCallback(async () => {
+    const state = await getNotificationPermissionState();
+    setPermission(state);
+    return state;
+  }, []);
+
+  // Init channel, auto-prompt on first Android launch, and re-check permission on app resume
   useEffect(() => {
     if (!enabled) return;
-    initNotificationChannel();
-    getNotificationPermissionState().then(setPermission);
-    return registerNativeNotificationTapListener(() => {
+    let active = true;
+
+    const bootstrap = async () => {
+      await initNotificationChannel();
+      const current = await getNotificationPermissionState();
+      if (!active) return;
+      setPermission(current);
+
+      // On Android 13+ native APK, proactively request notification permission on first open
+      if (Capacitor.isNativePlatform() && current === 'prompt') {
+        try {
+          const alreadyAsked = window.localStorage.getItem(AUTO_ASKED_KEY) === '1';
+          if (!alreadyAsked) {
+            window.localStorage.setItem(AUTO_ASKED_KEY, '1');
+            const after = await requestNotificationPermission();
+            if (active) setPermission(after);
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    };
+
+    bootstrap();
+
+    const removeTap = registerNativeNotificationTapListener(() => {
       onOpenBookingsRef.current();
     });
-  }, [enabled]);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshPermission();
+      }
+    };
+    const onFocus = () => {
+      refreshPermission();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('focus', onFocus);
+
+    let appStateHandle: { remove: () => Promise<void> } | null = null;
+    if (Capacitor.isNativePlatform()) {
+      CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) refreshPermission();
+      })
+        .then((h) => {
+          if (active) appStateHandle = h;
+          else h.remove().catch(() => {});
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+      removeTap();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('focus', onFocus);
+      appStateHandle?.remove().catch(() => {});
+    };
+  }, [enabled, refreshPermission]);
 
   const showBanner = useCallback((banner: LiveBookingBanner) => {
     setLiveBanner(banner);
@@ -87,14 +153,28 @@ export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
     setLiveBanner(null);
   }, []);
 
+  const openDeviceSettings = useCallback(async () => {
+    hapticTap(true);
+    return openNativeNotificationSettings();
+  }, []);
+
   const enableNotifications = useCallback(async () => {
+    // If already denied on Android, jump straight to Android App Notification Settings
+    if (permission === 'denied' && Capacitor.isNativePlatform()) {
+      await openNativeNotificationSettings();
+      return 'denied' as NotificationPermissionState;
+    }
+
     const next = await requestNotificationPermission();
     setPermission(next);
     if (next === 'granted') {
       setPrefs((p) => ({ ...p, enabled: true }));
+    } else if (next === 'denied' && Capacitor.isNativePlatform()) {
+      // Android permanently denied or suppressed system dialog -> open App Notification Settings
+      await openNativeNotificationSettings();
     }
     return next;
-  }, []);
+  }, [permission]);
 
   const setEnabled = useCallback((val: boolean) => {
     setPrefs((p) => ({ ...p, enabled: val }));
@@ -110,7 +190,6 @@ export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
       if (booking.id && seenIdsRef.current.has(booking.id)) return;
       if (booking.id) seenIdsRef.current.add(booking.id);
 
-      // Skip self-entered walk-in bookings on the admin desk
       if (booking.source === 'walk_in') return;
 
       const squad = booking.team_name?.trim()
@@ -177,9 +256,13 @@ export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
     enabled: prefs.enabled,
     sound: prefs.sound,
     permission,
+    promptDismissed,
+    dismissPrompt: () => setPromptDismissed(true),
     liveBanner,
     dismissBanner,
+    refreshPermission,
     enableNotifications,
+    openDeviceSettings,
     setEnabled,
     setSound,
     handleIncomingBooking,
