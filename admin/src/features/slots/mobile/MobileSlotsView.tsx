@@ -93,7 +93,7 @@ export function MobileSlotsView({
                 className={`flex min-w-[56px] flex-col items-center rounded-lg border py-2 px-2 shrink-0 transition-colors cursor-pointer ${
                   active
                     ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
-                    : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6]'
+                    : 'admin-glass-subtle border-white/[0.09] bg-[#19191b] text-[#a1a1a6]'
                 }`}
               >
                 <span className={`text-[11px] ${active ? 'text-[#141415]/70' : 'text-[#85858b]'}`}>

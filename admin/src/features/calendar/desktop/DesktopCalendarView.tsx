@@ -48,7 +48,7 @@ export function DesktopCalendarView({ data, onOpenInSlots }: DesktopCalendarView
   return (
     <div className="space-y-5">
       {/* Top Executive Month Controls & Summary Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-[#16171a] px-4 py-3">
+      <div className="admin-glass flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/[0.09] bg-[#16171a] px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#111214] p-0.5">
             <button
@@ -121,7 +121,7 @@ export function DesktopCalendarView({ data, onOpenInSlots }: DesktopCalendarView
       {/* Main 12-Col Calendar + Day Agenda Split */}
       <div className="grid grid-cols-12 gap-5 items-start">
         {/* LEFT 8 COLS: 7-Column Month Grid */}
-        <div className="col-span-8 rounded-xl border border-white/[0.08] bg-[#16171a] overflow-hidden">
+        <div className="admin-glass col-span-8 rounded-xl border border-white/[0.09] bg-[#16171a] overflow-hidden">
           {/* Weekday Headers */}
           <div className="grid grid-cols-7 border-b border-white/[0.08] bg-[#121316]">
             {WEEKDAYS.map((wd, idx) => (
@@ -210,7 +210,7 @@ export function DesktopCalendarView({ data, onOpenInSlots }: DesktopCalendarView
         </div>
 
         {/* RIGHT 4 COLS: Sticky Selected Day Agenda Panel */}
-        <div className="col-span-4 sticky top-[76px] rounded-xl border border-white/[0.08] bg-[#16171a] overflow-hidden">
+        <div className="admin-glass col-span-4 sticky top-[76px] rounded-xl border border-white/[0.09] bg-[#16171a] overflow-hidden">
           <div className="p-4 border-b border-white/[0.07] space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div>

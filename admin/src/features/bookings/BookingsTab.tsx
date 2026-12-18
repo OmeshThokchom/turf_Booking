@@ -19,6 +19,13 @@ import { MobileBookingsView } from './mobile/MobileBookingsView';
 
 export type BookingFilterKey = 'pending' | 'today' | 'upcoming' | 'all';
 
+export interface BookingTabCounts {
+  pending: number;
+  today: number;
+  upcoming: number;
+  all: number;
+}
+
 interface BookingsTabProps {
   venue: VenueSettings;
   pitches: Pitch[];
@@ -44,10 +51,19 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
   const getPitchName = (b: Booking) =>
     b.pitches?.name || pitchNameMap.get(b.pitch_id) || 'Main Turf';
 
-  const pendingCount = useMemo(
-    () => bookings.filter((b) => b.status === 'pending').length,
-    [bookings]
-  );
+  const counts: BookingTabCounts = useMemo(() => {
+    let pending = 0;
+    let today = 0;
+    let upcoming = 0;
+    for (const b of bookings) {
+      if (b.status === 'pending') pending++;
+      if (b.booking_date === todayStr) today++;
+      if (b.booking_date >= todayStr && b.status !== 'cancelled' && b.status !== 'no_show') {
+        upcoming++;
+      }
+    }
+    return { pending, today, upcoming, all: bookings.length };
+  }, [bookings, todayStr]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -107,7 +123,7 @@ export function BookingsTab({ venue, pitches, bookings, onRefresh }: BookingsTab
   const sharedProps = {
     filter,
     query,
-    pendingCount,
+    counts,
     filtered,
     busyId,
     getPitchName,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { stopBackgroundMonitor } from '../lib/backgroundMonitor';
 import { checkIsCurrentUserAdmin, signOutAdmin } from '../services/authService';
 
 export function useAdminAuth() {
@@ -9,6 +10,7 @@ export function useAdminAuth() {
   const verify = useCallback(async () => {
     const ok = await checkIsCurrentUserAdmin();
     if (!ok) {
+      await stopBackgroundMonitor();
       await signOutAdmin();
       setAuthenticated(false);
     } else {
@@ -28,6 +30,7 @@ export function useAdminAuth() {
   }, [verify]);
 
   const logout = useCallback(async () => {
+    await stopBackgroundMonitor();
     await signOutAdmin();
     setAuthenticated(false);
   }, []);

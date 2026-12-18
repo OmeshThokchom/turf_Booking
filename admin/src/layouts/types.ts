@@ -12,6 +12,7 @@ export interface AdminShellProps {
   ota: OtaUpdateState;
   onSelectTab: (tab: AdminTabKey) => void;
   onRefresh: () => void;
+  onOpenScanner: () => void;
   onLogout: () => void;
   children: ReactNode;
 }

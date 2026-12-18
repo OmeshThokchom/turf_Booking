@@ -29,6 +29,7 @@ admin/android/capacitor-cordova-android-plugins/
 *.keystore
 !admin/android/app/debug.keystore
 *.jks
+admin/android/app/google-services.json
 
 # Editor / OS
 .vscode/*

@@ -19,6 +19,7 @@ import {
 import { UpiQrCard } from '../../components/ui/UpiQrCard';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { InvoicePdfRow } from '../../components/ui/InvoicePdfRow';
+import { lookupPublicBooking } from '../../services/bookingService';
 import {
   buildBookingVerificationPayload,
   canNativeSharePdf,
@@ -55,7 +56,44 @@ export function BookingReceiptCard({
   const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | null>(null);
   const [pdfSaved, setPdfSaved] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
+  const [liveStatus, setLiveStatus] = useState(receipt.data.status);
+  const [livePaidAmount, setLivePaidAmount] = useState(0);
   const supportsShare = useMemo(() => canNativeSharePdf(), []);
+
+  const phoneLast4 = receipt.customerPhone.replace(/\D/g, '').slice(-4);
+
+  // Sync live booking status & paid amount from Supabase (updates when admin approves or scans QR)
+  useEffect(() => {
+    setLiveStatus(receipt.data.status);
+    setLivePaidAmount(0);
+  }, [receipt.data.booking_code, receipt.data.status]);
+
+  useEffect(() => {
+    if (phoneLast4.length < 4) return;
+    let active = true;
+
+    const syncLiveStatus = async () => {
+      try {
+        const fresh = await lookupPublicBooking(receipt.data.booking_code, phoneLast4);
+        if (!active || !fresh) return;
+        setLiveStatus(fresh.status);
+        setLivePaidAmount(fresh.paid_amount ?? 0);
+      } catch {
+        // Ignore transient network errors
+      }
+    };
+
+    syncLiveStatus();
+    const interval = window.setInterval(syncLiveStatus, 12000);
+    const onFocus = () => syncLiveStatus();
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [receipt.data.booking_code, phoneLast4]);
 
   const handleCopyCode = async () => {
     try {
@@ -81,7 +119,7 @@ export function BookingReceiptCard({
       startMinute,
       durationMinutes,
       totalAmount: receipt.data.total_amount,
-      status: receipt.data.status,
+      status: liveStatus,
       teamName: resolvedTeamName,
     });
 
@@ -109,7 +147,7 @@ export function BookingReceiptCard({
     receipt.data.pitch_name,
     receipt.data.booking_date,
     receipt.data.total_amount,
-    receipt.data.status,
+    liveStatus,
     startMinute,
     durationMinutes,
     resolvedTeamName,
@@ -139,7 +177,9 @@ export function BookingReceiptCard({
       ? advanceAmt
       : receipt.data.total_amount;
 
-  const buildPdfPayload = () => ({
+  const buildPdfPayload = (
+    override?: { status: typeof liveStatus; paidAmount: number }
+  ) => ({
     venue,
     pitch: pitch ?? null,
     bookingCode: receipt.data.booking_code,
@@ -153,17 +193,33 @@ export function BookingReceiptCard({
     customerNotes,
     squadFormat,
     totalAmount: receipt.data.total_amount,
-    paidAmount: 0,
+    paidAmount: override ? override.paidAmount : livePaidAmount,
     paymentMethod: receipt.data.payment_method,
-    status: receipt.data.status,
+    status: override ? override.status : liveStatus,
     upiUtr: receipt.upiUtr,
   });
+
+  const fetchLatestBeforePdf = async () => {
+    if (phoneLast4.length < 4) return undefined;
+    try {
+      const fresh = await lookupPublicBooking(receipt.data.booking_code, phoneLast4);
+      if (fresh) {
+        setLiveStatus(fresh.status);
+        setLivePaidAmount(fresh.paid_amount ?? 0);
+        return { status: fresh.status, paidAmount: fresh.paid_amount ?? 0 };
+      }
+    } catch {
+      // Fall back to current in-memory status
+    }
+    return undefined;
+  };
 
   const handleDownloadPdf = async () => {
     if (pdfBusy) return;
     setPdfBusy('download');
     try {
-      await downloadBookingInvoicePdf(buildPdfPayload());
+      const latest = await fetchLatestBeforePdf();
+      await downloadBookingInvoicePdf(buildPdfPayload(latest));
       setPdfSaved(true);
       window.setTimeout(() => setPdfSaved(false), 2200);
     } finally {
@@ -175,11 +231,14 @@ export function BookingReceiptCard({
     if (pdfBusy) return;
     setPdfBusy('share');
     try {
-      await shareBookingInvoicePdf(buildPdfPayload());
+      const latest = await fetchLatestBeforePdf();
+      await shareBookingInvoicePdf(buildPdfPayload(latest));
     } finally {
       setPdfBusy(null);
     }
   };
+
+  const balanceDue = Math.max(0, receipt.data.total_amount - livePaidAmount);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-[#0f1f18]/18 bg-[#fdfcf9] shadow-[0_16px_42px_rgba(15,31,24,0.12)]">
@@ -204,7 +263,7 @@ export function BookingReceiptCard({
             </div>
           </div>
           <div className="shrink-0">
-            <StatusBadge status={receipt.data.status} />
+            <StatusBadge status={liveStatus} />
           </div>
         </div>
 
@@ -351,13 +410,17 @@ export function BookingReceiptCard({
               {/* Right: Clean Right-Aligned Ledger Amount */}
               <div className="text-right shrink-0">
                 <p className="font-wc-mono text-[9.5px] uppercase tracking-[0.12em] text-[#7b847e]">
-                  Balance Due
+                  {balanceDue === 0 ? 'Paid in Full' : 'Balance Due'}
                 </p>
                 <p className="font-wc-serif text-2xl sm:text-[28px] font-semibold text-[#0f1f18] leading-none mt-1">
-                  {formatINR(receipt.data.total_amount)}
+                  {formatINR(balanceDue === 0 ? receipt.data.total_amount : balanceDue)}
                 </p>
                 <p className="font-wc-mono text-[10px] text-[#1b5e3c] mt-1">
-                  ₹0 online fee
+                  {balanceDue === 0
+                    ? 'Verified at arena'
+                    : livePaidAmount > 0
+                      ? `Paid ${formatINR(livePaidAmount)} · ₹0 fee`
+                      : '₹0 online fee'}
                 </p>
                 <p className="text-[11px] text-[#525a55] mt-0.5">
                   {formatPaymentMethodLabel(receipt.data.payment_method)}

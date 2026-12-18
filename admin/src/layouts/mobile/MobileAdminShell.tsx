@@ -1,4 +1,5 @@
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { useMemo } from 'react';
+import { QrCode, RefreshCw, Sparkles } from 'lucide-react';
 import { formatDisplayDate, getIstNow } from '@shared';
 import { BottomNavBar, type AdminTabKey } from '../../components/layout/BottomNavBar';
 import { IlsaLogo } from '../../components/ui/IlsaLogo';
@@ -24,9 +25,11 @@ export function MobileAdminShell({
   ota,
   onSelectTab,
   onRefresh,
+  onOpenScanner,
   children,
 }: AdminShellProps) {
-  const istNow = getIstNow();
+  const istNow = useMemo(() => getIstNow(), []);
+  const formattedToday = useMemo(() => formatDisplayDate(istNow.dateStr), [istNow.dateStr]);
   const isArenaOpen = venue
     ? istNow.hour >= venue.open_hour && istNow.hour < venue.close_hour
     : false;
@@ -48,7 +51,7 @@ export function MobileAdminShell({
     if (activeTab === 'calendar') {
       return `${todayCount} ${todayCount === 1 ? 'match' : 'matches'} today`;
     }
-    return formatDisplayDate(istNow.dateStr);
+    return formattedToday;
   })();
 
   const eyebrowDotClass =
@@ -60,8 +63,9 @@ export function MobileAdminShell({
 
   return (
     <div className="admin-mobile-shell flex flex-col">
+      <div aria-hidden="true" className="admin-mobile-fog" />
       <main
-        className="mx-auto w-full max-w-2xl flex-1 px-5 pb-32 min-w-0"
+        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-5 pb-32 min-w-0"
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 22px)' }}
       >
         {/* Borderless Scrollable Native Large-Title Header */}
@@ -76,7 +80,20 @@ export function MobileAdminShell({
             </h1>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                hapticTap(true);
+                onOpenScanner();
+              }}
+              aria-label="Scan booking QR pass"
+              title="Scan booking QR pass"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-[#2bb673]/35 bg-[#2bb673]/12 active:bg-[#2bb673]/25 text-[#4cc38a] transition-colors cursor-pointer"
+            >
+              <QrCode className="w-4 h-4" strokeWidth={1.8} />
+            </button>
+
             <button
               type="button"
               onClick={() => {

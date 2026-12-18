@@ -42,8 +42,23 @@ export function subscribeToAdminRealtime(
   onChange: () => void,
   onNewBooking?: (booking: Booking) => void
 ) {
+  // Ensure Realtime WebSocket always carries the authenticated admin JWT for RLS
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session?.access_token) {
+      supabase.realtime.setAuth(data.session.access_token);
+    }
+  });
+
+  const {
+    data: { subscription: authSub },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (session?.access_token) {
+      supabase.realtime.setAuth(session.access_token);
+    }
+  });
+
   const channel = supabase
-    .channel('admin-live-sync')
+    .channel(`admin-live-sync-${Date.now()}`)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bookings' }, (payload) => {
       onChange();
       if (onNewBooking && payload.new && typeof payload.new === 'object') {
@@ -53,9 +68,14 @@ export function subscribeToAdminRealtime(
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bookings' }, onChange)
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'bookings' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'slot_reservations' }, onChange)
-    .subscribe();
+    .subscribe((status) => {
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        onChange();
+      }
+    });
 
   return () => {
+    authSub.unsubscribe();
     supabase.removeChannel(channel);
   };
 }
@@ -91,6 +111,41 @@ export async function recordBookingPayment(params: {
   }
 
   const { error } = await supabase.from('bookings').update(updates).eq('id', params.booking.id);
+  if (error) throw error;
+}
+
+export async function findBookingByCode(bookingCode: string): Promise<Booking | null> {
+  const clean = bookingCode.trim().toUpperCase();
+  if (!clean) return null;
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('*, pitches(id, name, size_label)')
+    .ilike('booking_code', clean)
+    .maybeSingle();
+
+  if (error) throw error;
+  return (data as Booking) ?? null;
+}
+
+export async function completeBookingByQr(params: {
+  booking: Booking;
+  paymentMethod: PaymentMethod;
+  upiUtr?: string;
+}): Promise<void> {
+  const updates: Record<string, unknown> = {
+    paid_amount: Math.max(0, Math.round(params.booking.total_amount)),
+    payment_status: 'paid',
+    payment_method: params.paymentMethod,
+    status: 'completed',
+  };
+  if (params.upiUtr?.trim()) {
+    updates.upi_utr = params.upiUtr.trim();
+  }
+
+  const { error } = await supabase
+    .from('bookings')
+    .update(updates)
+    .eq('id', params.booking.id);
   if (error) throw error;
 }
 

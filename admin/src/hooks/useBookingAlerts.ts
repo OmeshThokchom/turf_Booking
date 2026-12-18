@@ -20,6 +20,11 @@ import {
   requestNotificationPermission,
   type NotificationPermissionState,
 } from '../lib/notifications';
+import {
+  stopBackgroundMonitor,
+  subscribeBackgroundMonitorAuthSync,
+  syncBackgroundMonitor,
+} from '../lib/backgroundMonitor';
 
 const PREFS_KEY = 'ilsa_admin_alert_prefs_v1';
 const AUTO_ASKED_KEY = 'ilsa_admin_notif_prompted_v1';
@@ -54,6 +59,7 @@ function loadAlertPrefs(): AlertPrefs {
 export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
   const [prefs, setPrefs] = useState<AlertPrefs>(loadAlertPrefs);
   const [permission, setPermission] = useState<NotificationPermissionState>('prompt');
+  const [backgroundMonitorActive, setBackgroundMonitorActive] = useState(false);
   const [promptDismissed, setPromptDismissed] = useState(false);
   const [liveBanner, setLiveBanner] = useState<LiveBookingBanner | null>(null);
   const seenIdsRef = useRef<Set<string>>(new Set());
@@ -61,6 +67,9 @@ export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
 
   const onOpenBookingsRef = useRef(onOpenBookings);
   onOpenBookingsRef.current = onOpenBookings;
+
+  const shouldMonitorRunRef = useRef(false);
+  shouldMonitorRunRef.current = enabled && prefs.enabled && permission === 'granted';
 
   useEffect(() => {
     try {
@@ -75,6 +84,33 @@ export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
     setPermission(state);
     return state;
   }, []);
+
+  // Keep Android 24/7 standalone background monitor in sync with auth, permission & toggle
+  useEffect(() => {
+    if (!enabled) {
+      stopBackgroundMonitor();
+      setBackgroundMonitorActive(false);
+      return;
+    }
+
+    let active = true;
+    const shouldRun = prefs.enabled && permission === 'granted';
+    syncBackgroundMonitor(shouldRun).then((running) => {
+      if (active) setBackgroundMonitorActive(running);
+    });
+
+    const unsubAuth = subscribeBackgroundMonitorAuthSync(
+      () => shouldMonitorRunRef.current,
+      (running) => {
+        if (active) setBackgroundMonitorActive(running);
+      }
+    );
+
+    return () => {
+      active = false;
+      unsubAuth();
+    };
+  }, [enabled, prefs.enabled, permission]);
 
   // Init channel, auto-prompt on first Android launch, and re-check permission on app resume
   useEffect(() => {
@@ -256,6 +292,7 @@ export function useBookingAlerts(enabled: boolean, onOpenBookings: () => void) {
     enabled: prefs.enabled,
     sound: prefs.sound,
     permission,
+    backgroundMonitorActive,
     promptDismissed,
     dismissPrompt: () => setPromptDismissed(true),
     liveBanner,

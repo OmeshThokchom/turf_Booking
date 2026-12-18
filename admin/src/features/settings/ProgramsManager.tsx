@@ -71,7 +71,7 @@ export function ProgramsManager({ initialPrograms, onSaved }: ProgramsManagerPro
   };
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-4">
+    <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-5 space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#141415] text-[#2bb673]">

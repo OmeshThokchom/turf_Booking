@@ -50,10 +50,10 @@ export function BookingCard({
   const durationMinutes = getBookingDurationMinutes(b);
   const team = b.team_name?.trim();
   const canCancel = b.status === 'pending' || b.status === 'confirmed';
-  const canPay = b.status !== 'cancelled' && b.status !== 'no_show';
+  const hasBalanceDue = balance > 0 && b.status !== 'cancelled' && b.status !== 'no_show';
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#18191d] shadow-[0_6px_20px_rgba(0,0,0,0.22)]">
+    <div className="admin-glass overflow-hidden rounded-2xl border border-white/[0.09] bg-[#18191d]">
       {/* Top Section: Identity + Financial Summary */}
       <div className="p-4 pb-3.5 space-y-3">
         <div className="flex items-start justify-between gap-3">
@@ -134,7 +134,7 @@ export function BookingCard({
       </div>
 
       {/* Unified Bottom Action Bar: Primary CTA Left + Uniform Icon Rail Right */}
-      <div className="flex items-center justify-between gap-2 border-t border-white/[0.06] bg-[#131417] px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-t border-white/[0.07] bg-black/25 px-3.5 py-2.5">
         {/* Left: Primary Workflow CTA */}
         <div className="flex items-center gap-1.5 min-w-0">
           {b.status === 'pending' && (
@@ -169,33 +169,29 @@ export function BookingCard({
             </button>
           )}
 
-          {b.status !== 'pending' && b.status !== 'confirmed' && canPay && (
+          {b.status !== 'pending' && b.status !== 'confirmed' && hasBalanceDue && (
             <button
               type="button"
               disabled={busy}
               onClick={onOpenPayment}
-              className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#1d1f24] active:bg-[#262930] px-3 text-xs font-medium text-[#ededed] transition-colors cursor-pointer whitespace-nowrap"
+              className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#d99b38]/35 bg-[#d99b38]/12 active:bg-[#d99b38]/22 px-3 text-xs font-medium text-[#eab354] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <Banknote className="w-3.5 h-3.5 text-[#4cc38a]" strokeWidth={1.7} />
-              <span>{balance === 0 ? 'Payment' : 'Collect'}</span>
+              <Banknote className="w-3.5 h-3.5" strokeWidth={1.7} />
+              <span>{b.paid_amount > 0 ? 'Collect due' : 'Mark paid'}</span>
             </button>
           )}
         </div>
 
         {/* Right: Crisp Icon Action Rail */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {canPay && (b.status === 'pending' || b.status === 'confirmed') && (
+          {hasBalanceDue && (b.status === 'pending' || b.status === 'confirmed') && (
             <button
               type="button"
               disabled={busy}
               onClick={onOpenPayment}
-              aria-label={balance === 0 ? 'Edit payment' : 'Record payment'}
-              title={balance === 0 ? 'Edit payment' : 'Mark paid / record payment'}
-              className={`h-8 w-8 inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer active:scale-95 ${
-                balance > 0
-                  ? 'border-[#d99b38]/35 bg-[#d99b38]/12 text-[#eab354] active:bg-[#d99b38]/22'
-                  : 'border-[#2bb673]/30 bg-[#2bb673]/10 text-[#4cc38a] active:bg-[#2bb673]/20'
-              }`}
+              aria-label={b.paid_amount > 0 ? 'Collect remaining balance' : 'Record payment'}
+              title={b.paid_amount > 0 ? 'Collect remaining balance' : 'Mark paid / record payment'}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[#d99b38]/35 bg-[#d99b38]/12 text-[#eab354] active:bg-[#d99b38]/22 transition-colors cursor-pointer active:scale-95"
             >
               <Banknote className="w-4 h-4" strokeWidth={1.7} />
             </button>

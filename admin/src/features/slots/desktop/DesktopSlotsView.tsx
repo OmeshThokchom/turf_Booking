@@ -70,7 +70,7 @@ export function DesktopSlotsView({
       {/* LEFT 9 COLS: Multi-Column 30-Min Slot Grid */}
       <div className="col-span-9 space-y-4 min-w-0">
         {/* Top Controls Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#16171a] px-4 py-3">
+        <div className="admin-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#16171a] px-4 py-3">
           <div className="flex items-center gap-2 flex-wrap">
             {pitches.length > 1 && (
               <div className="flex items-center gap-1 pr-2 mr-1 border-r border-white/[0.08]">
@@ -142,7 +142,7 @@ export function DesktopSlotsView({
                   ? 'border-[#d99b38]/35 bg-[#1d1a14]'
                   : res?.reservation_type === 'blocked'
                     ? 'border-white/[0.06] bg-[#141518] opacity-80'
-                    : 'border-white/[0.08] bg-[#16171a] hover:border-white/[0.18]';
+                    : 'admin-glass border-white/[0.09] bg-[#16171a] hover:border-white/[0.18]';
 
             const dotClass =
               res?.reservation_type === 'confirmed'
@@ -239,7 +239,7 @@ export function DesktopSlotsView({
       {/* RIGHT 3 COLS: Sticky Day Calendar & Occupancy Sidebar */}
       <div className="col-span-3 sticky top-[76px] space-y-4">
         {/* Date Selector Grid */}
-        <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-4 space-y-3">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-4 space-y-3">
           <div className="flex items-center justify-between">
             <p className="text-xs font-medium text-[#e4e4e7]">Select date</p>
             <span className="font-mono-num text-[11px] text-[#74767e]">14 days</span>
@@ -271,7 +271,7 @@ export function DesktopSlotsView({
         </div>
 
         {/* Day Utilization Summary */}
-        <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-4 space-y-3">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[#e4e4e7]">Day utilization</span>
             <span className="font-mono-num text-[#4cc38a]">{bookedPct}%</span>

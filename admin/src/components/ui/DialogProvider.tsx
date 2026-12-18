@@ -166,7 +166,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-2xl border border-white/[0.11] bg-[#18191d] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] space-y-4"
+              className="admin-glass-modal w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#18191d] p-5 space-y-4"
             >
               <div className="flex items-start gap-3.5">
                 <span
@@ -231,7 +231,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
               onSubmit={handlePromptSubmit}
-              className="w-full max-w-sm rounded-2xl border border-white/[0.11] bg-[#18191d] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] space-y-4"
+              className="admin-glass-modal w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#18191d] p-5 space-y-4"
             >
               <div className="flex items-start gap-3">
                 <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d99b38]/30 bg-[#d99b38]/12 text-[#eab354]">

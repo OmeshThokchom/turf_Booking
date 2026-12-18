@@ -45,7 +45,7 @@ export function MobileRevenueView({
             className={`h-8 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
               range === item.key
                 ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
-                : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6]'
+                : 'admin-glass-subtle border-white/[0.09] bg-[#19191b] text-[#a1a1a6]'
             }`}
           >
             {item.label}
@@ -55,7 +55,7 @@ export function MobileRevenueView({
 
       {/* 2x2 KPI Cards */}
       <div className="grid grid-cols-2 gap-2.5">
-        <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-3.5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-3.5">
           <p className="text-[11px] text-[#85858b]">Collected</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
             {formatINR(metrics.totalCollected)}
@@ -65,7 +65,7 @@ export function MobileRevenueView({
           </p>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-3.5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-3.5">
           <p className="text-[11px] text-[#85858b]">Pending dues</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
             {formatINR(metrics.pendingDues)}
@@ -73,7 +73,7 @@ export function MobileRevenueView({
           <p className="mt-1 text-[11px] text-[#d99b38]">{pendingDuesList.length} open balance</p>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-3.5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-3.5">
           <p className="text-[11px] text-[#85858b]">UPI &amp; mixed</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
             {formatINR(metrics.upiCollected)}
@@ -81,7 +81,7 @@ export function MobileRevenueView({
           <p className="mt-1 text-[11px] text-[#85858b]">Direct UPI</p>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-3.5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-3.5">
           <p className="text-[11px] text-[#85858b]">Cash</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
             {formatINR(metrics.cashCollected)}
@@ -94,7 +94,7 @@ export function MobileRevenueView({
 
       {/* Collection split bar */}
       {metrics.totalBooked > 0 && (
-        <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-4">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-4">
           <div className="flex items-center justify-between text-xs mb-2">
             <span className="text-[#a1a1a6]">Collection progress</span>
             <span className="font-mono-num text-[#ededed]">{collectedShare}%</span>
@@ -112,11 +112,11 @@ export function MobileRevenueView({
       <div className="space-y-2">
         <h3 className="text-xs font-medium text-[#85858b]">Pending collections</h3>
         {pendingDuesList.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.08] bg-[#19191b]/50 p-6 text-center text-xs text-[#85858b]">
+          <div className="admin-glass-subtle rounded-xl border border-white/[0.09] bg-[#19191b]/50 p-6 text-center text-xs text-[#85858b]">
             No pending dues for this period.
           </div>
         ) : (
-          <div className="divide-y divide-white/[0.08] rounded-xl border border-white/[0.08] bg-[#19191b]">
+          <div className="admin-glass divide-y divide-white/[0.08] rounded-xl border border-white/[0.09] bg-[#19191b]">
             {pendingDuesList.map((b) => (
               <div key={b.id} className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
                 <div className="min-w-0">

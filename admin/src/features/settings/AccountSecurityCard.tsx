@@ -48,7 +48,7 @@ export function AccountSecurityCard({ onSaved }: AccountSecurityCardProps) {
   return (
     <form
       onSubmit={handleUpdatePassword}
-      className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-3.5"
+      className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-5 space-y-3.5"
     >
       <div className="flex items-center gap-3">
         <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#141415] text-[#2bb673]">

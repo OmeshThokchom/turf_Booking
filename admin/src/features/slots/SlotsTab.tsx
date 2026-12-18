@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   addDaysToDateStr,
   formatMinuteOfDay,
@@ -42,6 +42,7 @@ export function SlotsTab({ venue, pitches, bookings, initialDate, onRefresh }: S
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [walkInMinute, setWalkInMinute] = useState<number | null>(null);
   const [savingWalkIn, setSavingWalkIn] = useState(false);
+  const slotCacheRef = useRef<Map<string, SlotReservation[]>>(new Map());
 
   useEffect(() => {
     if (initialDate) {
@@ -63,11 +64,19 @@ export function SlotsTab({ venue, pitches, bookings, initialDate, onRefresh }: S
 
   const activePitch = pitches.find((p) => p.id === selectedPitchId) ?? pitches[0];
 
-  const loadDaySlots = async () => {
+  const loadDaySlots = async (silent = false) => {
     if (!activePitch) return;
-    setLoadingSlots(true);
+    const cacheKey = `${activePitch.id}_${selectedDate}`;
+    const cached = slotCacheRef.current.get(cacheKey);
+    if (cached) {
+      setReservations(cached);
+    } else if (!silent) {
+      setLoadingSlots(true);
+    }
+
     try {
       const data = await fetchDaySlotReservations(activePitch.id, selectedDate);
+      slotCacheRef.current.set(cacheKey, data);
       setReservations(data);
     } finally {
       setLoadingSlots(false);
@@ -75,7 +84,9 @@ export function SlotsTab({ venue, pitches, bookings, initialDate, onRefresh }: S
   };
 
   useEffect(() => {
-    loadDaySlots();
+    const cacheKey = activePitch ? `${activePitch.id}_${selectedDate}` : '';
+    const hasCache = Boolean(cacheKey && slotCacheRef.current.has(cacheKey));
+    loadDaySlots(hasCache);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePitch?.id, selectedDate, bookings]);
 

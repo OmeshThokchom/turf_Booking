@@ -98,7 +98,7 @@ export function WalkInBookingModal({
       <form
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
-        className="w-full max-w-md rounded-2xl border border-white/[0.11] bg-[#18191d] p-5 space-y-3.5 max-h-[90vh] overflow-y-auto shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+        className="admin-glass-modal w-full max-w-md rounded-2xl border border-white/[0.12] bg-[#18191d] p-5 space-y-3.5 max-h-[90vh] overflow-y-auto"
       >
         <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
           <div>

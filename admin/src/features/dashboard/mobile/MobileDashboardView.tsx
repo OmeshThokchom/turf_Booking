@@ -43,7 +43,7 @@ export function MobileDashboardView({
   return (
     <div className="space-y-4">
       {/* Compact Today Strip + Walk-in CTA */}
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#19191b] px-4 py-3.5">
+      <div className="admin-glass flex items-center justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#19191b] px-4 py-3.5">
         <div className="min-w-0">
           <p className="text-sm font-medium text-[#ededed] truncate">
             {formatDisplayDate(istNow.dateStr)}
@@ -75,7 +75,7 @@ export function MobileDashboardView({
             hapticTap();
             onNavigate('revenue');
           }}
-          className="text-left rounded-xl border border-white/[0.08] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
+          className="admin-glass text-left rounded-xl border border-white/[0.09] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
         >
           <p className="text-[11px] text-[#85858b]">Today collected</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
@@ -92,7 +92,7 @@ export function MobileDashboardView({
             hapticTap();
             onNavigate('slots');
           }}
-          className="text-left rounded-xl border border-white/[0.08] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
+          className="admin-glass text-left rounded-xl border border-white/[0.09] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
         >
           <p className="text-[11px] text-[#85858b]">Today bookings</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
@@ -109,7 +109,7 @@ export function MobileDashboardView({
             hapticTap();
             onNavigate('bookings');
           }}
-          className="text-left rounded-xl border border-white/[0.08] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
+          className="admin-glass text-left rounded-xl border border-white/[0.09] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
         >
           <p className="text-[11px] text-[#85858b]">Pending review</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
@@ -130,7 +130,7 @@ export function MobileDashboardView({
             hapticTap();
             onNavigate('slots');
           }}
-          className="text-left rounded-xl border border-white/[0.08] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
+          className="admin-glass text-left rounded-xl border border-white/[0.09] bg-[#19191b] active:bg-[#232325] p-3.5 transition-colors cursor-pointer"
         >
           <p className="text-[11px] text-[#85858b]">Today occupancy</p>
           <p className="mt-1.5 font-mono-num text-xl font-medium text-[#ededed]">
@@ -143,7 +143,7 @@ export function MobileDashboardView({
       </div>
 
       {/* Next Kickoff Card */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-4 space-y-3.5">
+      <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-4 space-y-3.5">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-[#a1a1a6]">Next kickoff</p>
           {nextKickoff && <StatusBadge status={nextKickoff.status} />}
@@ -204,7 +204,7 @@ export function MobileDashboardView({
       </div>
 
       {/* Pending Approvals Queue */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-4 space-y-3">
+      <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-4 space-y-3">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-[#a1a1a6]">Pending approvals</p>
           <button
@@ -261,7 +261,7 @@ export function MobileDashboardView({
       </div>
 
       {/* 7-Day Hours Booked Chart */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-4">
+      <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-4">
         <div className="flex items-center justify-between mb-3">
           <p className="text-xs font-medium text-[#a1a1a6]">Booked hours (7 days)</p>
           <span className="font-mono-num text-xs text-[#85858b]">{last7Days.totalHours} hrs</span>
@@ -314,7 +314,7 @@ export function MobileDashboardView({
               hapticTap();
               onNavigate(item.tab);
             }}
-            className="h-10 rounded-lg border border-white/[0.08] bg-[#19191b] active:bg-[#232325] px-3 text-xs font-medium text-[#ededed] flex items-center justify-between transition-colors cursor-pointer"
+            className="admin-glass-subtle h-10 rounded-lg border border-white/[0.09] bg-[#19191b] active:bg-[#232325] px-3 text-xs font-medium text-[#ededed] flex items-center justify-between transition-colors cursor-pointer"
           >
             <span>{item.label}</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#85858b]" strokeWidth={1.5} />

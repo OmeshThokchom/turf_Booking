@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bell, BellOff, BellRing, Check, Settings, Volume2, VolumeX } from 'lucide-react';
+import { Bell, BellOff, BellRing, Check, Radio, Settings, Volume2, VolumeX } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import type { BookingAlertsState } from '../../hooks/useBookingAlerts';
 import { hapticTap } from '../../lib/native';
@@ -80,7 +80,7 @@ export function NotificationsCard({ alerts }: NotificationsCardProps) {
         : 'Allow alerts';
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-5 space-y-4">
+    <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-[#141415] text-[#2bb673]">
@@ -116,6 +116,28 @@ export function NotificationsCard({ alerts }: NotificationsCardProps) {
           Your installed APK needs a one-time update for native Android lock-screen alerts. Tap{' '}
           <strong className="text-white">Latest APK</strong> under App updates below.
         </p>
+      )}
+
+      {isNative && alerts.permission === 'granted' && alerts.enabled && (
+        <div
+          className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[11.5px] ${
+            alerts.backgroundMonitorActive
+              ? 'border-[#2bb673]/25 bg-[#2bb673]/10 text-[#7fe0ae]'
+              : 'border-white/[0.08] bg-[#141415] text-[#9b9ba3]'
+          }`}
+        >
+          <Radio
+            className={`w-3.5 h-3.5 shrink-0 ${
+              alerts.backgroundMonitorActive ? 'text-[#2bb673]' : 'text-[#74767e]'
+            }`}
+            strokeWidth={1.8}
+          />
+          <span>
+            {alerts.backgroundMonitorActive
+              ? '24/7 Live Desk active — alerts arrive even when app is closed'
+              : 'Install the latest APK below to activate 24/7 closed-app alerts'}
+          </span>
+        </div>
       )}
 
       {/* Toggles */}

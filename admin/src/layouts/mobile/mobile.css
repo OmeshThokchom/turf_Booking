@@ -1,7 +1,21 @@
 /* Mobile Native App Shell Styles (< 1024px & Capacitor Android APK) */
 
 .admin-mobile-shell {
+  position: relative;
   min-height: 100dvh;
-  background-color: #141415;
+  background-color: #101215;
   color: #ededed;
+}
+
+/* Single GPU-promoted ambient fog layer — zero scroll repaint unlike background-attachment: fixed */
+.admin-mobile-fog {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, 0, 0);
+  background-image:
+    radial-gradient(85% 42% at 88% 4%, rgba(43, 182, 115, 0.14) 0%, rgba(43, 182, 115, 0.03) 48%, transparent 75%),
+    radial-gradient(75% 40% at 8% 36%, rgba(118, 134, 158, 0.11) 0%, transparent 72%),
+    radial-gradient(80% 45% at 72% 88%, rgba(43, 182, 115, 0.09) 0%, transparent 75%);
 }

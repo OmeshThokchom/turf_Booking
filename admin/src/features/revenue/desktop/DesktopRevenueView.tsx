@@ -34,7 +34,7 @@ export function DesktopRevenueView({
     <div className="space-y-6">
       {/* Range Toolbar */}
       <div className="flex items-center justify-between gap-4">
-        <div className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#16171a] p-1">
+        <div className="admin-glass-subtle inline-flex items-center gap-1 rounded-xl border border-white/[0.09] bg-[#16171a] p-1">
           {(
             [
               { key: 'today', label: 'Today' },
@@ -65,7 +65,7 @@ export function DesktopRevenueView({
 
       {/* 4 Executive KPI Cards */}
       <div className="grid grid-cols-4 gap-4">
-        <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5">
           <p className="text-xs text-[#85858b]">Total collected</p>
           <p className="mt-2 font-mono-num text-3xl font-semibold text-white">
             {formatINR(metrics.totalCollected)}
@@ -75,7 +75,7 @@ export function DesktopRevenueView({
           </p>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5">
           <p className="text-xs text-[#85858b]">Pending dues</p>
           <p className="mt-2 font-mono-num text-3xl font-semibold text-white">
             {formatINR(metrics.pendingDues)}
@@ -85,7 +85,7 @@ export function DesktopRevenueView({
           </p>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5">
           <p className="text-xs text-[#85858b]">UPI &amp; mixed</p>
           <p className="mt-2 font-mono-num text-3xl font-semibold text-white">
             {formatINR(metrics.upiCollected)}
@@ -93,7 +93,7 @@ export function DesktopRevenueView({
           <p className="mt-1.5 font-mono-num text-xs text-[#85858b]">{upiPct}% of collected</p>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5">
           <p className="text-xs text-[#85858b]">Cash at counter</p>
           <p className="mt-2 font-mono-num text-3xl font-semibold text-white">
             {formatINR(metrics.cashCollected)}
@@ -106,7 +106,7 @@ export function DesktopRevenueView({
       <div className="grid grid-cols-12 gap-5 items-start">
         {/* Left 5 Cols: Collection Health & Payment Channel Breakdown */}
         <div className="col-span-5 space-y-4">
-          <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5 space-y-4">
+          <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5 space-y-4">
             <div>
               <div className="flex items-center justify-between text-xs mb-2">
                 <span className="font-medium text-[#e4e4e7]">Collection rate</span>
@@ -151,7 +151,7 @@ export function DesktopRevenueView({
         </div>
 
         {/* Right 7 Cols: Pending Collections Table */}
-        <div className="col-span-7 rounded-xl border border-white/[0.08] bg-[#16171a] overflow-hidden">
+        <div className="admin-glass col-span-7 rounded-xl border border-white/[0.09] bg-[#16171a] overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06]">
             <h2 className="text-sm font-medium text-[#e4e4e7]">Pending collections</h2>
             <span className="font-mono-num text-xs text-[#eab354]">

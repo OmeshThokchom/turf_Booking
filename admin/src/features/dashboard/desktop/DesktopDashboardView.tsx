@@ -37,7 +37,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
         <button
           type="button"
           onClick={() => onNavigate('revenue')}
-          className="group text-left rounded-xl border border-white/[0.08] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
+          className="admin-glass group text-left rounded-xl border border-white/[0.09] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-xs text-[#85858b]">
             <span>Today collected</span>
@@ -54,7 +54,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
         <button
           type="button"
           onClick={() => onNavigate('slots')}
-          className="group text-left rounded-xl border border-white/[0.08] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
+          className="admin-glass group text-left rounded-xl border border-white/[0.09] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-xs text-[#85858b]">
             <span>Today matches</span>
@@ -71,7 +71,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
         <button
           type="button"
           onClick={() => onNavigate('bookings')}
-          className="group text-left rounded-xl border border-white/[0.08] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
+          className="admin-glass group text-left rounded-xl border border-white/[0.09] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-xs text-[#85858b]">
             <span>Pending review</span>
@@ -92,7 +92,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
         <button
           type="button"
           onClick={() => onNavigate('slots')}
-          className="group text-left rounded-xl border border-white/[0.08] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
+          className="admin-glass group text-left rounded-xl border border-white/[0.09] bg-[#16171a] hover:border-white/[0.16] p-5 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-xs text-[#85858b]">
             <span>Pitch occupancy</span>
@@ -119,7 +119,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
         {/* LEFT 7 COLS: Next Kickoff + Today's Match Schedule */}
         <div className="col-span-7 space-y-5">
           {/* Next Kickoff Spotlight */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5">
+          <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5">
             <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-white/[0.06]">
               <div className="flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#2bb673]" strokeWidth={1.6} />
@@ -183,7 +183,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
           </div>
 
           {/* Today's Live Schedule Table */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#16171a] overflow-hidden">
+          <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] overflow-hidden">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.06]">
               <div>
                 <h2 className="text-sm font-medium text-[#e4e4e7]">Today&apos;s match schedule</h2>
@@ -261,7 +261,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
         {/* RIGHT 5 COLS: Pending Approvals + 7-Day Utilization */}
         <div className="col-span-5 space-y-5">
           {/* Pending Approvals Queue */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5 space-y-3.5">
+          <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5 space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-medium text-[#e4e4e7]">Pending approvals</h2>
@@ -324,7 +324,7 @@ export function DesktopDashboardView({ metrics, onNavigate }: DesktopDashboardVi
           </div>
 
           {/* 7-Day Utilization Bar Chart */}
-          <div className="rounded-xl border border-white/[0.08] bg-[#16171a] p-5">
+          <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] p-5">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-sm font-medium text-[#e4e4e7]">Booked hours (7 days)</h2>
               <span className="font-mono-num text-xs text-[#4cc38a]">

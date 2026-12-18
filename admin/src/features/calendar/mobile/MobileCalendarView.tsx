@@ -47,7 +47,7 @@ export function MobileCalendarView({ data, onOpenInSlots }: MobileCalendarViewPr
   return (
     <div className="space-y-4">
       {/* Compact Month Card */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#19191b] p-3.5 space-y-3">
+      <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] p-3.5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-semibold text-white">{monthLabel}</h2>
@@ -135,7 +135,7 @@ export function MobileCalendarView({ data, onOpenInSlots }: MobileCalendarViewPr
       </div>
 
       {/* Selected Day Agenda */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#19191b] overflow-hidden">
+      <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#19191b] overflow-hidden">
         <div className="p-3.5 border-b border-white/[0.06] flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-sm font-medium text-white truncate">

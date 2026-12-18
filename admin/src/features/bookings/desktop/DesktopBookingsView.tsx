@@ -14,12 +14,12 @@ import { StatusBadge } from '../../../components/ui/StatusBadge';
 import { useDialog } from '../../../components/ui/DialogProvider';
 import { WhatsAppIcon } from '../../../components/ui/WhatsAppIcon';
 import { buildTelUrl } from '../../../lib/native';
-import type { BookingFilterKey } from '../BookingsTab';
+import type { BookingFilterKey, BookingTabCounts } from '../BookingsTab';
 
 interface DesktopBookingsViewProps {
   filter: BookingFilterKey;
   query: string;
-  pendingCount: number;
+  counts: BookingTabCounts;
   filtered: Booking[];
   busyId: string | null;
   getPitchName: (booking: Booking) => string;
@@ -34,7 +34,7 @@ interface DesktopBookingsViewProps {
 export function DesktopBookingsView({
   filter,
   query,
-  pendingCount,
+  counts,
   filtered,
   busyId,
   getPitchName,
@@ -46,18 +46,18 @@ export function DesktopBookingsView({
   onWhatsAppReminder,
 }: DesktopBookingsViewProps) {
   const { confirm } = useDialog();
-  const filterTabs: Array<{ key: BookingFilterKey; label: string }> = [
-    { key: 'pending', label: `Pending (${pendingCount})` },
-    { key: 'today', label: 'Today' },
-    { key: 'upcoming', label: 'Upcoming' },
-    { key: 'all', label: 'All bookings' },
+  const filterTabs: Array<{ key: BookingFilterKey; label: string; count: number }> = [
+    { key: 'pending', label: 'Pending', count: counts.pending },
+    { key: 'today', label: 'Today', count: counts.today },
+    { key: 'upcoming', label: 'Upcoming', count: counts.upcoming },
+    { key: 'all', label: 'All', count: counts.all },
   ];
 
   return (
     <div className="space-y-4">
       {/* Single-Row Executive Toolbar */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-[#16171a] p-1">
+        <div className="admin-glass-subtle flex items-center gap-1 rounded-xl border border-white/[0.09] bg-[#16171a] p-1">
           {filterTabs.map((tab) => {
             const active = filter === tab.key;
             return (
@@ -65,13 +65,24 @@ export function DesktopBookingsView({
                 key={tab.key}
                 type="button"
                 onClick={() => onFilterChange(tab.key)}
-                className={`h-8 rounded-lg px-3.5 text-xs font-medium transition-colors cursor-pointer ${
+                className={`h-8 inline-flex items-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#ededed] text-[#111214]'
                     : 'text-[#8e9098] hover:text-white'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span
+                  className={`font-mono-num text-[10.5px] rounded-md px-1.5 py-0.5 leading-none ${
+                    active
+                      ? 'bg-[#111214]/12 text-[#111214]'
+                      : tab.key === 'pending' && tab.count > 0
+                        ? 'bg-[#d99b38]/15 text-[#eab354]'
+                        : 'bg-white/[0.06] text-[#8e9098]'
+                  }`}
+                >
+                  {tab.count}
+                </span>
               </button>
             );
           })}
@@ -91,7 +102,7 @@ export function DesktopBookingsView({
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Search team, captain, phone, ID..."
-              className="w-full h-9 rounded-xl border border-white/[0.08] bg-[#16171a] pl-9 pr-3 text-xs text-[#ededed] placeholder:text-[#74767e] focus:border-white/[0.24] focus:outline-none"
+              className="admin-glass-subtle w-full h-9 rounded-xl border border-white/[0.09] bg-[#16171a] pl-9 pr-3 text-xs text-[#ededed] placeholder:text-[#74767e] focus:border-white/[0.24] focus:outline-none"
             />
           </div>
         </div>
@@ -108,7 +119,7 @@ export function DesktopBookingsView({
           </p>
         </div>
       ) : (
-        <div className="rounded-xl border border-white/[0.08] bg-[#16171a] overflow-hidden">
+        <div className="admin-glass rounded-xl border border-white/[0.09] bg-[#16171a] overflow-hidden">
           <div className="overflow-x-auto admin-desktop-scroll">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -215,14 +226,14 @@ export function DesktopBookingsView({
                             </button>
                           )}
 
-                          {b.status !== 'cancelled' && b.status !== 'no_show' && (
+                          {balance > 0 && b.status !== 'cancelled' && b.status !== 'no_show' && (
                             <button
                               type="button"
                               disabled={busy}
                               onClick={() => onOpenPayment(b)}
-                              className="h-7 rounded-lg border border-white/[0.1] bg-[#222429] hover:bg-[#2c2f36] px-2.5 text-[11px] font-medium text-[#ededed] transition-colors cursor-pointer"
+                              className="h-7 rounded-lg border border-[#d99b38]/35 bg-[#d99b38]/12 hover:bg-[#d99b38]/22 px-2.5 text-[11px] font-medium text-[#eab354] transition-colors cursor-pointer"
                             >
-                              {balance === 0 ? 'Payment' : 'Mark paid'}
+                              {b.paid_amount > 0 ? 'Collect balance' : 'Mark paid'}
                             </button>
                           )}
 

@@ -36,7 +36,7 @@ export function SlotRow({
           : 'bg-[#2bb673]/50';
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#19191b] px-4 py-3">
+    <div className="admin-glass flex items-center justify-between gap-3 rounded-xl border border-white/[0.09] bg-[#19191b] px-4 py-3">
       <div className="flex items-center gap-3 min-w-0">
         <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} />
         <div className="min-w-0">

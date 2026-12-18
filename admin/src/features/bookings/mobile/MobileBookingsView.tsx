@@ -2,12 +2,12 @@ import { Search } from 'lucide-react';
 import type { Booking, BookingStatus } from '@shared';
 import { hapticTap } from '../../../lib/native';
 import { BookingCard } from '../BookingCard';
-import type { BookingFilterKey } from '../BookingsTab';
+import type { BookingFilterKey, BookingTabCounts } from '../BookingsTab';
 
 interface MobileBookingsViewProps {
   filter: BookingFilterKey;
   query: string;
-  pendingCount: number;
+  counts: BookingTabCounts;
   filtered: Booking[];
   busyId: string | null;
   getPitchName: (booking: Booking) => string;
@@ -22,7 +22,7 @@ interface MobileBookingsViewProps {
 export function MobileBookingsView({
   filter,
   query,
-  pendingCount,
+  counts,
   filtered,
   busyId,
   getPitchName,
@@ -46,17 +46,17 @@ export function MobileBookingsView({
             value={query}
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder="Search team, player, phone, or ID"
-            className="w-full h-10 rounded-xl border border-white/[0.08] bg-[#19191b] pl-9 pr-3 text-sm text-[#ededed] placeholder:text-[#85858b] focus:border-white/[0.24] focus:outline-none"
+            className="admin-glass-subtle w-full h-10 rounded-xl border border-white/[0.09] bg-[#19191b] pl-9 pr-3 text-sm text-[#ededed] placeholder:text-[#85858b] focus:border-white/[0.24] focus:outline-none"
           />
         </div>
 
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {(
             [
-              { key: 'pending', label: `Pending (${pendingCount})` },
-              { key: 'today', label: 'Today' },
-              { key: 'upcoming', label: 'Upcoming' },
-              { key: 'all', label: 'All' },
+              { key: 'pending', label: 'Pending', count: counts.pending },
+              { key: 'today', label: 'Today', count: counts.today },
+              { key: 'upcoming', label: 'Upcoming', count: counts.upcoming },
+              { key: 'all', label: 'All', count: counts.all },
             ] as const
           ).map((tab) => {
             const active = filter === tab.key;
@@ -68,13 +68,24 @@ export function MobileBookingsView({
                   hapticTap();
                   onFilterChange(tab.key);
                 }}
-                className={`shrink-0 h-8 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                className={`shrink-0 h-8 inline-flex items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
                     ? 'border-[#ededed] bg-[#ededed] text-[#141415]'
-                    : 'border-white/[0.08] bg-[#19191b] text-[#a1a1a6]'
+                    : 'admin-glass-subtle border-white/[0.09] bg-[#19191b] text-[#a1a1a6]'
                 }`}
               >
-                {tab.label}
+                <span>{tab.label}</span>
+                <span
+                  className={`font-mono-num text-[10.5px] rounded px-1.5 py-0.5 leading-none ${
+                    active
+                      ? 'bg-[#141415]/12 text-[#141415]'
+                      : tab.key === 'pending' && tab.count > 0
+                        ? 'bg-[#d99b38]/15 text-[#eab354]'
+                        : 'bg-white/[0.06] text-[#85858b]'
+                  }`}
+                >
+                  {tab.count}
+                </span>
               </button>
             );
           })}
@@ -82,7 +93,7 @@ export function MobileBookingsView({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-white/[0.08] bg-[#19191b]/50 p-10 text-center">
+        <div className="admin-glass-subtle rounded-xl border border-dashed border-white/[0.1] bg-[#19191b]/50 p-10 text-center">
           <p className="text-sm font-medium text-[#a1a1a6]">No bookings in this view</p>
           <p className="text-xs text-[#85858b] mt-1">
             {filter === 'pending'

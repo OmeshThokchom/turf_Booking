@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import type { Booking, Pitch, TrainingProgram, VenueSettings } from '@shared';
 import { fetchAdminBundle, subscribeToAdminRealtime } from '../services/adminService';
 
@@ -15,6 +17,10 @@ export function useAdminData(
   const onNewBookingRef = useRef(onNewBooking);
   onNewBookingRef.current = onNewBooking;
 
+  // Track known booking IDs after first fetch so missed WebSocket inserts still trigger alerts
+  const initializedRef = useRef(false);
+  const knownBookingIdsRef = useRef<Set<string>>(new Set());
+
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
@@ -23,17 +29,68 @@ export function useAdminData(
       setPitches(bundle.pitches);
       setPrograms(bundle.programs);
       setBookings(bundle.bookings);
+
+      if (!initializedRef.current) {
+        for (const b of bundle.bookings) {
+          knownBookingIdsRef.current.add(b.id);
+        }
+        initializedRef.current = true;
+      } else {
+        for (const b of bundle.bookings) {
+          if (!knownBookingIdsRef.current.has(b.id)) {
+            knownBookingIdsRef.current.add(b.id);
+            onNewBookingRef.current?.(b);
+          }
+        }
+      }
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      initializedRef.current = false;
+      knownBookingIdsRef.current.clear();
+      return;
+    }
+
     refresh();
-    return subscribeToAdminRealtime(refresh, (booking) => {
+    const unsubRealtime = subscribeToAdminRealtime(refresh, (booking) => {
+      if (booking.id) knownBookingIdsRef.current.add(booking.id);
       onNewBookingRef.current?.(booking);
     });
+
+    // Lightweight 20s heartbeat sync + immediate sync on Android resume / tab focus
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refresh();
+    }, 20000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    let active = true;
+    let appStateHandle: { remove: () => Promise<void> } | null = null;
+    if (Capacitor.isNativePlatform()) {
+      CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) refresh();
+      })
+        .then((h) => {
+          if (active) appStateHandle = h;
+          else h.remove().catch(() => {});
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      active = false;
+      unsubRealtime();
+      window.clearInterval(pollTimer);
+      document.removeEventListener('visibilitychange', onVisibility);
+      appStateHandle?.remove().catch(() => {});
+    };
   }, [enabled, refresh]);
 
   return { venue, pitches, programs, bookings, loading, refresh };

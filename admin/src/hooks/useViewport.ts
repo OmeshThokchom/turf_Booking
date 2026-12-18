@@ -1,24 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 const DESKTOP_QUERY = '(min-width: 1024px)';
 
+let sharedMql: MediaQueryList | null = null;
+
+function getMql(): MediaQueryList | null {
+  if (typeof window === 'undefined') return null;
+  if (!sharedMql) {
+    sharedMql = window.matchMedia(DESKTOP_QUERY);
+  }
+  return sharedMql;
+}
+
+function subscribe(callback: () => void): () => void {
+  const mql = getMql();
+  if (!mql) return () => {};
+  mql.addEventListener('change', callback);
+  return () => mql.removeEventListener('change', callback);
+}
+
+function getSnapshot(): boolean {
+  return getMql()?.matches ?? false;
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
+
 /**
- * Switches between the Desktop Sidebar Command Center (>= 1024px)
- * and the Mobile Native App Shell (< 1024px / Android Capacitor APK).
+ * Single shared MediaQueryList store across the entire Admin App —
+ * avoids registering/tearing down `matchMedia` listeners on every tab mount.
  */
 export function useViewport() {
-  const [isDesktop, setIsDesktop] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia(DESKTOP_QUERY).matches;
-  });
-
-  useEffect(() => {
-    const mql = window.matchMedia(DESKTOP_QUERY);
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
-    setIsDesktop(mql.matches);
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-
+  const isDesktop = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return { isDesktop, isMobile: !isDesktop };
 }

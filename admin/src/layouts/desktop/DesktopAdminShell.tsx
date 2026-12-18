@@ -9,6 +9,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  QrCode,
   RefreshCw,
   Settings,
   Sparkles,
@@ -78,6 +79,7 @@ export function DesktopAdminShell({
   ota,
   onSelectTab,
   onRefresh,
+  onOpenScanner,
   onLogout,
   children,
 }: AdminShellProps) {
@@ -104,11 +106,12 @@ export function DesktopAdminShell({
 
   return (
     <div className="admin-desktop-shell flex min-h-screen">
+      <div aria-hidden="true" className="admin-desktop-fog" />
       {/* =============================================================== */}
       {/* Collapsible Executive Left Sidebar                              */}
       {/* =============================================================== */}
       <aside
-        className={`sticky top-0 h-screen shrink-0 border-r border-white/[0.08] bg-[#0c0d0f] flex flex-col justify-between select-none transition-[width] duration-200 ease-out overflow-hidden ${
+        className={`relative z-10 sticky top-0 h-screen shrink-0 border-r border-white/[0.08] bg-[#0c0d0f] flex flex-col justify-between select-none transition-[width] duration-200 ease-out overflow-hidden ${
           collapsed ? 'w-[72px]' : 'w-[236px] xl:w-[252px]'
         }`}
       >
@@ -271,7 +274,7 @@ export function DesktopAdminShell({
       {/* =============================================================== */}
       {/* Right Fluid Workspace Column                                    */}
       {/* =============================================================== */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         {/* Sticky Top Command Header */}
         <header className="sticky top-0 z-20 h-14 border-b border-white/[0.07] bg-[#111214]/92 backdrop-blur-md px-5 xl:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
@@ -311,6 +314,16 @@ export function DesktopAdminShell({
                 <span>{pendingCount} pending</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={onOpenScanner}
+              className="h-8 inline-flex items-center gap-1.5 rounded-lg border border-[#2bb673]/35 bg-[#2bb673]/12 hover:bg-[#2bb673]/20 px-3 text-xs font-medium text-[#58d294] transition-colors cursor-pointer"
+              title="Scan customer booking QR pass"
+            >
+              <QrCode className="w-3.5 h-3.5" strokeWidth={1.8} />
+              <span>Scan QR</span>
+            </button>
 
             {activeTab !== 'slots' && (
               <button

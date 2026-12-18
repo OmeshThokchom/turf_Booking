@@ -145,6 +145,8 @@ export async function dispatchSystemBookingNotification(params: {
       if (perm.display !== 'granted') return false;
 
       const numericId = Math.floor((Date.now() % 2_000_000_000) + Math.random() * 1000);
+      // Omit `schedule` so Capacitor calls NotificationManager.notify() immediately
+      // (avoids Android 12–15 SCHEDULE_EXACT_ALARM SecurityException from allowWhileIdle).
       await LocalNotifications.schedule({
         notifications: [
           {
@@ -156,14 +158,14 @@ export async function dispatchSystemBookingNotification(params: {
             channelId: BOOKING_CHANNEL_ID,
             smallIcon: 'ic_stat_ilsa',
             iconColor: '#2bb673',
-            schedule: { at: new Date(Date.now() + 200), allowWhileIdle: true },
             extra: { bookingCode: params.bookingCode },
             autoCancel: true,
           },
         ],
       });
       return true;
-    } catch {
+    } catch (err) {
+      console.warn('[ILSA Notifications] Failed to dispatch native notification:', err);
       return false;
     }
   }

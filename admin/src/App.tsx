@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
 import { BellRing, X } from 'lucide-react';
 import { getIstNow } from '@shared';
 import { initNativeChrome } from './lib/native';
@@ -19,6 +19,7 @@ import { CalendarTab } from './features/calendar/CalendarTab';
 import { SlotsTab } from './features/slots/SlotsTab';
 import { RevenueTab } from './features/revenue/RevenueTab';
 import { SettingsTab } from './features/settings/SettingsTab';
+import { QrCheckInModal } from './features/scanner/QrCheckInModal';
 
 const ADMIN_TAB_STORAGE_KEY = 'ilsa_admin_active_tab_v1';
 
@@ -45,13 +46,34 @@ export default function App() {
   const { isDesktop } = useViewport();
   const { checked, authenticated, markAuthenticated, logout } = useAdminAuth();
   const [tab, setTab] = useState<AdminTabKey>(loadInitialAdminTab);
-  const alerts = useBookingAlerts(authenticated, () => setTab('bookings'));
+  const [contentTab, setContentTab] = useState<AdminTabKey>(tab);
+  const [mountedTabs, setMountedTabs] = useState<Record<AdminTabKey, boolean>>(() => ({
+    home: tab === 'home',
+    bookings: tab === 'bookings',
+    calendar: tab === 'calendar',
+    slots: tab === 'slots',
+    revenue: tab === 'revenue',
+    settings: tab === 'settings',
+  }));
+
+  const handleSelectTab = useCallback((next: AdminTabKey) => {
+    // Urgent update so the GPU sliding pill starts moving on frame 1 (< 1ms)
+    setTab(next);
+    // Deferred transition for first-time heavy tab mounts so nav animation stays 60fps
+    startTransition(() => {
+      setMountedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
+      setContentTab(next);
+    });
+  }, []);
+
+  const alerts = useBookingAlerts(authenticated, () => handleSelectTab('bookings'));
   const { venue, pitches, programs, bookings, loading, refresh } = useAdminData(
     authenticated,
     alerts.handleIncomingBooking
   );
   const ota = useOtaUpdater();
   const [slotTargetDate, setSlotTargetDate] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [minBootDone, setMinBootDone] = useState(false);
   const [bootDismissed, setBootDismissed] = useState(false);
 
@@ -115,8 +137,9 @@ export default function App() {
           todayCount={todayCount}
           loading={loading}
           ota={ota}
-          onSelectTab={setTab}
+          onSelectTab={handleSelectTab}
           onRefresh={refresh}
+          onOpenScanner={() => setScannerOpen(true)}
           onLogout={logout}
         >
           {/* One-tap Notification Permission Bar (when alerts are not yet allowed) */}
@@ -154,55 +177,69 @@ export default function App() {
 
           {venue && (
             <>
-              {tab === 'home' && (
-                <DashboardTab
-                  venue={venue}
-                  pitches={pitches}
-                  bookings={bookings}
-                  onNavigate={setTab}
-                  onRefresh={refresh}
-                />
+              {mountedTabs.home && (
+                <div className={contentTab === 'home' ? 'block' : 'hidden'}>
+                  <DashboardTab
+                    venue={venue}
+                    pitches={pitches}
+                    bookings={bookings}
+                    onNavigate={handleSelectTab}
+                    onRefresh={refresh}
+                  />
+                </div>
               )}
-              {tab === 'bookings' && (
-                <BookingsTab
-                  venue={venue}
-                  pitches={pitches}
-                  bookings={bookings}
-                  onRefresh={refresh}
-                />
+              {mountedTabs.bookings && (
+                <div className={contentTab === 'bookings' ? 'block' : 'hidden'}>
+                  <BookingsTab
+                    venue={venue}
+                    pitches={pitches}
+                    bookings={bookings}
+                    onRefresh={refresh}
+                  />
+                </div>
               )}
-              {tab === 'calendar' && (
-                <CalendarTab
-                  venue={venue}
-                  pitches={pitches}
-                  bookings={bookings}
-                  onOpenInSlots={(dateStr) => {
-                    setSlotTargetDate(dateStr);
-                    setTab('slots');
-                  }}
-                  onRefresh={refresh}
-                />
+              {mountedTabs.calendar && (
+                <div className={contentTab === 'calendar' ? 'block' : 'hidden'}>
+                  <CalendarTab
+                    venue={venue}
+                    pitches={pitches}
+                    bookings={bookings}
+                    onOpenInSlots={(dateStr) => {
+                      setSlotTargetDate(dateStr);
+                      handleSelectTab('slots');
+                    }}
+                    onRefresh={refresh}
+                  />
+                </div>
               )}
-              {tab === 'slots' && (
-                <SlotsTab
-                  venue={venue}
-                  pitches={pitches}
-                  bookings={bookings}
-                  initialDate={slotTargetDate}
-                  onRefresh={refresh}
-                />
+              {mountedTabs.slots && (
+                <div className={contentTab === 'slots' ? 'block' : 'hidden'}>
+                  <SlotsTab
+                    venue={venue}
+                    pitches={pitches}
+                    bookings={bookings}
+                    initialDate={slotTargetDate}
+                    onRefresh={refresh}
+                  />
+                </div>
               )}
-              {tab === 'revenue' && <RevenueTab bookings={bookings} />}
-              {tab === 'settings' && (
-                <SettingsTab
-                  venue={venue}
-                  pitches={pitches}
-                  programs={programs}
-                  ota={ota}
-                  alerts={alerts}
-                  onRefresh={refresh}
-                  onLogout={logout}
-                />
+              {mountedTabs.revenue && (
+                <div className={contentTab === 'revenue' ? 'block' : 'hidden'}>
+                  <RevenueTab bookings={bookings} />
+                </div>
+              )}
+              {mountedTabs.settings && (
+                <div className={contentTab === 'settings' ? 'block' : 'hidden'}>
+                  <SettingsTab
+                    venue={venue}
+                    pitches={pitches}
+                    programs={programs}
+                    ota={ota}
+                    alerts={alerts}
+                    onRefresh={refresh}
+                    onLogout={logout}
+                  />
+                </div>
               )}
             </>
           )}
@@ -238,7 +275,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setTab('bookings');
+                  handleSelectTab('bookings');
                   alerts.dismissBanner();
                 }}
                 className="h-8 rounded-lg bg-[#2bb673] hover:bg-[#34c780] px-3 text-xs font-semibold text-[#0e1411] transition-colors cursor-pointer"
@@ -256,6 +293,14 @@ export default function App() {
             </div>
           </div>
         </div>
+      )}
+      {/* Admin-Only Live QR Check-In Scanner (Mark Paid & Complete) */}
+      {authenticated && (
+        <QrCheckInModal
+          open={scannerOpen}
+          onClose={() => setScannerOpen(false)}
+          onCompleted={refresh}
+        />
       )}
     </DialogProvider>
   );
