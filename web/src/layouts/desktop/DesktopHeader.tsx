@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
 import { ArrowLeft, Search } from 'lucide-react';
 import type { VenueSettings } from '@shared';
 import type { AppRoute } from '../../hooks/useRoute';
+import { useHeaderTone } from '../../hooks/useHeaderTone';
 import { IlsaLogo } from '../../components/ui/IlsaLogo';
 
 interface DesktopHeaderProps {
@@ -19,16 +19,8 @@ export function DesktopHeader({
   onOpenBooking,
   onOpenTrack,
 }: DesktopHeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const isPaper = true;
+  const { tone, scrolled } = useHeaderTone(route, 36);
+  const isPaper = tone === 'paper';
 
   const routeLinks: Array<{ href: AppRoute; label: string }> = [
     { href: '/', label: 'Home' },
@@ -39,16 +31,16 @@ export function DesktopHeader({
 
   const pillClass = isPaper
     ? scrolled
-      ? 'border-[#221f1b]/16 bg-[#f8f4ea]/95 shadow-[0_10px_30px_rgba(34,31,27,0.12)]'
-      : 'border-[#221f1b]/12 bg-[#f8f4ea]/88 shadow-[0_4px_18px_rgba(34,31,27,0.06)]'
+      ? 'hud-border-ink bg-[#f8f4ea]/95 shadow-[0_10px_30px_rgba(34,31,27,0.12)]'
+      : 'hud-border-ink-soft bg-[#f8f4ea]/88 shadow-[0_4px_18px_rgba(34,31,27,0.06)]'
     : scrolled
-    ? 'border-white/[0.14] bg-[#16181b]/95 shadow-[0_12px_32px_rgba(0,0,0,0.5)]'
-    : 'border-white/[0.10] bg-[#16181b]/88 shadow-[0_6px_20px_rgba(0,0,0,0.32)]';
+    ? 'hud-border-dark-strong bg-[#07141d]/84 shadow-[0_12px_32px_rgba(0,0,0,0.48)]'
+    : 'hud-border-dark bg-[#07141d]/56 shadow-[0_6px_22px_rgba(0,0,0,0.28)]';
 
   return (
     <header className="sticky top-2.5 z-40 h-0 overflow-visible pointer-events-none px-4">
       <div
-        className={`pointer-events-auto mx-auto flex h-9 w-fit items-center gap-3 rounded-full border backdrop-blur-xl pl-2 pr-1 transition-[background-color,border-color,box-shadow] duration-250 ${pillClass}`}
+        className={`pointer-events-auto mx-auto flex h-9 w-fit items-center gap-3 hud-cut-quad hud-outline-quad backdrop-blur-xl pl-2.5 pr-1.5 transition-[background-color,box-shadow] duration-250 ${pillClass}`}
       >
         {/* Crest Logo Only */}
         <a
@@ -82,14 +74,14 @@ export function DesktopHeader({
                   if (item.href === '/book') onOpenBooking();
                   else onNavigate(item.href);
                 }}
-                className={`inline-flex h-7 items-center rounded-full px-2.5 text-[12px] font-medium tracking-[-0.01em] transition-colors duration-150 ${
+                className={`inline-flex h-7 items-center hud-cut-sm px-2.5 text-[12px] font-medium tracking-[-0.01em] transition-colors duration-150 ${
                   isPaper
                     ? active
-                      ? 'bg-[#221f1b]/[0.08] text-[#221f1b]'
+                      ? 'bg-[#221f1b]/[0.09] text-[#221f1b]'
                       : 'text-[#62584b] hover:bg-[#221f1b]/[0.05] hover:text-[#221f1b]'
                     : active
-                    ? 'bg-white/[0.1] text-[#f4f5f4]'
-                    : 'text-[#9ea2aa] hover:bg-white/[0.06] hover:text-[#f4f5f4]'
+                    ? 'bg-[#2be08c]/18 text-[#f4f5f4]'
+                    : 'text-[#b5c2be] hover:bg-white/[0.08] hover:text-[#f4f5f4]'
                 }`}
               >
                 {item.label}
@@ -110,10 +102,10 @@ export function DesktopHeader({
             title="Track booking"
             aria-label="Track booking"
             onClick={onOpenTrack}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-150 cursor-pointer ${
+            className={`inline-flex h-7 w-7 items-center justify-center hud-cut-sm transition-colors duration-150 cursor-pointer ${
               isPaper
                 ? 'text-[#62584b] hover:bg-[#221f1b]/[0.07] hover:text-[#221f1b]'
-                : 'text-[#9ea2aa] hover:bg-white/[0.08] hover:text-[#f4f5f4]'
+                : 'text-[#b5c2be] hover:bg-white/[0.08] hover:text-[#f4f5f4]'
             }`}
           >
             <Search className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -123,15 +115,15 @@ export function DesktopHeader({
             <button
               type="button"
               onClick={onOpenBooking}
-              className={`group inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-150 active:scale-[0.97] cursor-pointer ${
+              className={`group inline-flex h-7 items-center gap-1.5 hud-cut-sm hud-sheen px-3.5 text-[11.5px] font-medium tracking-[-0.01em] transition-all duration-150 active:scale-[0.97] cursor-pointer ${
                 isPaper
                   ? 'bg-[#221f1b] hover:bg-[#35302a] text-[#f4efe2]'
-                  : 'bg-[#f4f5f4] hover:bg-white text-[#111214]'
+                  : 'bg-[#2be08c] hover:bg-[#3bf09c] text-[#07141d]'
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isPaper ? 'bg-[#c8442a]' : 'bg-[#2bb673]'
+                className={`h-1.5 w-1.5 rotate-45 ${
+                  isPaper ? 'bg-[#2be08c]' : 'bg-[#07141d]'
                 }`}
               />
               <span>Book slot</span>
@@ -140,10 +132,10 @@ export function DesktopHeader({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors cursor-pointer ${
+              className={`inline-flex h-7 items-center gap-1 hud-cut-sm hud-outline px-3 text-[11.5px] font-medium transition-colors cursor-pointer ${
                 isPaper
-                  ? 'border-[#221f1b]/18 bg-[#f4efe2] hover:bg-[#221f1b] hover:text-[#f4efe2] text-[#221f1b]'
-                  : 'border-white/[0.14] bg-white/[0.05] hover:bg-white/[0.1] text-[#ededee]'
+                  ? 'hud-border-ink bg-[#f4efe2] hover:bg-[#221f1b] hover:text-[#f4efe2] text-[#221f1b]'
+                  : 'hud-border-dark bg-white/[0.05] hover:bg-white/[0.12] text-[#ededee]'
               }`}
             >
               <ArrowLeft className="w-3 h-3 opacity-75" strokeWidth={1.8} />

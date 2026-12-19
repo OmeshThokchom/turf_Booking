@@ -2,7 +2,15 @@ import { memo } from 'react';
 import { BarChart3, CalendarClock, CalendarDays, ClipboardList, Home, Settings } from 'lucide-react';
 import { hapticTap } from '../../lib/native';
 
-export type AdminTabKey = 'home' | 'bookings' | 'calendar' | 'slots' | 'revenue' | 'settings';
+export type AdminTabKey =
+  | 'home'
+  | 'bookings'
+  | 'calendar'
+  | 'slots'
+  | 'addons'
+  | 'revenue'
+  | 'profile'
+  | 'settings';
 
 const NAV_ITEMS = [
   { key: 'home' as const, label: 'Home', Icon: Home },

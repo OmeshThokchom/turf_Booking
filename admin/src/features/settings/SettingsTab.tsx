@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
-import type { Pitch, TrainingProgram, VenueSettings } from '@shared';
+import type { BookingAddon, Pitch, TrainingProgram, VenueSettings } from '@shared';
 import type { OtaUpdateState } from '../../hooks/useOtaUpdater';
 import type { BookingAlertsState } from '../../hooks/useBookingAlerts';
 import { useViewport } from '../../hooks/useViewport';
@@ -11,6 +11,7 @@ interface SettingsTabProps {
   venue: VenueSettings;
   pitches: Pitch[];
   programs: TrainingProgram[];
+  addons: BookingAddon[];
   ota: OtaUpdateState;
   alerts: BookingAlertsState;
   onRefresh: () => Promise<void>;
@@ -21,6 +22,7 @@ export function SettingsTab({
   venue,
   pitches,
   programs,
+  addons,
   ota,
   alerts,
   onRefresh,
@@ -58,6 +60,7 @@ export function SettingsTab({
           venue={venue}
           pitches={pitches}
           programs={programs}
+          addons={addons}
           ota={ota}
           alerts={alerts}
           onSaved={handleSaved}

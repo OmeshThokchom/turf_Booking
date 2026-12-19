@@ -17,9 +17,6 @@ const config: CapacitorConfig = {
       smallIcon: 'ic_stat_ilsa',
       iconColor: '#2bb673',
     },
-    PushNotifications: {
-      presentationOptions: ['badge', 'sound', 'alert'],
-    },
     CapacitorUpdater: {
       autoUpdate: false,
       resetWhenUpdate: true,

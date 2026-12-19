@@ -63,10 +63,10 @@ export function ArenaShowcase({ venue }: { venue: VenueSettings }) {
                   key={s.id}
                   type="button"
                   onClick={() => setActiveId(s.id)}
-                  className={`shrink-0 h-8 px-3.5 rounded-full border text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                  className={`shrink-0 h-8 px-4 hud-cut-sm hud-outline text-xs font-medium transition-colors duration-150 cursor-pointer ${
                     active
-                      ? 'border-[#221f1b] bg-[#221f1b] text-[#f4efe2]'
-                      : 'border-[#221f1b]/16 bg-[#f8f4ea] text-[#5c5347] hover:border-[#221f1b]/40 hover:text-[#221f1b]'
+                      ? 'hud-border-ink bg-[#221f1b] text-[#f4efe2]'
+                      : 'hud-border-ink-soft bg-[#f8f4ea] text-[#5c5347] hover:text-[#221f1b]'
                   }`}
                 >
                   {s.label}
@@ -78,8 +78,8 @@ export function ArenaShowcase({ venue }: { venue: VenueSettings }) {
 
         <div className="grid gap-5 lg:grid-cols-12">
           {/* Primary Framed Arena Plate */}
-          <div className="lg:col-span-8 overflow-hidden rounded-2xl border border-[#221f1b]/15 bg-[#f8f4ea] p-2.5 shadow-[0_14px_34px_rgba(34,31,27,0.07)]">
-            <div className="aspect-[16/9] w-full overflow-hidden rounded-xl bg-[#e5dcc6]">
+          <div className="lg:col-span-8 overflow-hidden hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-2.5">
+            <div className="aspect-[16/9] w-full overflow-hidden hud-card-sm bg-[#e5dcc6]">
               <img
                 key={current.image}
                 src={current.image}
@@ -110,13 +110,13 @@ export function ArenaShowcase({ venue }: { venue: VenueSettings }) {
                   key={s.id}
                   type="button"
                   onClick={() => setActiveId(s.id)}
-                  className={`group text-left overflow-hidden rounded-2xl border transition-all duration-150 cursor-pointer flex flex-col lg:flex-row lg:items-center gap-3 p-2.5 ${
+                  className={`group text-left overflow-hidden hud-card-sm hud-frame transition-all duration-150 cursor-pointer flex flex-col lg:flex-row lg:items-center gap-3 p-2.5 ${
                     active
-                      ? 'border-[#2b6b49] bg-[#f8f4ea] shadow-[0_8px_22px_rgba(43,107,73,0.12)]'
-                      : 'border-[#221f1b]/12 bg-[#f8f4ea]/70 hover:border-[#221f1b]/30 hover:bg-[#f8f4ea]'
+                      ? 'hud-border-forest bg-[#f8f4ea]'
+                      : 'hud-border-ink-soft bg-[#f8f4ea]/70 hover:bg-[#f8f4ea]'
                   }`}
                 >
-                  <div className="w-full lg:w-24 aspect-[16/10] lg:aspect-[4/3] shrink-0 overflow-hidden rounded-xl bg-[#e5dcc6]">
+                  <div className="w-full lg:w-24 aspect-[16/10] lg:aspect-[4/3] shrink-0 overflow-hidden hud-cell bg-[#e5dcc6]">
                     <img
                       src={s.image}
                       alt={s.label}

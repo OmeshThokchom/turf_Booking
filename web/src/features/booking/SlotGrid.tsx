@@ -1,5 +1,14 @@
 import { useMemo } from 'react';
-import { Loader2, X } from 'lucide-react';
+import {
+  Clock,
+  CloudRain,
+  Dumbbell,
+  Loader2,
+  Lock,
+  Sparkles,
+  Wrench,
+  X,
+} from 'lucide-react';
 import {
   formatDurationLabel,
   formatINR,
@@ -10,6 +19,7 @@ import {
   type SlotReservation,
   type VenueSettings,
 } from '@shared';
+import { resolveSlotVisual, type SlotVisualKind } from './slotStatus';
 
 export type SessionKey = 'sunrise' | 'daylight' | 'golden' | 'night';
 export type SessionFilter = 'all' | SessionKey;
@@ -75,6 +85,26 @@ interface SlotGridProps {
   embedded?: boolean;
 }
 
+function renderStatusIcon(kind: SlotVisualKind) {
+  switch (kind) {
+    case 'booked':
+      return <Lock className="w-3 h-3 shrink-0 text-[#c8442a]" strokeWidth={2} />;
+    case 'training':
+      return <Dumbbell className="w-3 h-3 shrink-0 text-[#2c5aa0]" strokeWidth={2} />;
+    case 'pending':
+      return <Clock className="w-3 h-3 shrink-0 text-[#c9842c]" strokeWidth={2} />;
+    case 'weather':
+      return <CloudRain className="w-3 h-3 shrink-0 text-[#5c5347]" strokeWidth={2} />;
+    case 'maintenance':
+    case 'blocked':
+      return <Wrench className="w-3 h-3 shrink-0 text-[#6d6356]" strokeWidth={2} />;
+    case 'event':
+      return <Sparkles className="w-3 h-3 shrink-0 text-[#7a428f]" strokeWidth={2} />;
+    default:
+      return null;
+  }
+}
+
 export function SlotGrid({
   venue,
   pitch,
@@ -116,7 +146,7 @@ export function SlotGrid({
       className={
         embedded
           ? 'flex flex-col flex-1 min-h-0 space-y-2.5'
-          : 'rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea]/92 p-3 sm:p-4 space-y-3 shadow-[0_10px_28px_rgba(34,31,27,0.05)]'
+          : 'hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea]/92 p-3 sm:p-4 space-y-3'
       }
     >
       {/* Clean Single-Row Lighting Session Tabs */}
@@ -127,10 +157,10 @@ export function SlotGrid({
               key={tab.id}
               type="button"
               onClick={() => onSessionFilterChange(tab.id)}
-              className={`h-7 shrink-0 rounded-full px-3 text-[11px] font-medium transition-colors duration-150 cursor-pointer ${
+              className={`h-7 shrink-0 hud-cut-sm hud-outline px-3 text-[11px] font-medium transition-colors duration-150 cursor-pointer ${
                 sessionFilter === tab.id
-                  ? 'bg-[#221f1b] text-[#f4efe2]'
-                  : 'bg-[#f4efe2] text-[#5c5347] border border-[#221f1b]/14 hover:border-[#221f1b]/35 hover:text-[#221f1b]'
+                  ? 'hud-border-ink bg-[#221f1b] text-[#f4efe2]'
+                  : 'hud-border-ink-soft bg-[#f4efe2] text-[#5c5347] hover:text-[#221f1b]'
               }`}
             >
               {tab.label}
@@ -145,9 +175,9 @@ export function SlotGrid({
 
       {/* Compact Selected Range Pill (only when a kickoff is active) */}
       {startMinute !== null && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#2b6b49]/30 bg-[#2b6b49]/[0.09] px-3.5 py-2">
+        <div className="flex items-center justify-between gap-2 hud-cut-sm hud-outline hud-border-forest bg-[#2b6b49]/[0.09] px-3.5 py-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="h-2 w-2 rounded-full bg-[#2b6b49] shrink-0" />
+            <span className="h-2 w-2 rotate-45 bg-[#2b6b49] shrink-0" />
             <span className="font-wc-mono text-xs font-medium text-[#221f1b] truncate">
               {formatMinuteRange(startMinute, durationMinutes)}
             </span>
@@ -166,11 +196,11 @@ export function SlotGrid({
         </div>
       )}
 
-      {/* Scrollable Photo-Backed Small Timeslot Cards */}
+      {/* Scrollable Photo-Backed Small Timeslot Cards (chains scroll to page at top/bottom) */}
       <div
         className={`${
           listHeightClass || 'max-h-[44dvh] sm:max-h-[360px] lg:max-h-[400px]'
-        } overflow-y-auto overscroll-contain pr-0.5 -mr-0.5 desktop-scroll`}
+        } overflow-y-auto overscroll-y-auto pr-0.5 -mr-0.5 desktop-scroll`}
       >
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-1">
           {filteredSlots.map((slotMin) => {
@@ -192,52 +222,28 @@ export function SlotGrid({
             const startable = canStartAt(slotMin);
             const extendable = canExtendTo(slotMin);
             const orphanGap = !res && !past && !inRange && !startable && !extendable;
-            const disabled = Boolean(res) || past || orphanGap;
 
-            let rightLabel = `${formatINR(hourlyRate)}/hr`;
-            let dotClass = 'bg-[#4ade80]';
-            let btnClass =
-              'border-[#221f1b]/22 hover:border-[#221f1b]/55 bg-[#1b221e] text-[#faf6ec] cursor-pointer';
-
-            if (past) {
-              rightLabel = 'Past';
-              dotClass = 'bg-[#bdb3a1]';
-              btnClass = 'border-[#221f1b]/08 bg-[#ece4d3] text-[#9b907e] cursor-not-allowed';
-            } else if (res?.reservation_type === 'pending') {
-              rightLabel = 'Held';
-              dotClass = 'bg-[#c9842c]';
-              btnClass = 'border-[#c9842c]/30 bg-[#efe5d0] text-[#7c6138] cursor-not-allowed';
-            } else if (res?.reservation_type === 'confirmed' || res?.reservation_type === 'blocked') {
-              rightLabel = res.reservation_type === 'blocked' ? 'Reserved' : 'Booked';
-              dotClass = 'bg-[#a69b89]';
-              btnClass = 'border-[#221f1b]/10 bg-[#e9e0cd] text-[#847968] cursor-not-allowed';
-            } else if (orphanGap) {
-              rightLabel = '30m gap';
-              dotClass = 'bg-[#bdb3a1]';
-              btnClass = 'border-[#221f1b]/08 bg-[#ece4d3] text-[#9b907e] cursor-not-allowed';
-            } else if (isStart) {
-              rightLabel = 'Kickoff';
-              dotClass = 'bg-[#f4efe2]';
-              btnClass =
-                'border-[#1f5237] bg-[#2b6b49] text-[#f4efe2] shadow-[0_6px_16px_rgba(43,107,73,0.28)] cursor-pointer active:scale-[0.98]';
-            } else if (inRange) {
-              rightLabel = 'Included';
-              dotClass = 'bg-[#7ee0a8]';
-              btnClass =
-                'border-[#2b6b49] bg-[#1e4b33] text-[#f4efe2] ring-1 ring-[#2b6b49]/40 cursor-pointer active:scale-[0.98]';
-            }
-
-            const showPhoto = !disabled && !isStart;
+            const spec = resolveSlotVisual({
+              res,
+              past,
+              isStart,
+              inRange,
+              orphanGap,
+              hourlyLabel: `${formatINR(hourlyRate)}/hr`,
+              sessionLabel: session.label,
+            });
+            const statusIcon = renderStatusIcon(spec.kind);
 
             return (
               <button
                 key={slotMin}
                 type="button"
-                disabled={disabled}
+                disabled={spec.disabled}
                 onClick={() => onSelectSlot(slotMin)}
-                className={`group relative overflow-hidden flex flex-col justify-between rounded-xl border px-3 py-2.5 min-h-[66px] text-left transition-all duration-150 ${btnClass}`}
+                style={spec.stripeCss ? { backgroundImage: spec.stripeCss } : undefined}
+                className={`group relative overflow-hidden flex flex-col justify-between hud-card-sm hud-frame px-3 py-2.5 min-h-[66px] text-left transition-all duration-150 ${spec.cardClass}`}
               >
-                {showPhoto && (
+                {spec.showPhoto && (
                   <>
                     <img
                       src={session.image}
@@ -260,48 +266,50 @@ export function SlotGrid({
                 )}
 
                 <div className="relative z-10 flex w-full items-center justify-between gap-2">
-                  <span
-                    className={`font-wc-mono text-[13px] font-medium ${
-                      disabled ? '' : 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]'
-                    }`}
-                  >
+                  <span className={`font-wc-mono text-[13px] font-medium ${spec.timeClass}`}>
                     {formatMinuteOfDay(slotMin)}
                   </span>
-                  <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`} />
+                  {statusIcon ?? (
+                    <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${spec.dotClass}`} />
+                  )}
                 </div>
 
                 <div className="relative z-10 mt-2 flex w-full items-center justify-between gap-1 text-[11px]">
-                  <span
-                    className={`font-wc-mono ${
-                      isStart
-                        ? 'font-medium text-[#f4efe2]'
-                        : inRange
-                        ? 'font-medium text-[#a8ecc5]'
-                        : disabled
-                        ? ''
-                        : 'font-medium text-[#faf6ec]'
-                    }`}
-                  >
-                    {rightLabel}
+                  <span className={`font-wc-mono truncate ${spec.badgeClass}`}>
+                    {spec.badgeLabel}
                   </span>
-                  {!disabled && (
-                    <span
-                      className={`truncate ${
-                        isStart
-                          ? 'text-[#f4efe2]/80'
-                          : inRange
-                          ? 'text-[#d5e8dd]'
-                          : 'text-[#dfd9cc]'
-                      }`}
-                    >
-                      {session.label}
-                    </span>
-                  )}
+                  <span className={`truncate text-[10.5px] ${spec.subClass}`}>
+                    {spec.subLabel}
+                  </span>
                 </div>
               </button>
             );
           })}
         </div>
+      </div>
+
+      {/* Compact Smart Legend Strip */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#221f1b]/10 pt-2 font-wc-mono text-[10px] text-[#6d6356]">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-[#4ade80]" />
+          Open
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-sm bg-[#c8442a]" />
+          Booked
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-sm bg-[#2c5aa0]" />
+          Training
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-sm bg-[#d48b28]" />
+          On hold
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-sm bg-[#6d6356]" />
+          Arena block
+        </span>
       </div>
     </div>
   );

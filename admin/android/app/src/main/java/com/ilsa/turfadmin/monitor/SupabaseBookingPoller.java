@@ -35,7 +35,9 @@ public final class SupabaseBookingPoller {
     private SupabaseBookingPoller() {}
 
     public static void pollOnce(Context context, MonitorConfigStore store, boolean appInForeground) {
-        if (!store.isEnabled() || !store.hasCredentials()) return;
+        // Never poll or rotate refresh tokens while the WebView is active on screen;
+        // JS Realtime handles foreground alerts and prevents refresh-token rotation races.
+        if (appInForeground || !store.isEnabled() || !store.hasCredentials()) return;
 
         try {
             String lastSeen = store.getLastSeenIso();

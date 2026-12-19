@@ -8,6 +8,7 @@ import {
   formatPaymentMethodLabel,
   getBookingDurationMinutes,
   getBookingStartMinute,
+  normalizeBookingAddons,
   type LookupBookingResult,
   type Pitch,
   type VenueSettings,
@@ -89,6 +90,7 @@ export function TrackBookingModal({
       teamName: result.team_name,
       customerName: result.customer_name,
       customerPhone: last4 ? `******${last4}` : undefined,
+      addons: normalizeBookingAddons(result.addons),
       totalAmount: result.total_amount,
       paidAmount: result.paid_amount,
       paymentMethod: result.payment_method,
@@ -130,7 +132,7 @@ export function TrackBookingModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#221f1b]/18 bg-[#f8f4ea] p-4 sm:p-6 text-[#221f1b] shadow-[0_24px_60px_rgba(34,31,27,0.28)]"
+        className="w-full max-w-md max-h-[90dvh] overflow-y-auto hud-card hud-frame hud-border-ink bg-[#f8f4ea] p-4 sm:p-6 text-[#221f1b]"
       >
         <div className="flex items-center justify-between pb-4 border-b border-[#221f1b]/12">
           <div>
@@ -143,7 +145,7 @@ export function TrackBookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="h-8 w-8 inline-flex items-center justify-center rounded-full border border-[#221f1b]/14 bg-[#f4efe2] text-[#5c5347] hover:bg-[#221f1b] hover:text-[#f4efe2] transition-colors duration-150 cursor-pointer"
+            className="h-8 w-8 inline-flex items-center justify-center hud-cut-sm hud-outline hud-border-ink-soft bg-[#f4efe2] text-[#5c5347] hover:bg-[#221f1b] hover:text-[#f4efe2] transition-colors duration-150 cursor-pointer"
           >
             <X className="w-4 h-4" strokeWidth={1.6} />
           </button>
@@ -157,7 +159,7 @@ export function TrackBookingModal({
               placeholder="ILSA-261217-A9F2"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
-              className="w-full h-10 rounded-xl border border-[#221f1b]/16 bg-[#f4efe2] px-3.5 font-wc-mono text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:border-[#2b6b49] focus:outline-none"
+              className="w-full h-10 hud-cell hud-outline hud-border-ink-soft bg-[#f4efe2] px-3.5 font-wc-mono text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:outline-none"
             />
           </div>
           <div>
@@ -171,14 +173,14 @@ export function TrackBookingModal({
               placeholder="4321"
               value={last4}
               onChange={(e) => setLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
-              className="w-full h-10 rounded-xl border border-[#221f1b]/16 bg-[#f4efe2] px-3.5 font-wc-mono text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:border-[#2b6b49] focus:outline-none"
+              className="w-full h-10 hud-cell hud-outline hud-border-ink-soft bg-[#f4efe2] px-3.5 font-wc-mono text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full h-10 items-center justify-center gap-2 rounded-full bg-[#221f1b] hover:bg-[#35302a] text-sm font-medium text-[#f4efe2] transition-colors duration-150 cursor-pointer"
+            className="flex w-full h-10 items-center justify-center gap-2 hud-cut hud-sheen bg-[#221f1b] hover:bg-[#35302a] text-sm font-medium text-[#f4efe2] transition-colors duration-150 cursor-pointer"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.6} />
@@ -204,7 +206,7 @@ export function TrackBookingModal({
                     setLast4(b.phone_last4);
                     runLookup(b.booking_code, b.phone_last4);
                   }}
-                  className="flex w-full h-9 items-center justify-between rounded-xl border border-[#221f1b]/12 bg-[#f4efe2] hover:border-[#221f1b]/32 px-3 text-left text-xs transition-colors duration-150 cursor-pointer"
+                  className="flex w-full h-9 items-center justify-between hud-cell hud-frame hud-border-ink-soft bg-[#f4efe2] hover:bg-[#eae2cf] px-3 text-left text-xs transition-colors duration-150 cursor-pointer"
                 >
                   <span className="font-wc-mono font-medium text-[#221f1b]">{b.booking_code}</span>
                   <span className="font-wc-mono text-[#7a7062]">
@@ -217,13 +219,13 @@ export function TrackBookingModal({
         )}
 
         {error && (
-          <p className="mt-4 rounded-xl border border-[#c8442a]/35 bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
+          <p className="mt-4 hud-card-sm hud-frame hud-border-rust bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
             {error}
           </p>
         )}
 
         {result && (
-          <div className="mt-4 min-w-0 overflow-hidden rounded-xl border border-[#221f1b]/14 bg-[#f4efe2] p-3.5 sm:p-4 space-y-2.5 text-sm">
+          <div className="mt-4 min-w-0 overflow-hidden hud-card-sm hud-frame hud-border-ink-soft bg-[#f4efe2] p-3.5 sm:p-4 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
               <span className="font-wc-mono font-medium text-[#221f1b]">{result.booking_code}</span>
               <StatusBadge status={result.status} />
@@ -241,6 +243,22 @@ export function TrackBookingModal({
                 ({formatDurationLabel(getBookingDurationMinutes(result))})
               </span>
             </p>
+            {normalizeBookingAddons(result.addons).length > 0 && (
+              <div className="pt-2 border-t border-[#221f1b]/10 space-y-1 text-xs">
+                <p className="text-[11px] font-medium text-[#7a7062]">Matchday add-ons</p>
+                {normalizeBookingAddons(result.addons).map((a) => (
+                  <div key={a.addon_id || a.slug} className="flex items-center justify-between gap-2">
+                    <span className="text-[#221f1b] truncate">
+                      <span className="font-wc-mono font-medium text-[#2b6b49]">{a.qty}×</span>{' '}
+                      {a.name}
+                    </span>
+                    <span className="font-wc-mono text-[#5c5347] shrink-0">
+                      {formatINR(a.subtotal)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-[#221f1b]/10 text-xs">
               <div>
                 <p className="text-[#7a7062]">Paid / Total</p>

@@ -1,0 +1,226 @@
+/* ============================================================================
+   ILSA Tactical Gaming HUD Chamfer System
+   45-degree beveled buttons, pills, badges & docks matching HeroGamingSeam.
+   ============================================================================ */
+
+.hud-cut,
+.hud-cut-sm,
+.hud-cut-lg,
+.hud-cut-quad,
+.hud-card,
+.hud-card-sm,
+.hud-cell {
+  --hud-cut: 10px;
+  --hud-border: rgba(34, 31, 27, 0.2);
+  border-radius: 0 !important;
+  clip-path: polygon(
+    var(--hud-cut) 0,
+    100% 0,
+    100% calc(100% - var(--hud-cut)),
+    calc(100% - var(--hud-cut)) 100%,
+    0 100%,
+    0 var(--hud-cut)
+  );
+}
+
+.hud-cut-sm {
+  --hud-cut: 6px;
+}
+
+.hud-cut-lg {
+  --hud-cut: 13px;
+}
+
+/* Tactical card tiers */
+.hud-card {
+  --hud-cut: 16px;
+}
+
+.hud-card-sm {
+  --hud-cut: 10px;
+}
+
+.hud-cell {
+  --hud-cut: 5px;
+}
+
+/* Pseudo-element 6-sided 45-degree chamfer frame — sits cleanly above inner
+   images, canvas, iframes, and striped backgrounds without touching background-image. */
+.hud-frame {
+  position: relative;
+  border: 0 !important;
+}
+
+.hud-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+  box-shadow: inset 0 0 0 1px var(--hud-border);
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    );
+}
+
+/* 4-corner symmetrical tactical octagon chamfer (ideal for centered bars & pills) */
+.hud-cut-quad {
+  --hud-cut: 8px;
+  clip-path: polygon(
+    var(--hud-cut) 0,
+    calc(100% - var(--hud-cut)) 0,
+    100% var(--hud-cut),
+    100% calc(100% - var(--hud-cut)),
+    calc(100% - var(--hud-cut)) 100%,
+    var(--hud-cut) 100%,
+    0 calc(100% - var(--hud-cut)),
+    0 var(--hud-cut)
+  );
+}
+
+/* Crisp continuous 1px outline along all straight & 45-degree chamfered edges.
+   Works cleanly with transparent fills and backdrop-filter blur. */
+.hud-outline {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--hud-border);
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    );
+}
+
+.hud-outline-quad {
+  border: 0 !important;
+  box-shadow: inset 0 0 0 1px var(--hud-border);
+  background-image:
+    linear-gradient(
+      135deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    ),
+    linear-gradient(
+      -135deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    ),
+    linear-gradient(
+      -45deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    ),
+    linear-gradient(
+      45deg,
+      transparent calc(var(--hud-cut) * 0.7071 - 0.6px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 - 0.2px),
+      var(--hud-border) calc(var(--hud-cut) * 0.7071 + 1.05px),
+      transparent calc(var(--hud-cut) * 0.7071 + 1.45px)
+    );
+}
+
+/* Tone border tokens */
+.hud-border-emerald {
+  --hud-border: rgba(43, 224, 140, 0.85);
+}
+.hud-border-dark {
+  --hud-border: rgba(255, 255, 255, 0.2);
+}
+.hud-border-dark-strong {
+  --hud-border: rgba(255, 255, 255, 0.34);
+}
+.hud-border-ink {
+  --hud-border: rgba(34, 31, 27, 0.22);
+}
+.hud-border-ink-soft {
+  --hud-border: rgba(34, 31, 27, 0.14);
+}
+.hud-border-forest {
+  --hud-border: rgba(43, 107, 73, 0.38);
+}
+.hud-border-rust {
+  --hud-border: rgba(200, 68, 42, 0.42);
+}
+
+/* Hover diagonal kinetic slash sheen for primary CTA gaming buttons */
+.hud-sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hud-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -35%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: skewX(-24deg) translateX(-160%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hud-sheen:hover::after {
+  transform: skewX(-24deg) translateX(480%);
+}
+
+/* Boot screen tactical octagon laser trace & energy bar animations */
+@keyframes hud-oct-trace {
+  0% {
+    stroke-dashoffset: 440;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hud-bar-sweep {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.hud-boot-trace {
+  stroke-dasharray: 96 344;
+  animation: hud-oct-trace 2.1s linear infinite;
+}
+
+.hud-boot-bar {
+  animation: hud-bar-sweep 1.25s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+

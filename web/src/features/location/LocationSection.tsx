@@ -14,7 +14,7 @@ export function LocationSection({ venue }: { venue: VenueSettings }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-5 min-w-0 flex flex-col justify-between rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea] p-5 sm:p-6 space-y-6 shadow-[0_12px_32px_rgba(34,31,27,0.06)]">
+        <div className="lg:col-span-5 min-w-0 flex flex-col justify-between hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-5 sm:p-6 space-y-6">
           <div className="space-y-5">
             <div className="border-b border-[#221f1b]/10 pb-4">
               <h3 className="font-wc-serif text-2xl font-semibold text-[#221f1b]">{venue.name}</h3>
@@ -56,7 +56,7 @@ export function LocationSection({ venue }: { venue: VenueSettings }) {
                   {venue.amenities.map((item) => (
                     <span
                       key={item}
-                      className="rounded-full border border-[#221f1b]/12 bg-[#f4efe2] px-3 py-1 text-xs text-[#4c443a]"
+                      className="hud-cut-sm hud-outline hud-border-ink-soft bg-[#f4efe2] px-3 py-1 text-xs text-[#4c443a]"
                     >
                       {item}
                     </span>
@@ -71,7 +71,7 @@ export function LocationSection({ venue }: { venue: VenueSettings }) {
               href={venue.maps_url}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#221f1b] hover:bg-[#35302a] px-4 text-xs font-medium text-[#f4efe2] transition-colors"
+              className="inline-flex h-10 items-center justify-center gap-1.5 hud-cut hud-sheen bg-[#221f1b] hover:bg-[#35302a] px-4 text-xs font-medium text-[#f4efe2] transition-colors"
             >
               <span>Open Maps</span>
               <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.7} />
@@ -83,7 +83,7 @@ export function LocationSection({ venue }: { venue: VenueSettings }) {
               )}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#221f1b]/18 bg-[#f4efe2] hover:bg-[#eae2cf] px-4 text-xs font-medium text-[#221f1b] transition-colors"
+              className="inline-flex h-10 items-center justify-center gap-1.5 hud-cut hud-outline hud-border-ink bg-[#f4efe2] hover:bg-[#eae2cf] px-4 text-xs font-medium text-[#221f1b] transition-colors"
             >
               <span>WhatsApp</span>
               <ArrowUpRight className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} />
@@ -91,11 +91,11 @@ export function LocationSection({ venue }: { venue: VenueSettings }) {
           </div>
         </div>
 
-        <div className="lg:col-span-7 overflow-hidden rounded-2xl border border-[#221f1b]/15 bg-[#f8f4ea] p-2 shadow-[0_12px_32px_rgba(34,31,27,0.06)] min-h-[360px]">
+        <div className="lg:col-span-7 overflow-hidden hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-2 min-h-[360px]">
           <iframe
             title={`${venue.name} map`}
             src={embedSrc}
-            className="h-full w-full min-h-[344px] rounded-xl border-0 sepia-[0.18] contrast-[0.98]"
+            className="h-full w-full min-h-[344px] hud-card-sm border-0 sepia-[0.18] contrast-[0.98]"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />

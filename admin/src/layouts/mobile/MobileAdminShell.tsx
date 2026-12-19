@@ -1,8 +1,13 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { QrCode, RefreshCw, Sparkles } from 'lucide-react';
 import { formatDisplayDate, getIstNow } from '@shared';
 import { BottomNavBar, type AdminTabKey } from '../../components/layout/BottomNavBar';
 import { IlsaLogo } from '../../components/ui/IlsaLogo';
+import {
+  IosScrollIndicator,
+  type IosScrollIndicatorHandle,
+} from '../../components/ui/IosScrollIndicator';
+import { useIosRubberBand } from '../../hooks/useIosRubberBand';
 import { hapticTap } from '../../lib/native';
 import type { AdminShellProps } from '../types';
 import './mobile.css';
@@ -12,7 +17,9 @@ const MOBILE_PAGE_TITLES: Record<AdminTabKey, string> = {
   bookings: 'Bookings',
   calendar: 'Calendar',
   slots: 'Slot Board',
+  addons: 'Add-ons',
   revenue: 'Revenue',
+  profile: 'Arena Profile',
   settings: 'Settings',
 };
 
@@ -28,6 +35,11 @@ export function MobileAdminShell({
   onOpenScanner,
   children,
 }: AdminShellProps) {
+  const scrollIndicatorRef = useRef<IosScrollIndicatorHandle | null>(null);
+  const handleOverscroll = useCallback((offsetPx: number) => {
+    scrollIndicatorRef.current?.setOverscroll(offsetPx);
+  }, []);
+  const rubberBandRef = useIosRubberBand(handleOverscroll);
   const istNow = useMemo(() => getIstNow(), []);
   const formattedToday = useMemo(() => formatDisplayDate(istNow.dateStr), [istNow.dateStr]);
   const isArenaOpen = venue
@@ -65,6 +77,7 @@ export function MobileAdminShell({
     <div className="admin-mobile-shell flex flex-col">
       <div aria-hidden="true" className="admin-mobile-fog" />
       <main
+        ref={rubberBandRef}
         className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-5 pb-32 min-w-0"
         style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 22px)' }}
       >
@@ -147,6 +160,7 @@ export function MobileAdminShell({
       </main>
 
       <BottomNavBar activeTab={activeTab} pendingCount={pendingCount} onSelectTab={onSelectTab} />
+      <IosScrollIndicator ref={scrollIndicatorRef} />
     </div>
   );
 }

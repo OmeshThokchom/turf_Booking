@@ -12,7 +12,9 @@ import {
   QrCode,
   RefreshCw,
   Settings,
+  ShoppingBag,
   Sparkles,
+  UserCircle,
 } from 'lucide-react';
 import { formatDisplayDate, formatHour, getIstNow } from '@shared';
 import type { AdminTabKey } from '../../components/layout/BottomNavBar';
@@ -49,10 +51,22 @@ const NAV_ITEMS: Array<{
     Icon: CalendarClock,
   },
   {
+    key: 'addons',
+    label: 'Add-ons',
+    desc: 'Matchday boots, jerseys, balls & rental gear',
+    Icon: ShoppingBag,
+  },
+  {
     key: 'revenue',
     label: 'Revenue',
     desc: 'Collections, dues & payout ledger',
     Icon: BarChart3,
+  },
+  {
+    key: 'profile',
+    label: 'Profile',
+    desc: 'Arena identity, WhatsApp, Instagram & Facebook',
+    Icon: UserCircle,
   },
   {
     key: 'settings',

@@ -11,6 +11,12 @@ interface BookingMonitorPlugin {
   }): Promise<{ running: boolean; enabled: boolean }>;
   stop(): Promise<{ running: boolean }>;
   getStatus(): Promise<{ running: boolean; enabled: boolean; hasCredentials: boolean }>;
+  getStoredSession(): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    nativeRotated: boolean;
+  }>;
+  markCursor(options: { lastSeenIso: string }): Promise<void>;
 }
 
 const BookingMonitor = registerPlugin<BookingMonitorPlugin>('BookingMonitor');
@@ -69,6 +75,50 @@ export async function getBackgroundMonitorStatus(): Promise<{ running: boolean; 
     return { running: Boolean(res?.running), enabled: Boolean(res?.enabled) };
   } catch {
     return { running: false, enabled: false };
+  }
+}
+
+/**
+ * Restores a newer session rotated by the native Android background monitor
+ * (or recovers from WebView localStorage eviction) so the admin never gets
+ * logged out when reopening the app.
+ */
+export async function hydrateSessionFromNative(): Promise<boolean> {
+  if (!isAndroidNative()) return false;
+  try {
+    const stored = await BookingMonitor.getStoredSession();
+    if (!stored?.accessToken || !stored?.refreshToken) return false;
+
+    const { data } = await supabase.auth.getSession();
+    const webSession = data.session;
+
+    const shouldRestore =
+      stored.nativeRotated ||
+      !webSession ||
+      !webSession.refresh_token;
+
+    if (!shouldRestore) return false;
+
+    const { data: restored, error } = await supabase.auth.setSession({
+      access_token: stored.accessToken,
+      refresh_token: stored.refreshToken,
+    });
+    if (error || !restored.session) return false;
+
+    // Push the freshly hydrated tokens back to native so nativeRotated resets cleanly
+    await syncBackgroundMonitor(true);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function syncMonitorCursor(lastSeenIso: string | undefined): Promise<void> {
+  if (!isAndroidNative() || !lastSeenIso) return;
+  try {
+    await BookingMonitor.markCursor({ lastSeenIso });
+  } catch {
+    // Ignore on older APK builds
   }
 }
 

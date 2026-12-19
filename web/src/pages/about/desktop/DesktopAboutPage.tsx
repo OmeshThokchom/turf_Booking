@@ -2,6 +2,7 @@ import { ArrowRight, Clock, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import { formatHour, formatINR, type Pitch, type VenueSettings } from '@shared';
 import { ArenaShowcase } from '../../../features/gallery/ArenaShowcase';
 import { LocationSection } from '../../../features/location/LocationSection';
+import { SocialLinksRow } from '../../../components/ui/SocialLinksRow';
 
 interface DesktopAboutPageProps {
   venue: VenueSettings;
@@ -45,7 +46,7 @@ export function DesktopAboutPage({ venue, pitches, onOpenBooking }: DesktopAbout
               </p>
 
               <div className="grid grid-cols-3 gap-3.5 pt-1 max-w-xl">
-                <div className="rounded-xl border border-[#221f1b]/12 bg-[#f8f4ea] p-4">
+                <div className="hud-card-sm hud-frame hud-border-ink-soft bg-[#f8f4ea] p-4">
                   <Clock className="w-4 h-4 text-[#2b6b49]" strokeWidth={1.6} />
                   <p className="mt-2.5 font-wc-mono text-xs font-medium text-[#221f1b]">
                     {formatHour(venue.open_hour)} – {formatHour(venue.close_hour)}
@@ -53,7 +54,7 @@ export function DesktopAboutPage({ venue, pitches, onOpenBooking }: DesktopAbout
                   <p className="mt-0.5 text-[11px] text-[#7a7062]">Open every day</p>
                 </div>
 
-                <div className="rounded-xl border border-[#221f1b]/12 bg-[#f8f4ea] p-4">
+                <div className="hud-card-sm hud-frame hud-border-ink-soft bg-[#f8f4ea] p-4">
                   <Sparkles className="w-4 h-4 text-[#2b6b49]" strokeWidth={1.6} />
                   <p className="mt-2.5 font-wc-mono text-xs font-medium text-[#221f1b]">
                     From {formatHour(venue.floodlight_start_hour)}
@@ -61,7 +62,7 @@ export function DesktopAboutPage({ venue, pitches, onOpenBooking }: DesktopAbout
                   <p className="mt-0.5 text-[11px] text-[#7a7062]">4-tower LED floodlights</p>
                 </div>
 
-                <div className="rounded-xl border border-[#221f1b]/12 bg-[#f8f4ea] p-4">
+                <div className="hud-card-sm hud-frame hud-border-ink-soft bg-[#f8f4ea] p-4">
                   <ShieldCheck className="w-4 h-4 text-[#2b6b49]" strokeWidth={1.6} />
                   <p className="mt-2.5 font-wc-mono text-xs font-medium text-[#221f1b]">
                     {primaryPitch ? `From ${formatINR(primaryPitch.day_price)}/hr` : 'Pay at turf'}
@@ -74,7 +75,7 @@ export function DesktopAboutPage({ venue, pitches, onOpenBooking }: DesktopAbout
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#221f1b] hover:bg-[#35302a] px-6 text-sm font-medium text-[#f4efe2] shadow-[0_6px_18px_rgba(34,31,27,0.16)] transition-colors cursor-pointer active:scale-[0.98]"
+                  className="inline-flex h-11 items-center gap-2 hud-cut hud-sheen bg-[#221f1b] hover:bg-[#35302a] px-6 text-sm font-medium text-[#f4efe2] transition-colors cursor-pointer active:scale-[0.98]"
                 >
                   <span>Book a kickoff slot</span>
                   <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
@@ -83,17 +84,19 @@ export function DesktopAboutPage({ venue, pitches, onOpenBooking }: DesktopAbout
                   href={venue.maps_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#221f1b]/18 bg-[#f8f4ea] hover:bg-[#eae2cf] px-5 text-sm font-medium text-[#221f1b] transition-colors"
+                  className="inline-flex h-11 items-center gap-2 hud-cut hud-outline hud-border-ink bg-[#f8f4ea] hover:bg-[#eae2cf] px-5 text-sm font-medium text-[#221f1b] transition-colors"
                 >
                   <MapPin className="w-4 h-4 text-[#5c5347]" strokeWidth={1.6} />
                   <span>Open in Google Maps</span>
                 </a>
               </div>
+
+              <SocialLinksRow venue={venue} paperTheme className="pt-1" />
             </div>
 
             <div className="col-span-5 wc-wash-enter wc-delay-1">
-              <div className="overflow-hidden rounded-2xl border border-[#221f1b]/15 bg-[#f8f4ea] p-2.5 shadow-[0_18px_44px_rgba(34,31,27,0.09)]">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#e5dcc6]">
+              <div className="overflow-hidden hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-2.5">
+                <div className="relative aspect-[4/3] overflow-hidden hud-card-sm bg-[#e5dcc6]">
                   <img
                     src="/images/ilsa-hero-pitch.jpg"
                     alt={`${venue.name} floodlit pitch`}

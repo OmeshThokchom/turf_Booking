@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Pitch, TrainingProgram, VenueSettings } from '@shared';
+import type { BookingAddon, Pitch, TrainingProgram, VenueSettings } from '@shared';
 import { fetchPublicVenueBundle, subscribeToVenueUpdates } from '../services/venueService';
 
 export function useVenueData() {
   const [venue, setVenue] = useState<VenueSettings | null>(null);
   const [pitches, setPitches] = useState<Pitch[]>([]);
   const [programs, setPrograms] = useState<TrainingProgram[]>([]);
+  const [addons, setAddons] = useState<BookingAddon[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -17,6 +18,7 @@ export function useVenueData() {
       setVenue(bundle.venue);
       setPitches(bundle.pitches);
       setPrograms(bundle.programs);
+      setAddons(bundle.addons);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to connect to venue database.');
     } finally {
@@ -29,5 +31,5 @@ export function useVenueData() {
     return subscribeToVenueUpdates(refresh);
   }, [refresh]);
 
-  return { venue, pitches, programs, loading, error, refresh };
+  return { venue, pitches, programs, addons, loading, error, refresh };
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { formatHour, formatINR, type Pitch, type TrainingProgram, type VenueSettings } from '@shared';
 import type { AppRoute } from '../../../hooks/useRoute';
+import { ArenaChronicleSection } from '../../../features/stats/ArenaChronicleSection';
 import { DesktopHero } from './DesktopHero';
 
 interface DesktopHomePageProps {
@@ -83,6 +84,12 @@ export function DesktopHomePage({
         </div>
       </section>
 
+      {/* Live Painted Arena Chronicle: Hours Played, Teams Booked & Animated Watercolor Graph */}
+      <ArenaChronicleSection
+        arenaShortName={venue.short_name}
+        onStartBooking={() => onStartBooking()}
+      />
+
       {/* Specimen Plate: Squad Size & Per-Player Cost Ledger */}
       <section className="mx-auto max-w-7xl px-8 py-20">
         <div className="grid grid-cols-12 gap-12 items-center">
@@ -102,10 +109,10 @@ export function DesktopHomePage({
                   key={sq.key}
                   type="button"
                   onClick={() => setSquadIdx(idx)}
-                  className={`h-10 rounded-full border px-4 font-wc-mono text-xs font-medium transition-colors cursor-pointer ${
+                  className={`h-10 hud-cut-sm hud-outline px-4 font-wc-mono text-xs font-medium transition-colors cursor-pointer ${
                     idx === squadIdx
-                      ? 'border-[#221f1b] bg-[#221f1b] text-[#f4efe2]'
-                      : 'border-[#221f1b]/18 bg-[#f8f4ea] text-[#4c443a] hover:border-[#221f1b]/45'
+                      ? 'hud-border-ink bg-[#221f1b] text-[#f4efe2]'
+                      : 'hud-border-ink-soft bg-[#f8f4ea] text-[#4c443a] hover:text-[#221f1b]'
                   }`}
                 >
                   {sq.label}
@@ -115,7 +122,7 @@ export function DesktopHomePage({
           </div>
 
           <div className="col-span-7">
-            <div className="rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea]/90 p-7 shadow-[0_14px_34px_rgba(34,31,27,0.06)] space-y-6">
+            <div className="hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea]/90 p-7 space-y-6">
               <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#221f1b]/10">
                 <div>
                   <p className="font-wc-mono text-xs text-[#7a7062]">
@@ -129,7 +136,7 @@ export function DesktopHomePage({
                 <button
                   type="button"
                   onClick={() => onStartBooking()}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#2b6b49] hover:bg-[#23593c] px-4 text-xs font-medium text-[#f4efe2] transition-colors cursor-pointer"
+                  className="inline-flex h-10 items-center gap-1.5 hud-cut hud-sheen bg-[#2b6b49] hover:bg-[#23593c] px-5 text-xs font-medium text-[#f4efe2] transition-colors cursor-pointer"
                 >
                   <span>Preview in 3D</span>
                   <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
@@ -137,7 +144,7 @@ export function DesktopHomePage({
               </div>
 
               <div className="grid grid-cols-2 gap-6">
-                <div className="rounded-xl border border-[#221f1b]/10 bg-[#f4efe2] p-4">
+                <div className="hud-card-sm hud-frame hud-border-ink-soft bg-[#f4efe2] p-4">
                   <p className="font-wc-mono text-[11px] text-[#7a7062]">Daylight session (1 hr)</p>
                   <p className="font-wc-serif text-3xl font-semibold text-[#221f1b] mt-1">
                     {formatINR(perPlayerDay)}
@@ -151,7 +158,7 @@ export function DesktopHomePage({
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-[#2b6b49]/25 bg-[#2b6b49]/[0.07] p-4">
+                <div className="hud-card-sm hud-frame hud-border-forest bg-[#2b6b49]/[0.07] p-4">
                   <p className="font-wc-mono text-[11px] text-[#2b6b49]">
                     Evening floodlights (1 hr)
                   </p>
@@ -192,7 +199,7 @@ export function DesktopHomePage({
                 e.preventDefault();
                 onNavigate('/about');
               }}
-              className="group overflow-hidden rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea] hover:border-[#221f1b]/32 transition-all duration-200 flex flex-col shadow-[0_12px_32px_rgba(34,31,27,0.06)]"
+              className="group overflow-hidden hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] transition-all duration-200 flex flex-col"
             >
               <div className="relative aspect-[16/9] overflow-hidden bg-[#e5dcc6]">
                 <img
@@ -220,7 +227,7 @@ export function DesktopHomePage({
                     Mayang Imphal.
                   </p>
                 </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#221f1b]/20 text-[#221f1b] transition-colors group-hover:bg-[#221f1b] group-hover:text-[#f4efe2]">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center hud-cut-sm hud-outline hud-border-ink text-[#221f1b] transition-colors group-hover:bg-[#221f1b] group-hover:text-[#f4efe2]">
                   <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
                 </span>
               </div>
@@ -232,7 +239,7 @@ export function DesktopHomePage({
                 e.preventDefault();
                 onNavigate('/training');
               }}
-              className="group overflow-hidden rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea] hover:border-[#221f1b]/32 transition-all duration-200 flex flex-col shadow-[0_12px_32px_rgba(34,31,27,0.06)]"
+              className="group overflow-hidden hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] transition-all duration-200 flex flex-col"
             >
               <div className="relative aspect-[16/9] overflow-hidden bg-[#e5dcc6]">
                 <img
@@ -260,7 +267,7 @@ export function DesktopHomePage({
                     practice batches.
                   </p>
                 </div>
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#221f1b]/20 text-[#221f1b] transition-colors group-hover:bg-[#221f1b] group-hover:text-[#f4efe2]">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center hud-cut-sm hud-outline hud-border-ink text-[#221f1b] transition-colors group-hover:bg-[#221f1b] group-hover:text-[#f4efe2]">
                   <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
                 </span>
               </div>

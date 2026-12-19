@@ -18,10 +18,10 @@ export function PitchSelector({ pitches, activePitchId, onSelect }: PitchSelecto
             key={pitch.id}
             type="button"
             onClick={() => onSelect(pitch.id)}
-            className={`text-left rounded-xl border p-3.5 transition-colors duration-150 cursor-pointer ${
+            className={`text-left hud-card-sm hud-frame p-3.5 transition-colors duration-150 cursor-pointer ${
               active
-                ? 'border-[#2b6b49] bg-[#2b6b49]/[0.09]'
-                : 'border-[#221f1b]/14 bg-[#f8f4ea]/90 hover:border-[#221f1b]/32'
+                ? 'hud-border-forest bg-[#2b6b49]/[0.09]'
+                : 'hud-border-ink-soft bg-[#f8f4ea]/90'
             }`}
           >
             <div className="flex items-center justify-between gap-2">

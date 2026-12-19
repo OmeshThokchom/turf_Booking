@@ -6,10 +6,13 @@ import {
   formatPaymentMethodLabel,
   getHalfHourPrice,
   getHourlyPrice,
+  normalizeBookingAddons,
+  sumSelectedAddons,
   type BookingStatus,
   type PaymentMethod,
   type PaymentStatus,
   type Pitch,
+  type SelectedBookingAddon,
   type VenueSettings,
 } from '@shared';
 
@@ -26,6 +29,7 @@ export interface BookingInvoiceInput {
   customerPhone?: string;
   customerNotes?: string;
   squadFormat?: string;
+  addons?: SelectedBookingAddon[];
   totalAmount: number;
   paidAmount?: number;
   paymentMethod: PaymentMethod;
@@ -131,6 +135,11 @@ function getStatusSpec(status: BookingStatus): {
 function buildLineItems(input: BookingInvoiceInput): LineItem[] {
   const { pitch, bookingDate, startMinute, durationMinutes, venue, totalAmount, pitchName } = input;
   const floodlightStartHour = venue.floodlight_start_hour;
+  const addons = normalizeBookingAddons(input.addons);
+  const addonsTotal = sumSelectedAddons(addons);
+  const expectedPitchTotal = Math.max(0, Math.round(totalAmount) - addonsTotal);
+  const items: LineItem[] = [];
+  let idx = 1;
 
   if (pitch) {
     let dayMinutes = 0;
@@ -150,10 +159,8 @@ function buildLineItems(input: BookingInvoiceInput): LineItem[] {
       }
     }
 
-    const computedTotal = Math.round(dayAmount + nightAmount);
-    if (computedTotal === Math.round(totalAmount) && (dayMinutes > 0 || nightMinutes > 0)) {
-      const items: LineItem[] = [];
-      let idx = 1;
+    const computedPitchTotal = Math.round(dayAmount + nightAmount);
+    if (computedPitchTotal === expectedPitchTotal && (dayMinutes > 0 || nightMinutes > 0)) {
       if (dayMinutes > 0) {
         const dayRate = getHourlyPrice(
           pitch,
@@ -186,22 +193,35 @@ function buildLineItems(input: BookingInvoiceInput): LineItem[] {
           amount: Math.round(nightAmount),
         });
       }
-      return items;
     }
   }
 
-  const effectiveRate =
-    durationMinutes > 0 ? Math.round((totalAmount * 60) / durationMinutes) : totalAmount;
-  return [
-    {
-      code: '01',
+  if (items.length === 0) {
+    const effectiveRate =
+      durationMinutes > 0 ? Math.round((expectedPitchTotal * 60) / durationMinutes) : expectedPitchTotal;
+    items.push({
+      code: String(idx++).padStart(2, '0'),
       description: `${pitchName} - Official Matchday Allocation`,
       sublabel: `${formatDisplayDate(bookingDate)} · ${formatMinuteRange(startMinute, durationMinutes)}`,
       rateLabel: `${formatPdfINR(effectiveRate)}/hr`,
       qtyLabel: formatDurationLabel(durationMinutes),
-      amount: Math.round(totalAmount),
-    },
-  ];
+      amount: expectedPitchTotal,
+    });
+  }
+
+  // Append each selected Matchday Gear Add-on as an itemized invoice row
+  for (const addon of addons) {
+    items.push({
+      code: String(idx++).padStart(2, '0'),
+      description: `${addon.name} (Matchday Add-on)`,
+      sublabel: `Turf counter pickup · ${addon.qty} ${addon.unit_label}${addon.qty > 1 ? 's' : ''}`,
+      rateLabel: `${formatPdfINR(addon.unit_price)}/${addon.unit_label}`,
+      qtyLabel: `x${addon.qty}`,
+      amount: Math.round(addon.subtotal),
+    });
+  }
+
+  return items;
 }
 
 export function buildBookingVerificationPayload(params: {

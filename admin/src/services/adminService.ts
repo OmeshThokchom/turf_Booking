@@ -1,5 +1,6 @@
 import type {
   Booking,
+  BookingAddon,
   BookingSource,
   BookingStatus,
   PaymentMethod,
@@ -14,14 +15,16 @@ export interface AdminDataBundle {
   venue: VenueSettings | null;
   pitches: Pitch[];
   programs: TrainingProgram[];
+  addons: BookingAddon[];
   bookings: Booking[];
 }
 
 export async function fetchAdminBundle(): Promise<AdminDataBundle> {
-  const [venueRes, pitchesRes, programsRes, bookingsRes] = await Promise.all([
+  const [venueRes, pitchesRes, programsRes, addonsRes, bookingsRes] = await Promise.all([
     supabase.from('venue_settings').select('*').eq('id', 1).single(),
     supabase.from('pitches').select('*').order('sort_order', { ascending: true }),
     supabase.from('training_programs').select('*').order('sort_order', { ascending: true }),
+    supabase.from('booking_addons').select('*').order('sort_order', { ascending: true }),
     supabase
       .from('bookings')
       .select('*, pitches(id, name, size_label)')
@@ -34,6 +37,7 @@ export async function fetchAdminBundle(): Promise<AdminDataBundle> {
     venue: (venueRes.data as VenueSettings) ?? null,
     pitches: (pitchesRes.data as Pitch[]) || [],
     programs: (programsRes.data as TrainingProgram[]) || [],
+    addons: (addonsRes.data as BookingAddon[]) || [],
     bookings: (bookingsRes.data as Booking[]) || [],
   };
 }
@@ -222,6 +226,8 @@ export async function saveVenueSettings(form: VenueSettings) {
       maps_url: form.maps_url.trim(),
       whatsapp_number: form.whatsapp_number.replace(/\D/g, ''),
       contact_phone: form.contact_phone.trim(),
+      instagram_url: (form.instagram_url ?? '').trim(),
+      facebook_url: (form.facebook_url ?? '').trim(),
       upi_id: form.upi_id.trim(),
       upi_payee_name: form.upi_payee_name.trim(),
       open_hour: Number(form.open_hour),
@@ -232,6 +238,38 @@ export async function saveVenueSettings(form: VenueSettings) {
       auto_confirm_cash: form.auto_confirm_cash,
       booking_window_days: Number(form.booking_window_days),
       cancellation_policy: form.cancellation_policy.trim(),
+    })
+    .eq('id', 1);
+  if (error) throw error;
+}
+
+export interface VenueProfilePatch {
+  name: string;
+  short_name: string;
+  tagline: string;
+  description: string;
+  address: string;
+  maps_url: string;
+  whatsapp_number: string;
+  contact_phone: string;
+  instagram_url: string;
+  facebook_url: string;
+}
+
+export async function saveVenueProfile(patch: VenueProfilePatch) {
+  const { error } = await supabase
+    .from('venue_settings')
+    .update({
+      name: patch.name.trim(),
+      short_name: patch.short_name.trim(),
+      tagline: patch.tagline.trim(),
+      description: patch.description.trim(),
+      address: patch.address.trim(),
+      maps_url: patch.maps_url.trim(),
+      whatsapp_number: patch.whatsapp_number.replace(/\D/g, ''),
+      contact_phone: patch.contact_phone.trim(),
+      instagram_url: patch.instagram_url.trim(),
+      facebook_url: patch.facebook_url.trim(),
     })
     .eq('id', 1);
   if (error) throw error;
@@ -306,5 +344,74 @@ export async function createTrainingProgram(nextSortOrder: number): Promise<Trai
 
 export async function deleteTrainingProgram(id: string) {
   const { error } = await supabase.from('training_programs').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function fetchBookingAddons(): Promise<BookingAddon[]> {
+  const { data, error } = await supabase
+    .from('booking_addons')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error) throw error;
+  return (data as BookingAddon[]) || [];
+}
+
+export async function updateBookingAddon(addon: BookingAddon) {
+  const { error } = await supabase
+    .from('booking_addons')
+    .update({
+      name: addon.name.trim(),
+      description: addon.description.trim(),
+      category: addon.category,
+      unit_label: addon.unit_label.trim() || 'item',
+      price: Math.max(0, Math.round(Number(addon.price) || 0)),
+      max_qty: Math.min(50, Math.max(1, Math.round(Number(addon.max_qty) || 1))),
+      is_active: addon.is_active,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', addon.id);
+  if (error) throw error;
+}
+
+export interface CreateAddonPayload {
+  name: string;
+  description: string;
+  category: BookingAddon['category'];
+  unit_label: string;
+  price: number;
+  max_qty: number;
+  sort_order: number;
+}
+
+export async function createBookingAddon(payload: CreateAddonPayload): Promise<BookingAddon> {
+  const baseSlug = payload.name
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const slug = `${baseSlug || 'gear-addon'}-${Date.now().toString(36)}`;
+
+  const { data, error } = await supabase
+    .from('booking_addons')
+    .insert({
+      slug,
+      name: payload.name.trim(),
+      description: payload.description.trim(),
+      category: payload.category,
+      unit_label: payload.unit_label.trim() || 'item',
+      price: Math.max(0, Math.round(Number(payload.price) || 0)),
+      max_qty: Math.min(50, Math.max(1, Math.round(Number(payload.max_qty) || 1))),
+      is_active: true,
+      sort_order: payload.sort_order,
+    })
+    .select()
+    .single();
+  if (error) throw error;
+  return data as BookingAddon;
+}
+
+export async function deleteBookingAddon(addonId: string): Promise<void> {
+  const { error } = await supabase.from('booking_addons').delete().eq('id', addonId);
   if (error) throw error;
 }

@@ -7,6 +7,8 @@ import {
   formatPaymentMethodLabel,
   getBookingDurationMinutes,
   getBookingStartMinute,
+  normalizeBookingAddons,
+  sumSelectedAddons,
   type Booking,
   type BookingStatus,
 } from '@shared';
@@ -139,6 +141,8 @@ export function DesktopBookingsView({
                   const startMinute = getBookingStartMinute(b);
                   const durationMinutes = getBookingDurationMinutes(b);
                   const pitchName = getPitchName(b);
+                  const bookingAddons = normalizeBookingAddons(b.addons);
+                  const addonsAmt = b.addons_amount ?? sumSelectedAddons(bookingAddons);
 
                   return (
                     <tr
@@ -184,12 +188,29 @@ export function DesktopBookingsView({
                             {b.customer_notes}
                           </p>
                         )}
+                        {bookingAddons.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1.5">
+                            {bookingAddons.map((a) => (
+                              <span
+                                key={a.addon_id || a.slug}
+                                className="inline-flex items-center gap-1 rounded-md border border-[#2bb673]/25 bg-[#2bb673]/10 px-1.5 py-0.5 font-mono-num text-[10px] text-[#7ee0ae]"
+                              >
+                                {a.qty}× {a.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </td>
 
                       <td className="py-3.5 px-3 text-right whitespace-nowrap">
                         <p className="font-mono-num font-medium text-[#ededed]">
                           {formatINR(b.total_amount)}
                         </p>
+                        {addonsAmt > 0 && (
+                          <p className="font-mono-num text-[10px] text-[#7ee0ae]">
+                            incl. +{formatINR(addonsAmt)} gear
+                          </p>
+                        )}
                         <p
                           className={`font-mono-num text-[11px] mt-0.5 ${
                             balance === 0 ? 'text-[#4cc38a]' : 'text-[#eab354]'

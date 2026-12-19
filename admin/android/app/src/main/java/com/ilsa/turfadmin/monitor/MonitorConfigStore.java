@@ -16,6 +16,7 @@ public final class MonitorConfigStore {
     private static final String KEY_ACCESS_TOKEN = "access_token";
     private static final String KEY_REFRESH_TOKEN = "refresh_token";
     private static final String KEY_LAST_SEEN_ISO = "last_seen_iso";
+    private static final String KEY_NATIVE_ROTATED = "native_rotated";
 
     private final SharedPreferences prefs;
 
@@ -37,6 +38,7 @@ public final class MonitorConfigStore {
                 .putString(KEY_ACCESS_TOKEN, safeTrim(accessToken))
                 .putString(KEY_REFRESH_TOKEN, safeTrim(refreshToken))
                 .putBoolean(KEY_ENABLED, enabled)
+                .putBoolean(KEY_NATIVE_ROTATED, false)
                 .apply();
     }
 
@@ -48,15 +50,25 @@ public final class MonitorConfigStore {
         if (refreshToken != null && !refreshToken.isEmpty()) {
             ed.putString(KEY_REFRESH_TOKEN, refreshToken);
         }
+        ed.putBoolean(KEY_NATIVE_ROTATED, true);
         ed.apply();
     }
 
     public void clearSession() {
         prefs.edit()
                 .putBoolean(KEY_ENABLED, false)
+                .putBoolean(KEY_NATIVE_ROTATED, false)
                 .remove(KEY_ACCESS_TOKEN)
                 .remove(KEY_REFRESH_TOKEN)
                 .apply();
+    }
+
+    public boolean isNativeRotated() {
+        return prefs.getBoolean(KEY_NATIVE_ROTATED, false);
+    }
+
+    public void clearNativeRotated() {
+        prefs.edit().putBoolean(KEY_NATIVE_ROTATED, false).apply();
     }
 
     public boolean isEnabled() {

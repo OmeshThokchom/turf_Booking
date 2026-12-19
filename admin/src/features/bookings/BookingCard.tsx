@@ -17,6 +17,8 @@ import {
   formatPaymentMethodLabel,
   getBookingDurationMinutes,
   getBookingStartMinute,
+  normalizeBookingAddons,
+  sumSelectedAddons,
   type Booking,
   type BookingStatus,
 } from '@shared';
@@ -51,6 +53,8 @@ export function BookingCard({
   const team = b.team_name?.trim();
   const canCancel = b.status === 'pending' || b.status === 'confirmed';
   const hasBalanceDue = balance > 0 && b.status !== 'cancelled' && b.status !== 'no_show';
+  const bookingAddons = normalizeBookingAddons(b.addons);
+  const addonsAmt = b.addons_amount ?? sumSelectedAddons(bookingAddons);
 
   return (
     <div className="admin-glass overflow-hidden rounded-2xl border border-white/[0.09] bg-[#18191d]">
@@ -129,6 +133,26 @@ export function BookingCard({
               {b.upi_utr && b.customer_notes ? ' · ' : ''}
               {b.customer_notes || ''}
             </p>
+          )}
+
+          {bookingAddons.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              {bookingAddons.map((a) => (
+                <span
+                  key={a.addon_id || a.slug}
+                  className="inline-flex items-center gap-1 rounded-md border border-[#2bb673]/25 bg-[#2bb673]/10 px-2 py-0.5 font-mono-num text-[10.5px] text-[#7ee0ae]"
+                >
+                  <span>
+                    {a.qty}× {a.name}
+                  </span>
+                </span>
+              ))}
+              {addonsAmt > 0 && (
+                <span className="font-mono-num text-[10.5px] text-[#9fa1aa]">
+                  (+{formatINR(addonsAmt)})
+                </span>
+              )}
+            </div>
           )}
         </div>
       </div>

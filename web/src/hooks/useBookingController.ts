@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   addDaysToDateStr,
+  buildSelectedAddons,
   calculateMinuteRangeTotal,
   getIstNow,
+  sumSelectedAddons,
+  type BookingAddon,
   type PaymentMethod,
   type Pitch,
   type PublicBookingReceipt,
@@ -14,7 +17,7 @@ import { getSessionMeta, type SessionFilter } from '../features/booking/SlotGrid
 import type { ReceiptViewState } from '../features/booking/BookingReceiptCard';
 import type { MatchFormatKey, PitchLightingMode } from '../features/booking/Pitch3DFormation';
 
-export type BookingStep = 1 | 2 | 3;
+export type BookingStep = 1 | 2 | 3 | 4;
 export type DesktopSlide = 1 | 2 | 3 | 4;
 
 export const BOOKING_DURATION_PRESETS = [
@@ -54,6 +57,7 @@ interface StoredBookingDraft {
   durationMinutes: number;
   sessionFilter: SessionFilter;
   squadFormat: MatchFormatKey;
+  addonQuantities: Record<string, number>;
   teamName: string;
   customerName: string;
   customerPhone: string;
@@ -62,7 +66,7 @@ interface StoredBookingDraft {
 }
 
 function isValidStep(v: unknown): v is BookingStep {
-  return v === 1 || v === 2 || v === 3;
+  return v === 1 || v === 2 || v === 3 || v === 4;
 }
 
 function isValidDesktopSlide(v: unknown): v is DesktopSlide {
@@ -122,35 +126,40 @@ function loadBookingDraft(
 
     const customerName = typeof parsed.customerName === 'string' ? parsed.customerName : '';
     const customerPhone = typeof parsed.customerPhone === 'string' ? parsed.customerPhone : '';
-    const hasValidContact =
-      customerName.trim().length >= 2 && customerPhone.replace(/\D/g, '').length >= 10;
 
-    // Sanitize restored mobile step against restored fields
+    // Sanitize restored mobile step (1: Date, 2: Kickoff, 3: Add-ons, 4: Team & Confirm)
     let step: BookingStep = isValidStep(parsed.step) ? parsed.step : 1;
     if (!receipt) {
       if (!dateStillValid) {
         step = 1;
-      } else if (step === 3 && (startMinute === null || !hasValidContact)) {
-        step = hasValidContact ? 2 : 1;
-      } else if (step === 2 && !hasValidContact) {
-        step = 1;
+      } else if (step >= 3 && startMinute === null) {
+        step = 2;
       }
     } else {
-      step = 3;
+      step = 4;
     }
 
-    // Sanitize restored desktop slide against restored fields
+    // Sanitize restored desktop slide (1: Date, 2: Kickoff, 3: Add-ons, 4: Team & Confirm)
     let desktopSlide: DesktopSlide = isValidDesktopSlide(parsed.desktopSlide)
       ? parsed.desktopSlide
       : 1;
     if (!receipt) {
       if (!dateStillValid) {
         desktopSlide = 1;
-      } else if (desktopSlide === 4 && (startMinute === null || !hasValidContact)) {
-        desktopSlide = startMinute !== null ? 3 : 2;
-      } else if (desktopSlide === 3 && startMinute === null) {
+      } else if (desktopSlide >= 3 && startMinute === null) {
         desktopSlide = 2;
       }
+    } else {
+      desktopSlide = 4;
+    }
+
+    const rawAddons =
+      parsed.addonQuantities && typeof parsed.addonQuantities === 'object'
+        ? (parsed.addonQuantities as Record<string, number>)
+        : {};
+    const addonQuantities: Record<string, number> = {};
+    for (const [k, v] of Object.entries(rawAddons)) {
+      if (typeof v === 'number' && v > 0) addonQuantities[k] = Math.floor(v);
     }
 
     return {
@@ -165,6 +174,7 @@ function loadBookingDraft(
       durationMinutes,
       sessionFilter: isValidSessionFilter(parsed.sessionFilter) ? parsed.sessionFilter : 'all',
       squadFormat: isValidSquadFormat(parsed.squadFormat) ? parsed.squadFormat : '7v7',
+      addonQuantities,
       teamName: typeof parsed.teamName === 'string' ? parsed.teamName : '',
       customerName,
       customerPhone,
@@ -187,6 +197,7 @@ function saveBookingDraft(draft: StoredBookingDraft): void {
 interface UseBookingControllerParams {
   venue: VenueSettings;
   pitches: Pitch[];
+  addons: BookingAddon[];
   preset: BookingPreset | null;
   onBookingCreated: (receipt: PublicBookingReceipt, phone: string) => void;
 }
@@ -194,13 +205,14 @@ interface UseBookingControllerParams {
 export function useBookingController({
   venue,
   pitches,
+  addons,
   preset,
   onBookingCreated,
 }: UseBookingControllerParams) {
   const istNow = useMemo(() => getIstNow(), []);
   const dateOptions = useMemo(() => {
-    const count = Math.min(Math.max(venue.booking_window_days, 7), 21);
-    return Array.from({ length: count }, (_, idx) => addDaysToDateStr(istNow.dateStr, idx));
+    const windowDays = Math.min(Math.max(venue.booking_window_days || 14, 1), 90);
+    return Array.from({ length: windowDays + 1 }, (_, idx) => addDaysToDateStr(istNow.dateStr, idx));
   }, [istNow.dateStr, venue.booking_window_days]);
 
   const initialDraft = useMemo(
@@ -251,6 +263,9 @@ export function useBookingController({
   const [squadFormat, setSquadFormat] = useState<MatchFormatKey>(
     () => initialDraft?.squadFormat ?? '7v7'
   );
+  const [addonQuantities, setAddonQuantities] = useState<Record<string, number>>(
+    () => (isFreshPreset ? {} : initialDraft?.addonQuantities ?? {})
+  );
 
   const [teamName, setTeamName] = useState(() => initialDraft?.teamName ?? '');
   const [customerName, setCustomerName] = useState(() => initialDraft?.customerName ?? '');
@@ -284,6 +299,7 @@ export function useBookingController({
     }
     setStep(1);
     setDesktopSlide(1);
+    setAddonQuantities({});
     setReceipt(null);
     setErrorMsg('');
   }, [preset]);
@@ -301,6 +317,7 @@ export function useBookingController({
       durationMinutes,
       sessionFilter,
       squadFormat,
+      addonQuantities,
       teamName,
       customerName,
       customerPhone,
@@ -316,6 +333,7 @@ export function useBookingController({
     durationMinutes,
     sessionFilter,
     squadFormat,
+    addonQuantities,
     teamName,
     customerName,
     customerPhone,
@@ -381,7 +399,7 @@ export function useBookingController({
     if (receipt || loadingSlots || startMinute === null) return;
     if (maxAvailableDuration < 60) {
       setStartMinute(null);
-      if (step === 3) {
+      if (step >= 3) {
         setStep(2);
         setErrorMsg('That kickoff slot is no longer available — pick another open time');
       }
@@ -457,7 +475,35 @@ export function useBookingController({
     [startMinute, maxAvailableDuration]
   );
 
-  const totalAmount = useMemo(() => {
+  const setAddonQuantity = useCallback(
+    (addonId: string, nextQty: number) => {
+      const target = addons.find((a) => a.id === addonId);
+      const maxQty = target?.max_qty ?? 10;
+      const clamped = Math.min(Math.max(0, Math.floor(nextQty)), maxQty);
+      setAddonQuantities((prev) => {
+        if (clamped <= 0) {
+          const copy = { ...prev };
+          delete copy[addonId];
+          return copy;
+        }
+        return { ...prev, [addonId]: clamped };
+      });
+    },
+    [addons]
+  );
+
+  const clearAddons = useCallback(() => {
+    setAddonQuantities({});
+  }, []);
+
+  const selectedAddons = useMemo(
+    () => buildSelectedAddons(addons, addonQuantities),
+    [addons, addonQuantities]
+  );
+
+  const addonsAmount = useMemo(() => sumSelectedAddons(selectedAddons), [selectedAddons]);
+
+  const pitchAmount = useMemo(() => {
     if (!activePitch) return 0;
     if (startMinute !== null && durationMinutes >= 60) {
       return calculateMinuteRangeTotal(
@@ -470,6 +516,8 @@ export function useBookingController({
     }
     return Math.round((activePitch.day_price * durationMinutes) / 60);
   }, [activePitch, selectedDate, startMinute, durationMinutes, venue.floodlight_start_hour]);
+
+  const totalAmount = pitchAmount + addonsAmount;
 
   const perPlayerSplit = Math.ceil(totalAmount / SQUAD_PLAYER_COUNT[squadFormat]);
 
@@ -498,14 +546,9 @@ export function useBookingController({
   const handleContinueFromStep1 = useCallback(
     (e?: React.FormEvent) => {
       if (e) e.preventDefault();
-      const contactErr = validateContactFields();
-      if (contactErr) {
-        setErrorMsg(contactErr);
-        return;
-      }
       goToStep(2);
     },
-    [validateContactFields, goToStep]
+    [goToStep]
   );
 
   const handleContinueFromStep2 = useCallback(() => {
@@ -513,8 +556,12 @@ export function useBookingController({
       setErrorMsg('Select an open kickoff time to continue');
       return;
     }
-    goToStep(3);
-  }, [startMinute, durationMinutes, goToStep]);
+    goToStep(addons.length > 0 ? 3 : 4);
+  }, [startMinute, durationMinutes, addons.length, goToStep]);
+
+  const handleContinueFromStep3 = useCallback(() => {
+    goToStep(4);
+  }, [goToStep]);
 
   const handleConfirmBooking = useCallback(
     async (e?: React.FormEvent, options?: { redirectOnErrorStep?: boolean }) => {
@@ -530,7 +577,6 @@ export function useBookingController({
       const contactErr = validateContactFields();
       if (contactErr) {
         setErrorMsg(contactErr);
-        if (shouldRedirect) goToStep(1);
         return;
       }
 
@@ -549,6 +595,11 @@ export function useBookingController({
           paymentMethod,
           upiUtr: '',
           customerNotes,
+          addons: selectedAddons.map((a) => ({
+            addon_id: a.addon_id,
+            slug: a.slug,
+            qty: a.qty,
+          })),
         });
 
         setReceipt({
@@ -578,6 +629,7 @@ export function useBookingController({
       customerName,
       paymentMethod,
       customerNotes,
+      selectedAddons,
       onBookingCreated,
       goToStep,
     ]
@@ -586,6 +638,7 @@ export function useBookingController({
   const handleBookAnother = useCallback(() => {
     setReceipt(null);
     setStartMinute(null);
+    setAddonQuantities({});
     setCustomerNotes('');
     setDesktopSlide(1);
     goToStep(1);
@@ -593,6 +646,13 @@ export function useBookingController({
 
   return {
     dateOptions,
+    addons,
+    addonQuantities,
+    setAddonQuantity,
+    clearAddons,
+    selectedAddons,
+    pitchAmount,
+    addonsAmount,
     step,
     goToStep,
     desktopSlide,
@@ -636,6 +696,7 @@ export function useBookingController({
     celebrateNonce,
     handleContinueFromStep1,
     handleContinueFromStep2,
+    handleContinueFromStep3,
     handleConfirmBooking,
     handleBookAnother,
   };

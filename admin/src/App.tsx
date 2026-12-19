@@ -17,7 +17,9 @@ import { DashboardTab } from './features/dashboard/DashboardTab';
 import { BookingsTab } from './features/bookings/BookingsTab';
 import { CalendarTab } from './features/calendar/CalendarTab';
 import { SlotsTab } from './features/slots/SlotsTab';
+import { AddonsTab } from './features/addons/AddonsTab';
 import { RevenueTab } from './features/revenue/RevenueTab';
+import { ProfileTab } from './features/profile/ProfileTab';
 import { SettingsTab } from './features/settings/SettingsTab';
 import { QrCheckInModal } from './features/scanner/QrCheckInModal';
 
@@ -31,7 +33,9 @@ function loadInitialAdminTab(): AdminTabKey {
       raw === 'bookings' ||
       raw === 'calendar' ||
       raw === 'slots' ||
+      raw === 'addons' ||
       raw === 'revenue' ||
+      raw === 'profile' ||
       raw === 'settings'
     ) {
       return raw;
@@ -52,7 +56,9 @@ export default function App() {
     bookings: tab === 'bookings',
     calendar: tab === 'calendar',
     slots: tab === 'slots',
+    addons: tab === 'addons',
     revenue: tab === 'revenue',
+    profile: tab === 'profile',
     settings: tab === 'settings',
   }));
 
@@ -67,7 +73,7 @@ export default function App() {
   }, []);
 
   const alerts = useBookingAlerts(authenticated, () => handleSelectTab('bookings'));
-  const { venue, pitches, programs, bookings, loading, refresh } = useAdminData(
+  const { venue, pitches, programs, addons, bookings, loading, refresh } = useAdminData(
     authenticated,
     alerts.handleIncomingBooking
   );
@@ -223,9 +229,24 @@ export default function App() {
                   />
                 </div>
               )}
+              {mountedTabs.addons && (
+                <div className={contentTab === 'addons' ? 'block' : 'hidden'}>
+                  <AddonsTab addons={addons} bookings={bookings} onRefresh={refresh} />
+                </div>
+              )}
               {mountedTabs.revenue && (
                 <div className={contentTab === 'revenue' ? 'block' : 'hidden'}>
                   <RevenueTab bookings={bookings} />
+                </div>
+              )}
+              {mountedTabs.profile && (
+                <div className={contentTab === 'profile' ? 'block' : 'hidden'}>
+                  <ProfileTab
+                    venue={venue}
+                    onRefresh={refresh}
+                    onOpenSecurity={() => handleSelectTab('settings')}
+                    onLogout={logout}
+                  />
                 </div>
               )}
               {mountedTabs.settings && (
@@ -234,6 +255,7 @@ export default function App() {
                     venue={venue}
                     pitches={pitches}
                     programs={programs}
+                    addons={addons}
                     ota={ota}
                     alerts={alerts}
                     onRefresh={refresh}

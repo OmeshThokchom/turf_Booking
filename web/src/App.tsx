@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { PublicBookingReceipt } from '@shared';
 import { useVenueData } from './hooks/useVenueData';
 import { useRoute } from './hooks/useRoute';
+import { useRouteSeo } from './hooks/useRouteSeo';
 import { useViewport } from './hooks/useViewport';
 import {
   loadRecentBookings,
@@ -18,9 +19,10 @@ import { TrainingPage } from './pages/training/TrainingPage';
 import { TrackBookingModal } from './features/tracking/TrackBookingModal';
 
 export default function App() {
-  const { venue, pitches, programs, loading, error, refresh } = useVenueData();
+  const { venue, pitches, programs, addons, loading, error, refresh } = useVenueData();
   const { route, navigate } = useRoute();
   const { isDesktop } = useViewport();
+  useRouteSeo(route, venue, pitches);
   const [trackOpen, setTrackOpen] = useState(false);
   const [recentBookings, setRecentBookings] = useState<SavedRecentBooking[]>(loadRecentBookings);
   const [bookingPreset, setBookingPreset] = useState<BookingPreset | null>(null);
@@ -62,6 +64,7 @@ export default function App() {
           <BookingPage
             venue={venue}
             pitches={pitches}
+            addons={addons}
             preset={bookingPreset}
             onBackToArena={() => navigate('/')}
             onBookingCreated={handleBookingCreated}
@@ -105,7 +108,7 @@ export default function App() {
       {hasError ? (
         <ErrorScreen error={error || 'Venue settings not found'} onRetry={refresh} />
       ) : !venue ? (
-        <div className="min-h-screen bg-[#111214]" />
+        <div className="min-h-screen bg-[#071019]" />
       ) : (
         <>
           <Shell

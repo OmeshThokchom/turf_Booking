@@ -3,6 +3,36 @@ export type PaymentStatus = 'unpaid' | 'partial' | 'paid';
 export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
 export type BookingSource = 'website' | 'walk_in' | 'phone' | 'whatsapp';
 export type ReservationType = 'pending' | 'confirmed' | 'blocked';
+export type AddonCategory = 'footwear' | 'apparel' | 'equipment' | 'refreshment' | 'gear';
+
+export interface BookingAddon {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  category: AddonCategory;
+  unit_label: string;
+  price: number;
+  max_qty: number;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface SelectedBookingAddon {
+  addon_id: string;
+  slug: string;
+  name: string;
+  unit_label: string;
+  unit_price: number;
+  qty: number;
+  subtotal: number;
+}
+
+export interface BookingAddonInput {
+  addon_id: string;
+  slug: string;
+  qty: number;
+}
 
 export interface VenueSettings {
   id: number;
@@ -18,6 +48,8 @@ export interface VenueSettings {
   longitude: number;
   whatsapp_number: string;
   contact_phone: string;
+  instagram_url?: string;
+  facebook_url?: string;
   upi_id: string;
   upi_payee_name: string;
   open_hour: number;
@@ -80,6 +112,8 @@ export interface Booking {
   customer_name: string;
   customer_phone: string;
   customer_notes: string;
+  addons?: SelectedBookingAddon[];
+  addons_amount?: number;
   total_amount: number;
   paid_amount: number;
   payment_method: PaymentMethod;
@@ -104,6 +138,8 @@ export interface PublicBookingReceipt {
   start_minute: number;
   duration_minutes: number;
   team_name: string;
+  addons?: SelectedBookingAddon[];
+  addons_amount?: number;
   total_amount: number;
   status: BookingStatus;
   payment_method: PaymentMethod;
@@ -119,6 +155,8 @@ export interface LookupBookingResult {
   duration_minutes: number;
   team_name: string;
   customer_name: string;
+  addons?: SelectedBookingAddon[];
+  addons_amount?: number;
   total_amount: number;
   paid_amount: number;
   payment_method: PaymentMethod;

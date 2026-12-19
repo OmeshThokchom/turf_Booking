@@ -18,8 +18,8 @@ const STATUS_LABEL: Record<BookingStatus, string> = {
 
 export function StatusBadge({ status }: { status: BookingStatus }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#202226] px-2 py-0.5 text-xs font-medium text-[#ededee]">
-      <span className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[status]}`} />
+    <span className="inline-flex items-center gap-1.5 hud-cut-sm hud-outline hud-border-dark bg-[#202226] px-2.5 py-0.5 text-xs font-medium text-[#ededee]">
+      <span className={`h-1.5 w-1.5 rotate-45 ${STATUS_DOT[status]}`} />
       <span>{STATUS_LABEL[status]}</span>
     </span>
   );

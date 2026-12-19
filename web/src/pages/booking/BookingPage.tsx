@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import type { Pitch, PublicBookingReceipt, VenueSettings } from '@shared';
+import type { BookingAddon, Pitch, PublicBookingReceipt, VenueSettings } from '@shared';
 import { useViewport } from '../../hooks/useViewport';
 import { useBookingController, type BookingPreset } from '../../hooks/useBookingController';
 
@@ -11,6 +11,7 @@ const MobileBookingView = lazy(() => import('./mobile/MobileBookingView'));
 interface BookingPageProps {
   venue: VenueSettings;
   pitches: Pitch[];
+  addons: BookingAddon[];
   preset: BookingPreset | null;
   onBackToArena: () => void;
   onBookingCreated: (receipt: PublicBookingReceipt, phone: string) => void;
@@ -19,12 +20,13 @@ interface BookingPageProps {
 export function BookingPage({
   venue,
   pitches,
+  addons,
   preset,
   onBackToArena,
   onBookingCreated,
 }: BookingPageProps) {
   const { isDesktop } = useViewport();
-  const ctrl = useBookingController({ venue, pitches, preset, onBookingCreated });
+  const ctrl = useBookingController({ venue, pitches, addons, preset, onBookingCreated });
 
   if (!ctrl.activePitch) {
     return (

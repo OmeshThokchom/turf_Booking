@@ -2,6 +2,7 @@ import { ArrowUpRight, Clock, MapPin, Phone } from 'lucide-react';
 import { buildWhatsAppUrl, formatHour, type VenueSettings } from '@shared';
 import type { AppRoute } from '../../hooks/useRoute';
 import { IlsaLogo } from '../../components/ui/IlsaLogo';
+import { SocialLinksRow } from '../../components/ui/SocialLinksRow';
 
 interface MobileFooterProps {
   venue: VenueSettings;
@@ -49,7 +50,7 @@ export function MobileFooter({
           <button
             type="button"
             onClick={onOpenBooking}
-            className={`h-10 rounded-full text-xs font-medium cursor-pointer active:scale-[0.98] ${
+            className={`h-10 hud-cut hud-sheen text-xs font-medium cursor-pointer active:scale-[0.98] ${
               paperTheme ? 'bg-[#2b6b49] text-[#f4efe2]' : 'bg-[#2bb673] text-[#111214]'
             }`}
           >
@@ -58,10 +59,10 @@ export function MobileFooter({
           <button
             type="button"
             onClick={onOpenTrack}
-            className={`h-10 rounded-full border text-xs font-medium cursor-pointer active:scale-[0.98] ${
+            className={`h-10 hud-cut hud-outline text-xs font-medium cursor-pointer active:scale-[0.98] ${
               paperTheme
-                ? 'border-[#221f1b]/18 bg-[#f4efe2] text-[#221f1b]'
-                : 'border-white/[0.1] bg-[#17181b] text-[#ededee]'
+                ? 'hud-border-ink bg-[#f4efe2] text-[#221f1b]'
+                : 'hud-border-dark bg-[#17181b] text-[#ededee]'
             }`}
           >
             Track booking
@@ -69,10 +70,10 @@ export function MobileFooter({
         </div>
 
         <div
-          className={`rounded-xl border p-4 space-y-2.5 text-xs ${
+          className={`hud-card-sm hud-frame p-4 space-y-2.5 text-xs ${
             paperTheme
-              ? 'border-[#221f1b]/12 bg-[#f4efe2]/85 text-[#5c5347]'
-              : 'border-white/[0.08] bg-[#141518] text-[#a1a3a8]'
+              ? 'hud-border-ink-soft bg-[#f4efe2]/85 text-[#5c5347]'
+              : 'hud-border-dark bg-[#141518] text-[#a1a3a8]'
           }`}
         >
           <div className="flex items-center gap-2">
@@ -103,10 +104,10 @@ export function MobileFooter({
               href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex h-9 items-center justify-center gap-1 rounded-full border text-xs font-medium ${
+              className={`inline-flex h-9 items-center justify-center gap-1 hud-cut-sm hud-sheen text-xs font-medium ${
                 paperTheme
-                  ? 'border-[#221f1b]/18 bg-[#221f1b] text-[#f4efe2]'
-                  : 'border-white/[0.1] bg-[#1a1c20] text-[#ededee]'
+                  ? 'bg-[#221f1b] text-[#f4efe2]'
+                  : 'bg-[#1a1c20] text-[#ededee]'
               }`}
             >
               <span>WhatsApp</span>
@@ -116,16 +117,17 @@ export function MobileFooter({
               href={venue.maps_url}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex h-9 items-center justify-center gap-1 rounded-full border text-xs font-medium ${
+              className={`inline-flex h-9 items-center justify-center gap-1 hud-cut-sm hud-outline text-xs font-medium ${
                 paperTheme
-                  ? 'border-[#221f1b]/18 bg-[#f8f4ea] text-[#221f1b]'
-                  : 'border-white/[0.1] bg-[#1a1c20] text-[#a1a3a8]'
+                  ? 'hud-border-ink bg-[#f8f4ea] text-[#221f1b]'
+                  : 'hud-border-dark bg-[#1a1c20] text-[#a1a3a8]'
               }`}
             >
               <span>Google Maps</span>
               <ArrowUpRight className="w-3.5 h-3.5 opacity-70" strokeWidth={1.5} />
             </a>
           </div>
+          <SocialLinksRow venue={venue} paperTheme={paperTheme} compact className="pt-1" />
         </div>
 
         <div

@@ -1,0 +1,23 @@
+# Ima Lairembi Sports Arena (ILSA)
+
+> Floodlit FIFA-grade artificial football turf arena in Mayang Imphal, Manipur, India. Book 5v5, 6v6, and 7v7 match slots online in 30-minute intervals (1 to 6 hours) with zero online booking fees and counter settlement.
+
+- Official Website: https://ilsa-turf-booking.vercel.app
+- Full AI Reference: https://ilsa-turf-booking.vercel.app/llms-full.txt
+- Location: Mayang Imphal Bazar Maning, next to Sayon Gym, Imphal, Manipur 795132, India (Plus Code: JV8P+QC Mayang Imphal, Manipur; GPS: 24.6169897, 93.8860303)
+- Google Maps: https://share.google/XGiNtXSELqPIESGzs
+- Facebook: https://www.facebook.com/share/1A7yqn5T9d/?mibextid=wwXIfr
+- Hours: Open daily, 6:00 AM – 11:00 PM IST (4-tower LED floodlights from 5:00 PM)
+- Hourly Rates (ILSA Main Turf — 7v7 / 6v6 / 5v5):
+  - Weekday Daylight (6:00 AM – 5:00 PM): ₹800/hr
+  - Weekday Floodlights (5:00 PM – 11:00 PM): ₹1,200/hr
+  - Weekend Daylight: ₹1,000/hr
+  - Weekend Floodlights: ₹1,400/hr
+- Booking Fee: ₹0 online fee; pay directly at the turf counter (Cash or UPI)
+
+## Key Pages
+
+- [Home — Arena Overview & Live Pulse](https://ilsa-turf-booking.vercel.app/): Overview of Ima Lairembi Sports Arena, live matchday activity graph, squad per-player cost split calculator, and next available kickoff slot.
+- [Book a Football Turf Slot (3D Studio)](https://ilsa-turf-booking.vercel.app/book): Interactive calendar, 360-degree 3D stadium preview (5v5, 6v6, 7v7), real-time 30-minute slot availability, optional matchday gear add-ons, and instant QR PDF invoice.
+- [Football Training & Academy](https://ilsa-turf-booking.vercel.app/training): Youth football coaching batches, agility and HIIT turf fitness conditioning, and tournament or club practice rentals.
+- [About ILSA, Amenities & Map](https://ilsa-turf-booking.vercel.app/about): Turf surface gallery, 4-tower LED floodlight showcase, amenities, and directions in Mayang Imphal.

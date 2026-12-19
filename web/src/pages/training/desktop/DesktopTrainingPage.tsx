@@ -60,7 +60,7 @@ export function DesktopTrainingPage({
                   href={generalEnquiryUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#2b6b49] hover:bg-[#23593c] px-6 text-sm font-medium text-[#f4efe2] shadow-[0_6px_18px_rgba(43,107,73,0.2)] transition-colors"
+                  className="inline-flex h-11 items-center gap-2 hud-cut hud-sheen bg-[#2b6b49] hover:bg-[#23593c] px-6 text-sm font-medium text-[#f4efe2] transition-colors"
                 >
                   <span>Enquire on WhatsApp</span>
                   <ArrowUpRight className="w-4 h-4" strokeWidth={1.8} />
@@ -68,7 +68,7 @@ export function DesktopTrainingPage({
                 <button
                   type="button"
                   onClick={onOpenBooking}
-                  className="inline-flex h-11 items-center gap-2 rounded-full border border-[#221f1b]/18 bg-[#f8f4ea] hover:bg-[#221f1b] hover:text-[#f4efe2] px-5 text-sm font-medium text-[#221f1b] transition-colors cursor-pointer"
+                  className="inline-flex h-11 items-center gap-2 hud-cut hud-outline hud-border-ink bg-[#f8f4ea] hover:bg-[#221f1b] hover:text-[#f4efe2] px-5 text-sm font-medium text-[#221f1b] transition-colors cursor-pointer"
                 >
                   <CalendarClock className="w-4 h-4 opacity-75" strokeWidth={1.65} />
                   <span>Book team practice</span>
@@ -78,8 +78,8 @@ export function DesktopTrainingPage({
 
             {/* Right 5 Cols: Framed Field-Journal Photograph */}
             <div className="col-span-5 wc-wash-enter wc-delay-1">
-              <div className="overflow-hidden rounded-2xl border border-[#221f1b]/15 bg-[#f8f4ea] p-2.5 shadow-[0_18px_44px_rgba(34,31,27,0.09)]">
-                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#e5dcc6]">
+              <div className="overflow-hidden hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-2.5">
+                <div className="relative aspect-[4/3] overflow-hidden hud-card-sm bg-[#e5dcc6]">
                   <img
                     src="/images/ilsa-training-session.jpg"
                     alt={`Football training at ${venue.name}`}
@@ -138,7 +138,7 @@ export function DesktopTrainingPage({
             {programs.map((prog, idx) => (
               <article
                 key={prog.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea] p-6 shadow-[0_10px_28px_rgba(34,31,27,0.05)] transition-colors hover:border-[#221f1b]/32"
+                className="flex flex-col justify-between hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-6 transition-colors"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
@@ -150,7 +150,7 @@ export function DesktopTrainingPage({
                         {prog.title}
                       </h3>
                     </div>
-                    <span className="shrink-0 rounded-full border border-[#2b6b49]/30 bg-[#2b6b49]/[0.09] px-3 py-1 font-wc-mono text-xs font-medium text-[#2b6b49]">
+                    <span className="shrink-0 hud-cut-sm hud-outline hud-border-forest bg-[#2b6b49]/[0.09] px-3 py-1 font-wc-mono text-xs font-medium text-[#2b6b49]">
                       {prog.price_label}
                     </span>
                   </div>
@@ -169,7 +169,7 @@ export function DesktopTrainingPage({
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-7 inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#221f1b]/18 bg-[#f4efe2] hover:bg-[#221f1b] hover:text-[#f4efe2] px-4 text-xs font-medium text-[#221f1b] transition-colors"
+                  className="mt-7 inline-flex h-10 items-center justify-center gap-1.5 hud-cut hud-outline hud-border-ink bg-[#f4efe2] hover:bg-[#221f1b] hover:text-[#f4efe2] px-4 text-xs font-medium text-[#221f1b] transition-colors"
                 >
                   <span>Join batch via WhatsApp</span>
                   <ArrowUpRight className="w-3.5 h-3.5 opacity-75" strokeWidth={1.7} />
@@ -178,7 +178,7 @@ export function DesktopTrainingPage({
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea] p-10 text-center space-y-4">
+          <div className="hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-10 text-center space-y-4">
             <Dumbbell className="w-8 h-8 mx-auto text-[#2b6b49]" strokeWidth={1.5} />
             <div className="space-y-1">
               <p className="font-wc-serif text-2xl font-semibold text-[#221f1b]">
@@ -193,7 +193,7 @@ export function DesktopTrainingPage({
               href={generalEnquiryUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#221f1b] hover:bg-[#35302a] px-5 text-xs font-medium text-[#f4efe2]"
+              className="inline-flex h-10 items-center gap-1.5 hud-cut hud-sheen bg-[#221f1b] hover:bg-[#35302a] px-5 text-xs font-medium text-[#f4efe2]"
             >
               <span>Message coaching desk</span>
               <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
@@ -202,7 +202,7 @@ export function DesktopTrainingPage({
         )}
 
         {/* Private Club Drills & Tournament Rental Callout */}
-        <div className="rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea] p-8 flex items-center justify-between gap-8 shadow-[0_10px_28px_rgba(34,31,27,0.05)]">
+        <div className="hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-8 flex items-center justify-between gap-8">
           <div className="max-w-xl space-y-1.5">
             <p className="font-wc-hand text-lg text-[#c8442a]">Private Pitch Access</p>
             <h3 className="font-wc-serif text-3xl font-semibold text-[#221f1b]">
@@ -216,7 +216,7 @@ export function DesktopTrainingPage({
           <button
             type="button"
             onClick={onOpenBooking}
-            className="shrink-0 inline-flex h-11 items-center gap-2 rounded-full bg-[#221f1b] hover:bg-[#35302a] px-6 text-sm font-medium text-[#f4efe2] transition-colors cursor-pointer active:scale-[0.98]"
+            className="shrink-0 inline-flex h-11 items-center gap-2 hud-cut hud-sheen bg-[#221f1b] hover:bg-[#35302a] px-6 text-sm font-medium text-[#f4efe2] transition-colors cursor-pointer active:scale-[0.98]"
           >
             <span>Open 3D booking studio</span>
             <ArrowRight className="w-4 h-4" strokeWidth={1.75} />

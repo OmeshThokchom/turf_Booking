@@ -12,6 +12,7 @@ import {
   formatPaymentMethodLabel,
   getBookingDurationMinutes,
   getBookingStartMinute,
+  normalizeBookingAddons,
   type Pitch,
   type PublicBookingReceipt,
   type VenueSettings,
@@ -192,6 +193,7 @@ export function BookingReceiptCard({
     customerPhone: receipt.customerPhone,
     customerNotes,
     squadFormat,
+    addons: normalizeBookingAddons(receipt.data.addons),
     totalAmount: receipt.data.total_amount,
     paidAmount: override ? override.paidAmount : livePaidAmount,
     paymentMethod: receipt.data.payment_method,
@@ -239,9 +241,13 @@ export function BookingReceiptCard({
   };
 
   const balanceDue = Math.max(0, receipt.data.total_amount - livePaidAmount);
+  const receiptAddons = useMemo(
+    () => normalizeBookingAddons(receipt.data.addons),
+    [receipt.data.addons]
+  );
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[#0f1f18]/18 bg-[#fdfcf9] shadow-[0_16px_42px_rgba(15,31,24,0.12)]">
+    <div className="overflow-hidden hud-card hud-frame hud-border-ink bg-[#fdfcf9]">
       {/* ================================================================= */}
       {/* FIFA-Style Stadium Obsidian Masthead + Championship Gold Trim     */}
       {/* ================================================================= */}
@@ -281,10 +287,10 @@ export function BookingReceiptCard({
             type="button"
             onClick={handleCopyCode}
             aria-label="Copy booking ID"
-            className={`inline-grid shrink-0 h-8 min-w-[78px] sm:min-w-[126px] place-items-center rounded-full border px-2.5 sm:px-3 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-95 ${
+            className={`inline-grid shrink-0 h-8 min-w-[78px] sm:min-w-[126px] place-items-center hud-cut-sm hud-outline px-3 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-95 ${
               copiedCode
-                ? 'border-[#5cd694]/50 bg-[#5cd694]/15 text-[#7ee8ae]'
-                : 'border-white/20 bg-white/[0.08] hover:bg-white/[0.16] text-[#f4efe2]'
+                ? 'hud-border-emerald bg-[#5cd694]/15 text-[#7ee8ae]'
+                : 'hud-border-dark bg-white/[0.08] hover:bg-white/[0.16] text-[#f4efe2]'
             }`}
           >
             <span
@@ -376,6 +382,33 @@ export function BookingReceiptCard({
               </div>
             </div>
 
+            {/* Selected Matchday Gear Add-ons (when present) */}
+            {receiptAddons.length > 0 && (
+              <div className="pb-4 border-b border-[#0f1f18]/12 space-y-1.5">
+                <p className="font-wc-mono text-[9.5px] uppercase tracking-[0.12em] text-[#7b847e]">
+                  Matchday Gear Add-ons (Counter Pickup)
+                </p>
+                <div className="space-y-1">
+                  {receiptAddons.map((item) => (
+                    <div
+                      key={item.addon_id || item.slug}
+                      className="flex items-center justify-between gap-2 text-xs"
+                    >
+                      <span className="text-[#181a19] truncate">
+                        <span className="font-wc-mono font-semibold text-[#1b5e3c]">
+                          {item.qty}×
+                        </span>{' '}
+                        {item.name}
+                      </span>
+                      <span className="font-wc-mono font-medium text-[#181a19] shrink-0">
+                        {formatINR(item.subtotal)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Digital QR Verification Seal + Open Financial Ledger */}
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-dashed border-[#0f1f18]/18">
               {/* Left: Scannable Gate Pass QR with Emerald Viewfinder Brackets */}
@@ -444,7 +477,7 @@ export function BookingReceiptCard({
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex w-full h-10 sm:h-11 items-center justify-center gap-2 rounded-full bg-[#1b5e3c] hover:bg-[#154c30] px-4 sm:px-5 text-xs sm:text-sm font-medium text-[#fdfcf9] transition-colors duration-150"
+                className="flex w-full h-10 sm:h-11 items-center justify-center gap-2 hud-cut hud-sheen bg-[#1b5e3c] hover:bg-[#154c30] px-4 sm:px-5 text-xs sm:text-sm font-medium text-[#fdfcf9] transition-colors duration-150"
               >
                 <span>
                   {receipt.data.payment_method === 'cash'
@@ -457,7 +490,7 @@ export function BookingReceiptCard({
               <button
                 type="button"
                 onClick={onBookAnother}
-                className="w-full h-9 rounded-full border border-[#0f1f18]/15 bg-transparent hover:bg-[#f4efe2] text-xs font-medium text-[#525a55] hover:text-[#181a19] transition-colors duration-150 cursor-pointer"
+                className="w-full h-9 hud-cut hud-outline hud-border-ink-soft bg-transparent hover:bg-[#f4efe2] text-xs font-medium text-[#525a55] hover:text-[#181a19] transition-colors duration-150 cursor-pointer"
               >
                 Book another slot
               </button>

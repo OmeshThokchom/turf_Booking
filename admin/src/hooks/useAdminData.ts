@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
-import type { Booking, Pitch, TrainingProgram, VenueSettings } from '@shared';
+import type { Booking, BookingAddon, Pitch, TrainingProgram, VenueSettings } from '@shared';
+import { syncMonitorCursor } from '../lib/backgroundMonitor';
 import { fetchAdminBundle, subscribeToAdminRealtime } from '../services/adminService';
 
 export function useAdminData(
@@ -11,6 +12,7 @@ export function useAdminData(
   const [venue, setVenue] = useState<VenueSettings | null>(null);
   const [pitches, setPitches] = useState<Pitch[]>([]);
   const [programs, setPrograms] = useState<TrainingProgram[]>([]);
+  const [addons, setAddons] = useState<BookingAddon[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -28,7 +30,15 @@ export function useAdminData(
       setVenue(bundle.venue);
       setPitches(bundle.pitches);
       setPrograms(bundle.programs);
+      setAddons(bundle.addons);
       setBookings(bundle.bookings);
+
+      // Keep Android background monitor cursor synced with bookings already seen on screen
+      let latestIso = '';
+      for (const b of bundle.bookings) {
+        if (b.created_at && b.created_at > latestIso) latestIso = b.created_at;
+      }
+      if (latestIso) syncMonitorCursor(latestIso);
 
       if (!initializedRef.current) {
         for (const b of bundle.bookings) {
@@ -58,6 +68,7 @@ export function useAdminData(
     refresh();
     const unsubRealtime = subscribeToAdminRealtime(refresh, (booking) => {
       if (booking.id) knownBookingIdsRef.current.add(booking.id);
+      if (booking.created_at) syncMonitorCursor(booking.created_at);
       onNewBookingRef.current?.(booking);
     });
 
@@ -93,5 +104,5 @@ export function useAdminData(
     };
   }, [enabled, refresh]);
 
-  return { venue, pitches, programs, bookings, loading, refresh };
+  return { venue, pitches, programs, addons, bookings, loading, refresh };
 }

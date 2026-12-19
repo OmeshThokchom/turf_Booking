@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Clock, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Clock, MapPin, Search } from 'lucide-react';
 import { buildWhatsAppUrl, formatHour, type VenueSettings } from '@shared';
 import type { AppRoute } from '../../hooks/useRoute';
+import { useHeaderTone } from '../../hooks/useHeaderTone';
 import { IlsaLogo } from '../../components/ui/IlsaLogo';
+import { SocialLinksRow } from '../../components/ui/SocialLinksRow';
 
 interface MobileHeaderProps {
   venue: VenueSettings;
@@ -20,19 +22,12 @@ export function MobileHeader({
   onOpenTrack,
 }: MobileHeaderProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const { tone, scrolled } = useHeaderTone(route, 28);
 
   const whatsappLink = buildWhatsAppUrl(
     venue.whatsapp_number,
     `Hello ${venue.name}, I have a question about booking a turf slot.`
   );
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -53,8 +48,16 @@ export function MobileHeader({
     fn();
   };
 
-  const isPaper = true;
-  const elevated = scrolled || route === '/book' || drawerOpen;
+  const isPaper = tone === 'paper';
+  const isHomeOverlay = route === '/';
+  const elevated = scrolled || drawerOpen;
+
+  const routeCaption: Partial<Record<AppRoute, string>> = {
+    '/book': 'Booking',
+    '/training': 'Training',
+    '/about': 'About Arena',
+  };
+  const centerLabel = routeCaption[route];
 
   const drawerLinks: Array<{ label: string; sub: string; onClick: () => void; active?: boolean }> = [
     {
@@ -88,21 +91,25 @@ export function MobileHeader({
     },
   ];
 
-  const pillClass = isPaper
+  const barClass = isPaper
     ? elevated
-      ? 'border-[#221f1b]/16 bg-[#f8f4ea]/96 shadow-[0_6px_22px_rgba(34,31,27,0.12)]'
-      : 'border-[#221f1b]/12 bg-[#f8f4ea]/88 shadow-[0_3px_14px_rgba(34,31,27,0.06)]'
+      ? 'border-[#221f1b]/14 bg-[#f4efe2]/95 shadow-[0_4px_18px_rgba(34,31,27,0.06)]'
+      : isHomeOverlay
+      ? 'border-[#221f1b]/[0.08] bg-[#f4efe2]/55'
+      : 'border-[#221f1b]/[0.08] bg-[#f4efe2]/86'
     : elevated
-    ? 'border-white/[0.14] bg-[#16181b]/96 shadow-[0_8px_24px_rgba(0,0,0,0.48)]'
-    : 'border-white/[0.10] bg-[#16181b]/88';
+    ? 'border-white/[0.12] bg-[#07141d]/82 shadow-[0_6px_22px_rgba(0,0,0,0.35)]'
+    : 'border-white/[0.08] bg-[#07141d]/34';
 
   return (
     <>
-      <header className="sticky top-2 z-40 h-0 overflow-visible pointer-events-none px-3 safe-top">
-        <div
-          className={`pointer-events-auto mx-auto flex h-9 max-w-md items-center justify-between gap-2.5 rounded-full border backdrop-blur-xl pl-2 pr-1 transition-[background-color,border-color,box-shadow] duration-250 ${pillClass}`}
-        >
-          {/* Official Crest Mark Only */}
+      <header
+        className={`${
+          isHomeOverlay ? 'fixed top-0 inset-x-0' : 'sticky top-0 w-full'
+        } z-40 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow,color] duration-300 safe-top ${barClass}`}
+      >
+        <div className="relative mx-auto flex h-12 max-w-2xl items-center justify-between px-4">
+          {/* Left: Official Crest Mark Only */}
           <a
             href="/"
             aria-label={venue.name}
@@ -110,23 +117,51 @@ export function MobileHeader({
               e.preventDefault();
               closeAndRun(() => onNavigate('/'));
             }}
-            className="inline-flex items-center shrink-0"
+            className="inline-flex h-9 w-9 -ml-1.5 items-center justify-center rounded-lg active:scale-[0.95] transition-transform"
           >
-            <IlsaLogo variant="mark" className="h-6 w-6 shrink-0" />
+            <IlsaLogo variant="mark" className="h-7 w-7 shrink-0" />
           </a>
 
+          {/* Center: Quiet Editorial Route Label (on sub-pages only) */}
+          {centerLabel && (
+            <span
+              className={`pointer-events-none absolute left-1/2 -translate-x-1/2 font-wc-mono text-[10.5px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 ${
+                isPaper ? 'text-[#6d6356]' : 'text-[#c8d4cf]'
+              }`}
+            >
+              {centerLabel}
+            </span>
+          )}
+
+          {/* Right: Borderless Track + Compact Book + Asymmetric Hairline Menu */}
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              aria-label="Track booking"
+              title="Track booking"
+              onClick={() => closeAndRun(onOpenTrack)}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-300 cursor-pointer ${
+                isPaper
+                  ? 'text-[#4c443a] hover:text-[#221f1b] active:bg-[#221f1b]/[0.07]'
+                  : 'text-[#dce5e1] hover:text-white active:bg-white/[0.10]'
+              }`}
+            >
+              <Search className="w-[17px] h-[17px]" strokeWidth={1.75} />
+            </button>
+
             {route !== '/book' && (
               <button
                 type="button"
                 onClick={() => closeAndRun(onOpenBooking)}
-                className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium tracking-[-0.01em] transition-transform duration-150 active:scale-[0.97] cursor-pointer ${
-                  isPaper ? 'bg-[#221f1b] text-[#f4efe2]' : 'bg-[#f4f5f4] text-[#111214]'
+                className={`inline-flex h-[30px] items-center gap-1.5 hud-cut-sm hud-sheen px-3.5 text-[11.5px] font-semibold tracking-[-0.01em] transition-all duration-300 active:scale-[0.97] cursor-pointer ${
+                  isPaper
+                    ? 'bg-[#221f1b] hover:bg-[#35302a] text-[#f4efe2]'
+                    : 'bg-[#2be08c] hover:bg-[#3bf09c] text-[#07141d]'
                 }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    isPaper ? 'bg-[#c8442a]' : 'bg-[#2bb673]'
+                  className={`h-1.5 w-1.5 rotate-45 ${
+                    isPaper ? 'bg-[#2be08c]' : 'bg-[#07141d]'
                   }`}
                 />
                 <span>Book</span>
@@ -138,23 +173,27 @@ export function MobileHeader({
               aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen((prev) => !prev)}
-              className={`relative inline-flex h-7 w-7 items-center justify-center rounded-full border transition-colors duration-150 active:scale-[0.95] cursor-pointer ${
+              className={`relative inline-flex h-9 w-9 -mr-1.5 items-center justify-center rounded-lg transition-colors duration-300 cursor-pointer ${
                 isPaper
-                  ? 'border-[#221f1b]/16 bg-[#f4efe2] text-[#221f1b]'
-                  : 'border-white/[0.12] bg-white/[0.05] text-[#f4f5f4]'
+                  ? 'text-[#221f1b] active:bg-[#221f1b]/[0.07]'
+                  : 'text-[#f4f7f5] active:bg-white/[0.10]'
               }`}
             >
               <span className="sr-only">{drawerOpen ? 'Close menu' : 'Open menu'}</span>
               <span
                 aria-hidden="true"
-                className={`absolute h-[1.5px] w-3 rounded-full bg-current transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  drawerOpen ? 'translate-y-0 rotate-45' : '-translate-y-[2.5px] rotate-0'
+                className={`absolute h-[1.5px] rounded-full bg-current transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  drawerOpen
+                    ? 'w-[17px] translate-y-0 rotate-45'
+                    : 'w-[18px] -translate-y-[3.5px] rotate-0'
                 }`}
               />
               <span
                 aria-hidden="true"
-                className={`absolute h-[1.5px] w-3 rounded-full bg-current transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  drawerOpen ? 'translate-y-0 -rotate-45' : 'translate-y-[2.5px] rotate-0'
+                className={`absolute h-[1.5px] rounded-full bg-current transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  drawerOpen
+                    ? 'w-[17px] translate-y-0 -rotate-45'
+                    : 'w-[13px] translate-x-[2.5px] translate-y-[3.5px] rotate-0'
                 }`}
               />
             </button>
@@ -189,10 +228,10 @@ export function MobileHeader({
             type="button"
             aria-label="Close menu"
             onClick={() => setDrawerOpen(false)}
-            className={`relative inline-flex h-8 w-8 items-center justify-center rounded-full border cursor-pointer active:scale-[0.95] ${
+            className={`relative inline-flex h-8 w-8 items-center justify-center hud-cut-sm hud-outline cursor-pointer active:scale-[0.95] ${
               isPaper
-                ? 'border-[#221f1b]/18 bg-[#f8f4ea] text-[#221f1b]'
-                : 'border-white/[0.1] bg-white/[0.04] text-[#ededee]'
+                ? 'hud-border-ink bg-[#f8f4ea] text-[#221f1b]'
+                : 'hud-border-dark bg-white/[0.04] text-[#ededee]'
             }`}
           >
             <span className="absolute h-[1.5px] w-3.5 rotate-45 rounded-full bg-current" />
@@ -204,8 +243,8 @@ export function MobileHeader({
           <button
             type="button"
             onClick={() => closeAndRun(onOpenBooking)}
-            className={`flex w-full h-11 items-center justify-between rounded-xl px-4 text-sm font-medium transition-colors active:scale-[0.98] cursor-pointer ${
-              isPaper ? 'bg-[#2b6b49] text-[#f4efe2]' : 'bg-[#2bb673] text-[#111214]'
+            className={`flex w-full h-11 items-center justify-between hud-cut hud-sheen px-4 text-sm font-semibold transition-colors active:scale-[0.98] cursor-pointer ${
+              isPaper ? 'bg-[#2b6b49] text-[#f4efe2]' : 'bg-[#2be08c] text-[#07141d]'
             }`}
           >
             <span>Book a turf slot</span>
@@ -288,8 +327,8 @@ export function MobileHeader({
               href={whatsappLink}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex h-10 items-center justify-center gap-1 rounded-xl px-3 text-xs font-medium ${
-                isPaper ? 'bg-[#221f1b] text-[#f4efe2]' : 'bg-[#f4f5f4] text-[#111214]'
+              className={`inline-flex h-10 items-center justify-center gap-1 hud-cut hud-sheen px-3 text-xs font-medium ${
+                isPaper ? 'bg-[#221f1b] text-[#f4efe2]' : 'bg-[#2be08c] text-[#07141d]'
               }`}
             >
               <span>WhatsApp</span>
@@ -299,16 +338,17 @@ export function MobileHeader({
               href={venue.maps_url}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex h-10 items-center justify-center gap-1 rounded-xl border px-3 text-xs font-medium ${
+              className={`inline-flex h-10 items-center justify-center gap-1 hud-cut hud-outline px-3 text-xs font-medium ${
                 isPaper
-                  ? 'border-[#221f1b]/18 bg-[#f8f4ea] text-[#221f1b]'
-                  : 'border-white/[0.1] bg-[#17181b] text-[#ededee]'
+                  ? 'hud-border-ink bg-[#f8f4ea] text-[#221f1b]'
+                  : 'hud-border-dark bg-[#17181b] text-[#ededee]'
               }`}
             >
               <span>Directions</span>
               <ArrowUpRight className="w-3.5 h-3.5 opacity-70" strokeWidth={1.6} />
             </a>
           </div>
+          <SocialLinksRow venue={venue} paperTheme={isPaper} compact />
         </div>
       </aside>
     </>

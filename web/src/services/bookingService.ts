@@ -2,6 +2,7 @@ import {
   formatMinuteRange,
   getBookingDurationMinutes,
   getBookingStartMinute,
+  type BookingAddonInput,
   type LookupBookingResult,
   type PaymentMethod,
   type PublicBookingReceipt,
@@ -27,6 +28,7 @@ export interface CreatePublicBookingInput {
   paymentMethod: PaymentMethod;
   upiUtr: string;
   customerNotes: string;
+  addons?: BookingAddonInput[];
 }
 
 const RECENT_STORAGE_KEY = 'ilsa_recent_bookings_v1';
@@ -101,6 +103,7 @@ export async function createPublicBooking(
     p_team_name: input.teamName.trim(),
     p_upi_utr: input.upiUtr.trim(),
     p_customer_notes: input.customerNotes.trim(),
+    p_addons: input.addons ?? [],
   });
 
   if (error) throw error;

@@ -19,6 +19,23 @@ export function buildWhatsAppUrl(phone: string, message: string): string {
   return `https://wa.me/${clean}?text=${encodeURIComponent(message)}`;
 }
 
+export function normalizeSocialUrl(
+  raw: string | undefined | null,
+  platform: 'instagram' | 'facebook'
+): string {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (/^(www\.)?(instagram\.com|instagr\.am|facebook\.com|fb\.com|fb\.me|m\.facebook\.com)\//i.test(trimmed)) {
+    return `https://${trimmed.replace(/^\/+/, '')}`;
+  }
+  const handle = trimmed.replace(/^@+/, '').replace(/^\/+|\/+$/g, '');
+  if (!handle) return '';
+  return platform === 'instagram'
+    ? `https://instagram.com/${handle}`
+    : `https://facebook.com/${handle}`;
+}
+
 export function buildUpiPayUrl(params: {
   upiId: string;
   payeeName: string;

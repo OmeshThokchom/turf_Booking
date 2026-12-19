@@ -26,7 +26,9 @@ import {
   type BookingStep,
 } from '../../../hooks/useBookingController';
 import { PitchSelector } from '../../../features/booking/PitchSelector';
-import { DateStrip } from '../../../features/booking/DateStrip';
+import { BookingCalendar } from '../../../features/booking/BookingCalendar';
+import { AddonsStepPicker } from '../../../features/booking/AddonsStepPicker';
+import { TeamContactFields } from '../../../features/booking/TeamContactFields';
 import { SlotGrid } from '../../../features/booking/SlotGrid';
 import { BookingReceiptCard } from '../../../features/booking/BookingReceiptCard';
 
@@ -54,7 +56,7 @@ export function MobileBookingView({
 
   return (
     <div className="wc-sheet wc-paper-grain min-h-dvh">
-      <div className="mx-auto w-full max-w-2xl px-3 pt-14 pb-28 space-y-3">
+      <div className="mx-auto w-full max-w-2xl px-3 pt-3 pb-28 space-y-3">
         {/* Minimal Mobile Back Bar */}
         <div className="flex items-center justify-between gap-2 px-1">
           <button
@@ -83,7 +85,7 @@ export function MobileBookingView({
         </div>
 
         {/* =============================================================== */}
-        {/* STEP 1 (Mobile): Date + Duration + Team & Contact               */}
+        {/* STEP 1 (Mobile): Calendar Date + Duration                       */}
         {/* =============================================================== */}
         {ctrl.step === 1 && (
           <form onSubmit={ctrl.handleContinueFromStep1} className="space-y-4 enter-rise">
@@ -100,10 +102,15 @@ export function MobileBookingView({
               onSelect={ctrl.selectPitch}
             />
 
-            <div className="rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea]/92 p-4 space-y-5 shadow-[0_10px_28px_rgba(34,31,27,0.06)]">
+            <div className="hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea]/92 p-4 space-y-5">
               <div>
-                <p className="text-xs font-medium text-[#5c5347] mb-2.5">Match date</p>
-                <DateStrip
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <p className="text-xs font-medium text-[#5c5347]">Match date</p>
+                  <span className="font-wc-mono text-[11px] font-medium text-[#221f1b]">
+                    {formatDisplayDate(ctrl.selectedDate)}
+                  </span>
+                </div>
+                <BookingCalendar
                   dateOptions={ctrl.dateOptions}
                   selectedDate={ctrl.selectedDate}
                   onSelectDate={ctrl.selectDate}
@@ -113,7 +120,7 @@ export function MobileBookingView({
               <div className="pt-4 border-t border-[#221f1b]/10 space-y-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-medium text-[#5c5347]">Duration</p>
-                  <div className="inline-flex items-center rounded-full border border-[#221f1b]/16 bg-[#f4efe2]">
+                  <div className="inline-flex items-center hud-cut-sm hud-outline hud-border-ink bg-[#f4efe2]">
                     <button
                       type="button"
                       disabled={ctrl.durationMinutes <= 60}
@@ -147,10 +154,10 @@ export function MobileBookingView({
                         key={preset.minutes}
                         type="button"
                         onClick={() => ctrl.handleChangeDuration(preset.minutes)}
-                        className={`rounded-xl border px-3 py-2.5 text-left transition-all cursor-pointer active:scale-[0.98] ${
+                        className={`hud-cut hud-outline px-3.5 py-2.5 text-left transition-all cursor-pointer active:scale-[0.98] ${
                           active
-                            ? 'border-[#2b6b49] bg-[#2b6b49] text-[#f4efe2]'
-                            : 'border-[#221f1b]/14 bg-[#f4efe2] text-[#4c443a]'
+                            ? 'hud-border-forest bg-[#2b6b49] text-[#f4efe2]'
+                            : 'hud-border-ink-soft bg-[#f4efe2] text-[#4c443a]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
@@ -182,79 +189,8 @@ export function MobileBookingView({
                 </div>
               </div>
 
-              {/* Team & Contact Details right on Step 1 */}
-              <div className="pt-4 border-t border-[#221f1b]/10 space-y-3.5">
-                <p className="text-xs font-medium text-[#5c5347]">Team &amp; contact</p>
-
-                <div className="space-y-3">
-                  <div>
-                    <label htmlFor="mob-team-name" className="block text-xs text-[#6d6356] mb-1">
-                      Team or club name
-                    </label>
-                    <input
-                      id="mob-team-name"
-                      type="text"
-                      placeholder="Mayang Imphal FC (optional)"
-                      value={ctrl.teamName}
-                      onChange={(e) => ctrl.setTeamName(e.target.value)}
-                      className="w-full h-10 rounded-xl border border-[#221f1b]/16 bg-[#f4efe2] px-3.5 text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:border-[#2b6b49] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="mob-captain-name" className="block text-xs text-[#6d6356] mb-1">
-                      Captain / contact name
-                    </label>
-                    <input
-                      id="mob-captain-name"
-                      type="text"
-                      required
-                      placeholder="Sanatomba Singh"
-                      value={ctrl.customerName}
-                      onChange={(e) => ctrl.setCustomerName(e.target.value)}
-                      className="w-full h-10 rounded-xl border border-[#221f1b]/16 bg-[#f4efe2] px-3.5 text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:border-[#2b6b49] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="mob-whatsapp" className="block text-xs text-[#6d6356] mb-1">
-                      WhatsApp number
-                    </label>
-                    <div className="flex">
-                      <span className="inline-flex h-10 items-center rounded-l-xl border border-r-0 border-[#221f1b]/16 bg-[#e8e0ce] px-3 font-wc-mono text-xs text-[#5c5347]">
-                        +91
-                      </span>
-                      <input
-                        id="mob-whatsapp"
-                        type="tel"
-                        required
-                        inputMode="numeric"
-                        placeholder="9876543210"
-                        value={ctrl.customerPhone}
-                        onChange={(e) => ctrl.setCustomerPhone(e.target.value)}
-                        className="w-full h-10 rounded-r-xl border border-[#221f1b]/16 bg-[#f4efe2] px-3.5 font-wc-mono text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:border-[#2b6b49] focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label htmlFor="mob-notes" className="block text-xs text-[#6d6356] mb-1">
-                      Notes (optional)
-                    </label>
-                    <input
-                      id="mob-notes"
-                      type="text"
-                      placeholder="Extra bibs, match ball"
-                      value={ctrl.customerNotes}
-                      onChange={(e) => ctrl.setCustomerNotes(e.target.value)}
-                      className="w-full h-10 rounded-xl border border-[#221f1b]/16 bg-[#f4efe2] px-3.5 text-sm text-[#221f1b] placeholder:text-[#9c9180] focus:border-[#2b6b49] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
               {ctrl.errorMsg && (
-                <div className="flex items-start gap-2 rounded-xl border border-[#c8442a]/35 bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
+                <div className="flex items-start gap-2 hud-card-sm hud-frame hud-border-rust bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#c8442a]" strokeWidth={1.6} />
                   <span>{ctrl.errorMsg}</span>
                 </div>
@@ -262,7 +198,7 @@ export function MobileBookingView({
 
               <button
                 type="submit"
-                className="flex w-full h-12 items-center justify-center gap-2 rounded-full bg-[#221f1b] hover:bg-[#342f29] px-5 text-sm font-medium text-[#f4efe2] transition-colors cursor-pointer active:scale-[0.98]"
+                className="flex w-full h-12 items-center justify-center gap-2 hud-cut hud-sheen bg-[#221f1b] hover:bg-[#342f29] px-5 text-sm font-medium text-[#f4efe2] transition-colors cursor-pointer active:scale-[0.98]"
               >
                 <span>Choose kickoff slot</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
@@ -272,66 +208,64 @@ export function MobileBookingView({
         )}
 
         {/* =============================================================== */}
-        {/* STEPS 2 & 3 (Mobile): Sticky 3D Stadium Pinned Top + Slots      */}
+        {/* STEPS 2 & 3 (Mobile): 3D Stadium Preview + Scrollable Slots     */}
         {/* =============================================================== */}
         {ctrl.step >= 2 && (
           <div className="space-y-3">
-            {/* Pinned 3D Stadium Vellum Card (unpins once receipt is locked so pass scrolls freely) */}
-            <div className={ctrl.receipt ? '' : 'sticky top-[50px] z-20'}>
-              <div className="rounded-2xl border border-[#221f1b]/16 bg-[#f8f4ea]/96 backdrop-blur-md p-2 space-y-1.5 shadow-[0_10px_28px_rgba(34,31,27,0.12)]">
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="font-wc-mono text-[11.5px] font-medium text-[#221f1b] truncate">
-                      {ctrl.startMinute !== null
-                        ? formatMinuteRange(ctrl.startMinute, ctrl.durationMinutes)
-                        : activePitch.name}
+            {/* 3D Stadium Vellum Card (scrolls naturally with page) */}
+            <div className="hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-2 space-y-1.5">
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="font-wc-mono text-[11.5px] font-medium text-[#221f1b] truncate">
+                    {ctrl.startMinute !== null
+                      ? formatMinuteRange(ctrl.startMinute, ctrl.durationMinutes)
+                      : activePitch.name}
+                  </span>
+                  {ctrl.startMinute !== null && (
+                    <span className="font-wc-mono text-[11.5px] text-[#2b6b49] shrink-0">
+                      · {formatINR(ctrl.totalAmount)}
                     </span>
-                    {ctrl.startMinute !== null && (
-                      <span className="font-wc-mono text-[11.5px] text-[#2b6b49] shrink-0">
-                        · {formatINR(ctrl.totalAmount)}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="inline-flex rounded-full border border-[#221f1b]/14 bg-[#f4efe2] p-0.5 gap-0.5 shrink-0">
-                    {(['5v5', '6v6', '7v7'] as const).map((fmt) => (
-                      <button
-                        key={fmt}
-                        type="button"
-                        disabled={Boolean(ctrl.receipt)}
-                        onClick={() => ctrl.setSquadFormat(fmt)}
-                        className={`h-5 px-2 rounded-full font-wc-mono text-[10.5px] font-medium transition-colors cursor-pointer disabled:cursor-default ${
-                          ctrl.squadFormat === fmt
-                            ? 'bg-[#221f1b] text-[#f4efe2]'
-                            : 'text-[#5c5347]'
-                        }`}
-                      >
-                        {fmt}
-                      </button>
-                    ))}
-                  </div>
+                  )}
                 </div>
 
-                <div className="overflow-hidden rounded-xl border border-[#221f1b]/16">
-                  <Suspense
-                    fallback={
-                      <div
-                        className={`flex items-center justify-center bg-[#18211c] text-xs text-[#dfd9cc] ${
-                          ctrl.receipt ? 'h-[168px]' : 'h-[200px]'
-                        }`}
-                      >
-                        Loading 3D stadium...
-                      </div>
-                    }
-                  >
-                    <Pitch3DFormation
-                      formatKey={ctrl.squadFormat}
-                      lightingMode={ctrl.activeLightingMode}
-                      heightClass={ctrl.receipt ? 'h-[168px] sm:h-[210px]' : 'h-[200px] sm:h-[240px]'}
-                      celebrateNonce={ctrl.celebrateNonce}
-                    />
-                  </Suspense>
+                <div className="inline-flex hud-cut-sm hud-outline hud-border-ink-soft bg-[#f4efe2] p-0.5 gap-0.5 shrink-0">
+                  {(['5v5', '6v6', '7v7'] as const).map((fmt) => (
+                    <button
+                      key={fmt}
+                      type="button"
+                      disabled={Boolean(ctrl.receipt)}
+                      onClick={() => ctrl.setSquadFormat(fmt)}
+                      className={`h-5 px-2.5 hud-cut-sm font-wc-mono text-[10.5px] font-medium transition-colors cursor-pointer disabled:cursor-default ${
+                        ctrl.squadFormat === fmt
+                          ? 'bg-[#221f1b] text-[#f4efe2]'
+                          : 'text-[#5c5347]'
+                      }`}
+                    >
+                      {fmt}
+                    </button>
+                  ))}
                 </div>
+              </div>
+
+              <div className="overflow-hidden hud-card-sm hud-frame hud-border-ink-soft">
+                <Suspense
+                  fallback={
+                    <div
+                      className={`flex items-center justify-center bg-[#18211c] text-xs text-[#dfd9cc] ${
+                        ctrl.receipt ? 'h-[168px]' : 'h-[200px]'
+                      }`}
+                    >
+                      Loading 3D stadium...
+                    </div>
+                  }
+                >
+                  <Pitch3DFormation
+                    formatKey={ctrl.squadFormat}
+                    lightingMode={ctrl.activeLightingMode}
+                    heightClass={ctrl.receipt ? 'h-[168px] sm:h-[210px]' : 'h-[200px] sm:h-[240px]'}
+                    celebrateNonce={ctrl.celebrateNonce}
+                  />
+                </Suspense>
               </div>
             </div>
 
@@ -339,6 +273,7 @@ export function MobileBookingView({
             {ctrl.step === 2 && (
               <div className="space-y-3 enter-rise">
                 <SlotGrid
+                  listHeightClass="max-h-[66dvh] sm:max-h-[540px]"
                   venue={venue}
                   pitch={activePitch}
                   selectedDate={ctrl.selectedDate}
@@ -357,7 +292,7 @@ export function MobileBookingView({
                 />
 
                 {ctrl.errorMsg && (
-                  <div className="flex items-start gap-2 rounded-xl border border-[#c8442a]/35 bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
+                  <div className="flex items-start gap-2 hud-card-sm hud-frame hud-border-rust bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#c8442a]" strokeWidth={1.6} />
                     <span>{ctrl.errorMsg}</span>
                   </div>
@@ -365,23 +300,37 @@ export function MobileBookingView({
               </div>
             )}
 
-            {/* Step 3: Full Details + Confirm */}
+            {/* Step 3: Airline-Style Matchday Gear Add-ons (Optional) */}
             {ctrl.step === 3 && !ctrl.receipt && ctrl.startMinute !== null && (
+              <div className="hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-4 space-y-4 enter-rise">
+                <AddonsStepPicker
+                  addons={ctrl.addons}
+                  quantities={ctrl.addonQuantities}
+                  addonsAmount={ctrl.addonsAmount}
+                  onChangeQty={ctrl.setAddonQuantity}
+                  onClearAll={ctrl.clearAddons}
+                />
+              </div>
+            )}
+
+            {/* Step 4: Team & Contact + Final Confirm */}
+            {ctrl.step === 4 && !ctrl.receipt && ctrl.startMinute !== null && (
               <form
                 onSubmit={(e) => ctrl.handleConfirmBooking(e, { redirectOnErrorStep: true })}
-                className="rounded-2xl border border-[#221f1b]/14 bg-[#f8f4ea] p-4 space-y-4 enter-rise shadow-[0_10px_28px_rgba(34,31,27,0.06)]"
+                className="hud-card hud-frame hud-border-ink-soft bg-[#f8f4ea] p-4 space-y-4 enter-rise"
               >
                 <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#221f1b]/10">
                   <h2 className="font-wc-serif text-2xl font-semibold text-[#221f1b]">
-                    Confirm booking
+                    Team &amp; confirm
                   </h2>
                   <span className="font-wc-mono text-base font-medium text-[#2b6b49]">
                     {formatINR(ctrl.totalAmount)}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded-xl border border-[#221f1b]/10 bg-[#f4efe2] p-3">
+                {/* Compact Match Summary */}
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="hud-card-sm hud-frame hud-border-ink-soft bg-[#f4efe2] p-2.5">
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1 text-[#7a7062]">
                         <CalendarDays className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -395,12 +344,12 @@ export function MobileBookingView({
                         Edit
                       </button>
                     </div>
-                    <p className="font-medium text-[#221f1b] mt-1.5">
+                    <p className="font-medium text-[#221f1b] mt-1">
                       {formatDisplayDate(ctrl.selectedDate)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#221f1b]/10 bg-[#f4efe2] p-3">
+                  <div className="hud-card-sm hud-frame hud-border-ink-soft bg-[#f4efe2] p-2.5">
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1 text-[#7a7062]">
                         <Clock className="w-3.5 h-3.5" strokeWidth={1.5} />
@@ -414,50 +363,78 @@ export function MobileBookingView({
                         Edit
                       </button>
                     </div>
-                    <p className="font-wc-mono font-medium text-[#221f1b] mt-1.5">
+                    <p className="font-wc-mono font-medium text-[#221f1b] mt-1">
                       {formatMinuteRange(ctrl.startMinute, ctrl.durationMinutes)}
                     </p>
-                    <p className="font-wc-mono text-[11px] text-[#7a7062] mt-0.5">
-                      {formatDurationLabel(ctrl.durationMinutes)}
+                    <p className="font-wc-mono text-[10.5px] text-[#7a7062] mt-0.5">
+                      {formatDurationLabel(ctrl.durationMinutes)} · {formatINR(ctrl.pitchAmount)}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#221f1b]/10 bg-[#f4efe2] p-3">
-                    <span className="inline-flex items-center gap-1 text-[#7a7062]">
-                      <MapPin className="w-3.5 h-3.5" strokeWidth={1.5} />
-                      Pitch &amp; squad
+                  <div className="col-span-2 flex items-center justify-between gap-2 hud-card-sm hud-frame hud-border-ink-soft bg-[#f4efe2] px-3 py-2">
+                    <span className="inline-flex items-center gap-1.5 text-[#5c5347] truncate">
+                      <MapPin className="w-3.5 h-3.5 text-[#7a7062] shrink-0" strokeWidth={1.5} />
+                      <span className="font-medium text-[#221f1b] truncate">{activePitch.name}</span>
                     </span>
-                    <p className="font-medium text-[#221f1b] mt-1.5 truncate">{activePitch.name}</p>
-                    <p className="font-wc-mono text-[11px] text-[#7a7062] mt-0.5">
+                    <span className="font-wc-mono text-[11px] text-[#7a7062] shrink-0">
                       {ctrl.squadFormat} · {formatINR(ctrl.perPlayerSplit)}/player
-                    </p>
+                    </span>
                   </div>
 
-                  <div className="rounded-xl border border-[#221f1b]/10 bg-[#f4efe2] p-3">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 text-[#7a7062]">
-                        <Users className="w-3.5 h-3.5" strokeWidth={1.5} />
-                        Team
-                      </span>
+                  {/* Selected Add-ons Breakdown (editable back to Step 3) */}
+                  <div className="col-span-2 hud-card-sm hud-frame hud-border-ink-soft bg-[#f4efe2] px-3 py-2 space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[#7a7062]">Matchday add-ons</span>
                       <button
                         type="button"
-                        onClick={() => ctrl.goToStep(1)}
+                        onClick={() => ctrl.goToStep(3)}
                         className="text-[#2b6b49] text-[11px] font-medium cursor-pointer"
                       >
-                        Edit
+                        {ctrl.selectedAddons.length > 0 ? 'Edit' : '+ Add gear'}
                       </button>
                     </div>
-                    <p className="font-medium text-[#221f1b] mt-1.5 truncate">
-                      {ctrl.teamName.trim() || ctrl.customerName.trim()}
-                    </p>
-                    <p className="font-wc-mono text-[11px] text-[#7a7062] mt-0.5 truncate">
-                      {ctrl.teamName.trim() ? `${ctrl.customerName.trim()} · ` : ''}
-                      {ctrl.customerPhone.trim()}
-                    </p>
+                    {ctrl.selectedAddons.length > 0 ? (
+                      <div className="space-y-0.5">
+                        {ctrl.selectedAddons.map((item) => (
+                          <div key={item.addon_id} className="flex items-center justify-between gap-2">
+                            <span className="text-[#221f1b] truncate">
+                              <span className="font-wc-mono font-medium text-[#2b6b49]">
+                                {item.qty}×
+                              </span>{' '}
+                              {item.name}
+                            </span>
+                            <span className="font-wc-mono text-[#221f1b] shrink-0">
+                              +{formatINR(item.subtotal)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-[11px] text-[#857a68]">Pitch only (no rental gear)</p>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-[#2b6b49]/25 bg-[#2b6b49]/[0.08] px-3.5 py-3 text-xs text-[#221f1b]">
+                {/* Team & Contact Details on Final Step */}
+                <div className="pt-3 border-t border-[#221f1b]/10 space-y-3">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5c5347]">
+                    <Users className="w-3.5 h-3.5 text-[#2b6b49]" strokeWidth={1.6} />
+                    <span>Team &amp; contact details</span>
+                  </p>
+                  <TeamContactFields
+                    idPrefix="mob"
+                    teamName={ctrl.teamName}
+                    onTeamNameChange={ctrl.setTeamName}
+                    customerName={ctrl.customerName}
+                    onCustomerNameChange={ctrl.setCustomerName}
+                    customerPhone={ctrl.customerPhone}
+                    onCustomerPhoneChange={ctrl.setCustomerPhone}
+                    customerNotes={ctrl.customerNotes}
+                    onCustomerNotesChange={ctrl.setCustomerNotes}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 hud-card-sm hud-frame hud-border-forest bg-[#2b6b49]/[0.08] px-3.5 py-3 text-xs text-[#221f1b]">
                   <Banknote className="w-4 h-4 text-[#2b6b49] shrink-0" strokeWidth={1.6} />
                   <span>
                     Pay <span className="font-wc-mono font-semibold">{formatINR(ctrl.totalAmount)}</span>{' '}
@@ -466,7 +443,7 @@ export function MobileBookingView({
                 </div>
 
                 {ctrl.errorMsg && (
-                  <div className="flex items-start gap-2 rounded-xl border border-[#c8442a]/35 bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
+                  <div className="flex items-start gap-2 hud-card-sm hud-frame hud-border-rust bg-[#c8442a]/[0.08] p-3 text-xs text-[#9c2f1b]">
                     <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#c8442a]" strokeWidth={1.6} />
                     <span>{ctrl.errorMsg}</span>
                   </div>
@@ -475,7 +452,7 @@ export function MobileBookingView({
                 <button
                   type="submit"
                   disabled={ctrl.submitting}
-                  className="flex w-full h-12 items-center justify-center gap-2 rounded-full bg-[#2b6b49] hover:bg-[#23593c] disabled:bg-[#dfd7c5] disabled:text-[#8c8172] px-5 text-sm font-medium text-[#f4efe2] transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98]"
+                  className="flex w-full h-12 items-center justify-center gap-2 hud-cut hud-sheen bg-[#2b6b49] hover:bg-[#23593c] disabled:bg-[#dfd7c5] disabled:text-[#8c8172] px-5 text-sm font-medium text-[#f4efe2] transition-colors cursor-pointer disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {ctrl.submitting ? (
                     <>
@@ -506,7 +483,7 @@ export function MobileBookingView({
                   <button
                     type="button"
                     onClick={onBackToArena}
-                    className="h-10 rounded-full border border-[#221f1b]/18 bg-[#f8f4ea] px-5 text-xs font-medium text-[#221f1b] cursor-pointer"
+                    className="h-10 hud-cut hud-outline hud-border-ink bg-[#f8f4ea] px-5 text-xs font-medium text-[#221f1b] cursor-pointer"
                   >
                     Back to {venue.name}
                   </button>
@@ -516,18 +493,20 @@ export function MobileBookingView({
           </div>
         )}
 
-        {/* Mobile Fixed Bottom Continue Pill (Step 2) */}
-        {ctrl.step === 2 && !ctrl.receipt && (
+        {/* Mobile Fixed Bottom Continue Pill (Steps 2 & 3) */}
+        {(ctrl.step === 2 || ctrl.step === 3) && !ctrl.receipt && (
           <div className="fixed bottom-3 inset-x-3 z-30 safe-bottom">
-            <div className="mx-auto max-w-2xl flex items-center justify-between gap-3 rounded-full border border-[#221f1b]/18 bg-[#f8f4ea]/96 backdrop-blur-xl pl-5 pr-2 py-2 shadow-[0_12px_32px_rgba(34,31,27,0.18)]">
+            <div className="mx-auto max-w-2xl flex items-center justify-between gap-3 hud-cut hud-outline hud-border-ink bg-[#f8f4ea]/96 backdrop-blur-xl pl-5 pr-2.5 py-2 shadow-[0_12px_32px_rgba(34,31,27,0.18)]">
               <div className="min-w-0">
                 {ctrl.startMinute !== null ? (
                   <>
                     <p className="font-wc-mono text-xs font-medium text-[#221f1b] truncate">
-                      {formatMinuteRange(ctrl.startMinute, ctrl.durationMinutes)}
+                      {ctrl.step === 3 && ctrl.addonsAmount > 0
+                        ? `Pitch ${formatINR(ctrl.pitchAmount)} + Gear ${formatINR(ctrl.addonsAmount)}`
+                        : formatMinuteRange(ctrl.startMinute, ctrl.durationMinutes)}
                     </p>
                     <p className="font-wc-mono text-[11px] text-[#2b6b49]">
-                      {formatINR(ctrl.totalAmount)} · {formatDurationLabel(ctrl.durationMinutes)}
+                      Total {formatINR(ctrl.totalAmount)} · {formatDurationLabel(ctrl.durationMinutes)}
                     </p>
                   </>
                 ) : (
@@ -535,15 +514,26 @@ export function MobileBookingView({
                 )}
               </div>
 
-              <button
-                type="button"
-                disabled={ctrl.startMinute === null}
-                onClick={ctrl.handleContinueFromStep2}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[#2b6b49] hover:bg-[#23593c] disabled:bg-[#dfd7c5] disabled:text-[#8c8172] px-4 text-xs font-medium text-[#f4efe2] transition-colors cursor-pointer disabled:cursor-not-allowed"
-              >
-                <span>Review</span>
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
-              </button>
+              {ctrl.step === 2 ? (
+                <button
+                  type="button"
+                  disabled={ctrl.startMinute === null}
+                  onClick={ctrl.handleContinueFromStep2}
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 hud-cut-sm hud-sheen bg-[#2b6b49] hover:bg-[#23593c] disabled:bg-[#dfd7c5] disabled:text-[#8c8172] px-4 text-xs font-medium text-[#f4efe2] transition-colors cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <span>Continue</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={ctrl.handleContinueFromStep3}
+                  className="inline-flex h-9 shrink-0 items-center gap-1.5 hud-cut-sm hud-sheen bg-[#2b6b49] hover:bg-[#23593c] px-4 text-xs font-medium text-[#f4efe2] transition-colors cursor-pointer"
+                >
+                  <span>{ctrl.addonsAmount > 0 ? 'Continue' : 'Skip'}</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+                </button>
+              )}
             </div>
           </div>
         )}

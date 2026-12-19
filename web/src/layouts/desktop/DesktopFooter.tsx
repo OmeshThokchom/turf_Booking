@@ -2,6 +2,7 @@ import { ArrowUpRight, Clock, MapPin, Phone } from 'lucide-react';
 import { buildWhatsAppUrl, formatHour, type VenueSettings } from '@shared';
 import type { AppRoute } from '../../hooks/useRoute';
 import { IlsaLogo } from '../../components/ui/IlsaLogo';
+import { SocialLinksRow } from '../../components/ui/SocialLinksRow';
 
 interface DesktopFooterProps {
   venue: VenueSettings;
@@ -71,6 +72,7 @@ export function DesktopFooter({
             <p className={`font-mono-num text-[11px] ${paperTheme ? 'text-[#7a7062]' : 'text-[#7c7f87]'}`}>
               Plus Code · {venue.plus_code}
             </p>
+            <SocialLinksRow venue={venue} paperTheme={paperTheme} compact className="pt-1" />
           </div>
 
           {/* Quick Links */}
@@ -208,10 +210,10 @@ export function DesktopFooter({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className={`inline-flex h-8 items-center gap-1 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex h-8 items-center gap-1 hud-cut-sm hud-outline px-3.5 text-xs font-medium transition-colors ${
                     paperTheme
-                      ? 'border-[#221f1b]/18 bg-[#f4efe2] hover:bg-[#221f1b] hover:text-[#f4efe2] text-[#221f1b]'
-                      : 'border-white/[0.1] bg-[#17181b] hover:bg-[#202226] text-[#ededee]'
+                      ? 'hud-border-ink bg-[#f4efe2] hover:bg-[#221f1b] hover:text-[#f4efe2] text-[#221f1b]'
+                      : 'hud-border-dark bg-[#17181b] hover:bg-[#202226] text-[#ededee]'
                   }`}
                 >
                   <span>WhatsApp</span>
@@ -221,10 +223,10 @@ export function DesktopFooter({
                   href={venue.maps_url}
                   target="_blank"
                   rel="noreferrer"
-                  className={`inline-flex h-8 items-center gap-1 rounded-full border px-3.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex h-8 items-center gap-1 hud-cut-sm hud-outline px-3.5 text-xs font-medium transition-colors ${
                     paperTheme
-                      ? 'border-[#221f1b]/18 bg-[#f4efe2]/60 hover:bg-[#f4efe2] text-[#4c443a]'
-                      : 'border-white/[0.1] bg-[#17181b] hover:bg-[#202226] text-[#a1a3a8] hover:text-[#ededee]'
+                      ? 'hud-border-ink bg-[#f4efe2]/60 hover:bg-[#f4efe2] text-[#4c443a]'
+                      : 'hud-border-dark bg-[#17181b] hover:bg-[#202226] text-[#a1a3a8] hover:text-[#ededee]'
                   }`}
                 >
                   <span>Google Maps</span>

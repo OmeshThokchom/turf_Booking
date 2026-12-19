@@ -55,4 +55,27 @@ public class BookingMonitorPlugin extends Plugin {
         ret.put("hasCredentials", store.hasCredentials());
         call.resolve(ret);
     }
+
+    @PluginMethod
+    public void getStoredSession(PluginCall call) {
+        MonitorConfigStore store = new MonitorConfigStore(getContext());
+        JSObject ret = new JSObject();
+        ret.put("accessToken", store.getAccessToken());
+        ret.put("refreshToken", store.getRefreshToken());
+        ret.put("nativeRotated", store.isNativeRotated());
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void markCursor(PluginCall call) {
+        String iso = call.getString("lastSeenIso", "");
+        if (iso != null && !iso.isEmpty()) {
+            MonitorConfigStore store = new MonitorConfigStore(getContext());
+            String current = store.getLastSeenIso();
+            if (current.isEmpty() || iso.compareTo(current) > 0) {
+                store.setLastSeenIso(iso);
+            }
+        }
+        call.resolve();
+    }
 }

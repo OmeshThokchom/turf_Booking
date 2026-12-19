@@ -14,11 +14,11 @@ on:
       build_type:
         description: 'APK build variant'
         required: true
-        default: 'debug'
+        default: 'release'
         type: choice
         options:
-          - debug
           - release
+          - debug
 
 permissions:
   contents: write
@@ -114,22 +114,22 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build Debug APK
-        if: ${{ (github.event.inputs.build_type || 'debug') == 'debug' }}
+        if: ${{ github.event.inputs.build_type == 'debug' }}
         working-directory: admin/android
         run: ./gradlew assembleDebug --no-daemon
 
       - name: Build Release APK
-        if: ${{ github.event.inputs.build_type == 'release' }}
+        if: ${{ (github.event.inputs.build_type || 'release') == 'release' }}
         working-directory: admin/android
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Prepare APK artifacts
         run: |
-          BUILD_TYPE="${{ github.event.inputs.build_type || 'debug' }}"
-          if [ "$BUILD_TYPE" = "release" ]; then
-            APK_SRC="$(ls admin/android/app/build/outputs/apk/release/*.apk | head -n 1)"
-          else
+          BUILD_TYPE="${{ github.event.inputs.build_type || 'release' }}"
+          if [ "$BUILD_TYPE" = "debug" ]; then
             APK_SRC="admin/android/app/build/outputs/apk/debug/app-debug.apk"
+          else
+            APK_SRC="$(ls admin/android/app/build/outputs/apk/release/*.apk | head -n 1)"
           fi
           cp "$APK_SRC" "artifacts/ilsa-admin.apk"
           cp "$APK_SRC" "artifacts/ILSA-Turf-Admin-v${APP_VERSION}-${BUILD_TYPE}.apk"
