@@ -900,7 +900,7 @@ async function buildInvoiceDoc(input: BookingInvoiceInput) {
     margin,
     bottomTextY
   );
-  doc.text('ilsa-turf-booking.vercel.app', rightX, bottomTextY, { align: 'right' });
+  doc.text('ilsaturf.vercel.app', rightX, bottomTextY, { align: 'right' });
 
   doc.setFillColor(...PALETTE.gold);
   doc.rect(0, pageH - 3.6, pageW, 0.6, 'F');

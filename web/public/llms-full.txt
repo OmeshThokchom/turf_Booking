@@ -1,6 +1,6 @@
 # Ima Lairembi Sports Arena (ILSA) — Complete Venue & Booking Reference
 
-Canonical URL: https://ilsa-turf-booking.vercel.app
+Canonical URL: https://ilsaturf.vercel.app
 Short Name: ILSA
 Category: Artificial Football Turf Arena, Sports Activity Location, Football Academy
 Region: Mayang Imphal, Imphal West / Imphal, Manipur 795132, India
@@ -30,7 +30,7 @@ Region: Mayang Imphal, Imphal West / Imphal, Manipur 795132, India
 
 ## 3. Optional Matchday Gear Add-ons (Counter Pickup)
 
-Players can add rental gear during online checkout at https://ilsa-turf-booking.vercel.app/book:
+Players can add rental gear during online checkout at https://ilsaturf.vercel.app/book:
 
 - **Football Boots / Studs (AG/TF, UK 6–11):** ₹100 / pair
 - **Team Jerseys / Bibs Set (7 breathable numbered jerseys):** ₹150 / set
@@ -40,7 +40,7 @@ Players can add rental gear during online checkout at https://ilsa-turf-booking.
 
 ## 4. Training Academy & Conditioning Programs
 
-Details at https://ilsa-turf-booking.vercel.app/training:
+Details at https://ilsaturf.vercel.app/training:
 
 - **Football Training & Academy:** Mon – Sat, 6:00 AM – 8:00 AM — Structured ball control, tactical drills, and match-readiness coaching for youth and amateur players.
 - **Fitness & Conditioning:** Mon – Sat, Morning & Evening Batches — Agility ladders, HIIT turf circuits, stamina conditioning, and athletic recovery sessions.
@@ -58,7 +58,7 @@ Details at https://ilsa-turf-booking.vercel.app/training:
 
 ## 6. How Online Booking Works
 
-1. Open https://ilsa-turf-booking.vercel.app/book.
+1. Open https://ilsaturf.vercel.app/book.
 2. Pick your match date on the calendar and choose your match length (1 hr to 6 hrs in 30-min steps).
 3. Inspect the interactive 3D pitch (5v5, 6v6, or 7v7) and select any open kickoff slot.
 4. Optionally add matchday gear (boots, jerseys, match ball, gloves, water) or skip.
@@ -73,7 +73,7 @@ A: At Mayang Imphal Bazar Maning, next to Sayon Gym, Imphal, Manipur 795132 (Plu
 A: Weekday daytime slots are ₹800/hr and floodlit night slots (from 5:00 PM) are ₹1,200/hr. Weekend daytime slots are ₹1,000/hr and weekend floodlit night slots are ₹1,400/hr.
 
 **Q: Do I have to pay online to book a slot?**
-A: No. There is zero online booking fee — reserve your slot online at https://ilsa-turf-booking.vercel.app/book and pay Cash or UPI directly at the arena counter.
+A: No. There is zero online booking fee — reserve your slot online at https://ilsaturf.vercel.app/book and pay Cash or UPI directly at the arena counter.
 
 **Q: Can we play 5v5, 6v6, or 7v7 football at ILSA?**
 A: Yes, the ILSA Main Turf accommodates 5v5, 6v6, and 7v7 formats.

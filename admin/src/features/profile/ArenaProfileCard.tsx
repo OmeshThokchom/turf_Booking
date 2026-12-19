@@ -99,7 +99,7 @@ export function ArenaProfileCard({ venue, onSaved }: ArenaProfileCardProps) {
         </div>
 
         <a
-          href="https://ilsa-turf-booking.vercel.app"
+          href="https://ilsaturf.vercel.app"
           target="_blank"
           rel="noreferrer"
           className="h-8 shrink-0 inline-flex items-center gap-1 rounded-lg border border-white/[0.09] bg-[#141518] hover:bg-[#1f2126] px-2.5 text-[11px] font-medium text-[#d4d5dc] transition-colors"

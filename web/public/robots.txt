@@ -1,5 +1,5 @@
 # Ima Lairembi Sports Arena (ILSA) — Search & AI Crawler Policy
-# Canonical site: https://ilsa-turf-booking.vercel.app
+# Canonical site: https://ilsaturf.vercel.app
 
 User-agent: *
 Allow: /
@@ -36,8 +36,8 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://ilsa-turf-booking.vercel.app/sitemap.xml
+Sitemap: https://ilsaturf.vercel.app/sitemap.xml
 
 # AI-readable venue dossier
-# https://ilsa-turf-booking.vercel.app/llms.txt
-# https://ilsa-turf-booking.vercel.app/llms-full.txt
+# https://ilsaturf.vercel.app/llms.txt
+# https://ilsaturf.vercel.app/llms-full.txt

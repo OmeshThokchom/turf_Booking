@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { formatHour, formatINR, normalizeSocialUrl, type Pitch, type VenueSettings } from '@shared';
 import type { AppRoute } from './useRoute';
 
-const SITE_ORIGIN = 'https://ilsa-turf-booking.vercel.app';
+const SITE_ORIGIN = 'https://ilsaturf.vercel.app';
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -41,17 +41,17 @@ export function useRouteSeo(route: AppRoute, venue: VenueSettings | null, pitche
 
     const metaByRoute: Record<AppRoute, { title: string; description: string; path: string }> = {
       '/': {
-        title: `${arenaName} (${shortName}) — Football Turf Booking in Mayang Imphal, Manipur`,
+        title: `${shortName} Booking — ${arenaName} Football Turf, Mayang Imphal, Manipur`,
         description: `Book FIFA-grade floodlit 5v5, 6v6 & 7v7 football turf slots online at ${arenaName} (${shortName}), ${city}. Open daily ${hoursLabel}, from ${minRate}/hr with ₹0 online fee.`,
         path: '/',
       },
       '/book': {
-        title: `Book Football Turf Slot — ${arenaName} (${shortName})`,
+        title: `${shortName} Booking — Book Football Turf Slot | ${arenaName}`,
         description: `Check live 30-minute turf availability, preview the 3D stadium (5v5, 6v6, 7v7), add matchday boots or jerseys, and lock your slot at ${arenaName} with ₹0 online booking fee.`,
         path: '/book',
       },
       '/training': {
-        title: `Football Training Academy & Fitness — ${arenaName} (${shortName})`,
+        title: `${shortName} Football Training Academy & Fitness — ${arenaName}`,
         description: `Join structured youth football coaching, agility & HIIT turf conditioning batches, or book full-pitch club drills at ${arenaName}, ${city}.`,
         path: '/training',
       },
