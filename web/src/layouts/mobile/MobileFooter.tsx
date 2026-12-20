@@ -47,15 +47,18 @@ export function MobileFooter({
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={onOpenBooking}
-            className={`h-10 hud-cut hud-sheen text-xs font-medium cursor-pointer active:scale-[0.98] ${
+          <a
+            href="/book"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenBooking();
+            }}
+            className={`inline-flex items-center justify-center h-10 hud-cut hud-sheen text-xs font-medium cursor-pointer active:scale-[0.98] ${
               paperTheme ? 'bg-[#2b6b49] text-[#f4efe2]' : 'bg-[#2bb673] text-[#111214]'
             }`}
           >
             Book a slot
-          </button>
+          </a>
           <button
             type="button"
             onClick={onOpenTrack}
@@ -130,21 +133,53 @@ export function MobileFooter({
           <SocialLinksRow venue={venue} paperTheme={paperTheme} compact className="pt-1" />
         </div>
 
-        <div
+        <nav
+          aria-label="Footer navigation"
           className={`flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs ${
             paperTheme ? 'text-[#6d6356]' : 'text-[#7c7f87]'
           }`}
         >
-          <button type="button" onClick={() => onNavigate('/')} className="cursor-pointer">
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/');
+            }}
+            className="hover:text-[#221f1b] transition-colors"
+          >
             Home
-          </button>
-          <button type="button" onClick={() => onNavigate('/training')} className="cursor-pointer">
+          </a>
+          <a
+            href="/book"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenBooking();
+            }}
+            className="hover:text-[#221f1b] transition-colors"
+          >
+            Booking
+          </a>
+          <a
+            href="/training"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/training');
+            }}
+            className="hover:text-[#221f1b] transition-colors"
+          >
             Training
-          </button>
-          <button type="button" onClick={() => onNavigate('/about')} className="cursor-pointer">
+          </a>
+          <a
+            href="/about"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('/about');
+            }}
+            className="hover:text-[#221f1b] transition-colors"
+          >
             About &amp; map
-          </button>
-        </div>
+          </a>
+        </nav>
 
         <div
           className={`border-t pt-4 text-center text-[11px] space-y-1 ${

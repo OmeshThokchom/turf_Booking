@@ -3,9 +3,11 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build:web",
   "outputDirectory": "web/dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "headers": [
     {
-      "source": "/(robots\\.txt|llms\\.txt|llms-full\\.txt)",
+      "source": "/(robots\\.txt|llms\\.txt|llms-full\\.txt|0230fe5ebe1d05b89425c558aa96eda9\\.txt)",
       "headers": [
         {
           "key": "Content-Type",
@@ -42,7 +44,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|favicon\\.svg|assets/|brand/|images/|videos/).*)",
+      "source": "/((?!book$|training$|about$|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|llms-full\\.txt$|0230fe5ebe1d05b89425c558aa96eda9\\.txt$|favicon\\.svg$|assets/|brand/|images/|videos/).*)",
       "destination": "/index.html"
     }
   ]

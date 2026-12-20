@@ -56,8 +56,8 @@ export function useRouteSeo(route: AppRoute, venue: VenueSettings | null, pitche
         path: '/training',
       },
       '/about': {
-        title: `About ${arenaName} (${shortName}) — Amenities, Floodlights & Map`,
-        description: `Explore ${arenaName} in ${city}: FIFA-grade artificial turf, 4-tower LED floodlights, facilities, directions, and venue contact details.`,
+        title: `About ${shortName} — ${arenaName} Turf, Amenities & Map`,
+        description: `Explore ${arenaName} (${shortName}) in ${city}: FIFA-grade artificial turf, 4-tower LED floodlights, facilities, directions, and venue contact details.`,
         path: '/about',
       },
     };

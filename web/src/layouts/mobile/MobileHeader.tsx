@@ -59,28 +59,38 @@ export function MobileHeader({
   };
   const centerLabel = routeCaption[route];
 
-  const drawerLinks: Array<{ label: string; sub: string; onClick: () => void; active?: boolean }> = [
+  const drawerLinks: Array<{
+    label: string;
+    sub: string;
+    href?: AppRoute;
+    onClick: () => void;
+    active?: boolean;
+  }> = [
     {
       label: 'Home',
       sub: 'Overview & live kickoff finder',
+      href: '/',
       active: route === '/',
       onClick: () => onNavigate('/'),
     },
     {
       label: 'Booking',
       sub: '30-minute slots & 3D pitch view',
+      href: '/book',
       active: route === '/book',
       onClick: onOpenBooking,
     },
     {
       label: 'Training',
       sub: 'Youth coaching & conditioning',
+      href: '/training',
       active: route === '/training',
       onClick: () => onNavigate('/training'),
     },
     {
       label: 'About',
       sub: `Arena gallery, amenities & ${venue.city}`,
+      href: '/about',
       active: route === '/about',
       onClick: () => onNavigate('/about'),
     },
@@ -253,45 +263,70 @@ export function MobileHeader({
         </div>
 
         <nav
+          aria-label="Mobile drawer navigation"
           className={`flex-1 overflow-y-auto px-5 py-2 divide-y ${
             isPaper ? 'divide-[#221f1b]/10' : 'divide-white/[0.06]'
           }`}
         >
-          {drawerLinks.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => closeAndRun(item.onClick)}
-              className="group flex w-full items-center justify-between py-3.5 text-left transition-colors cursor-pointer"
-            >
-              <div className="min-w-0 pr-3">
-                <p
-                  className={`text-[16px] font-medium tracking-[-0.015em] ${
-                    isPaper
-                      ? item.active
-                        ? 'text-[#2b6b49]'
-                        : 'text-[#221f1b]'
-                      : item.active
-                      ? 'text-[#2bb673]'
-                      : 'text-[#ededee]'
-                  }`}
+          {drawerLinks.map((item) => {
+            const content = (
+              <>
+                <div className="min-w-0 pr-3">
+                  <p
+                    className={`text-[16px] font-medium tracking-[-0.015em] ${
+                      isPaper
+                        ? item.active
+                          ? 'text-[#2b6b49]'
+                          : 'text-[#221f1b]'
+                        : item.active
+                        ? 'text-[#2bb673]'
+                        : 'text-[#ededee]'
+                    }`}
+                  >
+                    {item.label}
+                  </p>
+                  <p
+                    className={`text-xs mt-0.5 truncate ${
+                      isPaper ? 'text-[#6d6356]' : 'text-[#7c7f87]'
+                    }`}
+                  >
+                    {item.sub}
+                  </p>
+                </div>
+                <ArrowRight
+                  className={`w-4 h-4 shrink-0 ${isPaper ? 'text-[#877c6d]' : 'text-[#555860]'}`}
+                  strokeWidth={1.6}
+                />
+              </>
+            );
+
+            if (item.href) {
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    closeAndRun(item.onClick);
+                  }}
+                  className="group flex w-full items-center justify-between py-3.5 text-left transition-colors cursor-pointer"
                 >
-                  {item.label}
-                </p>
-                <p
-                  className={`text-xs mt-0.5 truncate ${
-                    isPaper ? 'text-[#6d6356]' : 'text-[#7c7f87]'
-                  }`}
-                >
-                  {item.sub}
-                </p>
-              </div>
-              <ArrowRight
-                className={`w-4 h-4 shrink-0 ${isPaper ? 'text-[#877c6d]' : 'text-[#555860]'}`}
-                strokeWidth={1.6}
-              />
-            </button>
-          ))}
+                  {content}
+                </a>
+              );
+            }
+
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => closeAndRun(item.onClick)}
+                className="group flex w-full items-center justify-between py-3.5 text-left transition-colors cursor-pointer"
+              >
+                {content}
+              </button>
+            );
+          })}
         </nav>
 
         <div

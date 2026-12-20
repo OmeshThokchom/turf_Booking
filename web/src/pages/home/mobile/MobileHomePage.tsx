@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { formatHour, type Pitch, type TrainingProgram, type VenueSettings } from '@shared';
 import type { AppRoute } from '../../../hooks/useRoute';
 import { ArenaChronicleSection } from '../../../features/stats/ArenaChronicleSection';
+import { ArenaFaqSection } from '../../../features/faq/ArenaFaqSection';
 import { MobileHero } from './MobileHero';
 
 interface MobileHomePageProps {
@@ -111,6 +112,14 @@ export function MobileHomePage({
           <ArrowRight className="w-4 h-4 shrink-0 text-[#5c5347]" strokeWidth={1.75} />
         </a>
       </section>
+
+      <ArenaFaqSection
+        compact
+        venue={venue}
+        primaryPitch={pitches[0]}
+        onNavigate={onNavigate}
+        onStartBooking={() => onStartBooking()}
+      />
     </div>
   );
 }

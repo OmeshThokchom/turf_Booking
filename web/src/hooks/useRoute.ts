@@ -2,13 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 
 export type AppRoute = '/' | '/book' | '/about' | '/training';
 
-const ROUTE_TITLES: Record<AppRoute, string> = {
-  '/': 'Ima Lairembi Sport Arena (ILSA) — Football Turf Booking · Mayang Imphal',
-  '/book': 'Book a Slot — Ima Lairembi Sport Arena (ILSA)',
-  '/about': 'About & Location — Ima Lairembi Sport Arena (ILSA)',
-  '/training': 'Training & Academy — Ima Lairembi Sport Arena (ILSA)',
-};
-
 function normalizePath(pathname: string): AppRoute {
   const clean = pathname.toLowerCase().replace(/\/+$/, '') || '/';
   if (clean === '/book' || clean.startsWith('/book/')) return '/book';
@@ -19,10 +12,6 @@ function normalizePath(pathname: string): AppRoute {
 
 export function useRoute() {
   const [route, setRoute] = useState<AppRoute>(() => normalizePath(window.location.pathname));
-
-  useEffect(() => {
-    document.title = ROUTE_TITLES[route];
-  }, [route]);
 
   useEffect(() => {
     const onPopState = () => {

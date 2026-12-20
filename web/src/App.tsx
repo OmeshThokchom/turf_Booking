@@ -30,7 +30,7 @@ export default function App() {
   const [bootDismissed, setBootDismissed] = useState(false);
 
   useEffect(() => {
-    const t = window.setTimeout(() => setMinBootDone(true), 650);
+    const t = window.setTimeout(() => setMinBootDone(true), 350);
     return () => window.clearTimeout(t);
   }, []);
 

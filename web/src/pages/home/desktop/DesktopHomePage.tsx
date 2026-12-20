@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react';
 import { formatHour, formatINR, type Pitch, type TrainingProgram, type VenueSettings } from '@shared';
 import type { AppRoute } from '../../../hooks/useRoute';
 import { ArenaChronicleSection } from '../../../features/stats/ArenaChronicleSection';
+import { ArenaFaqSection } from '../../../features/faq/ArenaFaqSection';
 import { DesktopHero } from './DesktopHero';
 
 interface DesktopHomePageProps {
@@ -275,6 +276,13 @@ export function DesktopHomePage({
           </div>
         </div>
       </section>
+
+      <ArenaFaqSection
+        venue={venue}
+        primaryPitch={primaryPitch}
+        onNavigate={onNavigate}
+        onStartBooking={() => onStartBooking()}
+      />
     </div>
   );
 }
